@@ -67,7 +67,7 @@ Started on the capstone day and finished as the tracked follow-up task: rules, a
 
 **Submission:** Individual. A public GitHub repository link holding the provided prior-approval pipeline, or an own pipeline on synthetic or anonymised data, with its history kept: rules with owners, thresholds, severities and quarantine actions; an ODCS contract with service-level clauses, versioned, with breaking-change rules and a GitHub Actions workflow that has run on a pull request; lineage events from every step and consumer; and RUNBOOK.md for data incidents. At the live review the assessor seeds an incident into the participant's pipeline: 8 minutes to diagnose it from the participant's own rules, events and runbook, then 2 minutes of questions, including on code an assistant generated.
 
-The provided pipeline is the insurer's prior-approval feed (requests, decisions, members, providers), started with `uv run kit/lab.py start capstone`; it comes with no rules, no contract and lineage off. The rubric, out of 100:
+The provided pipeline is the insurer's prior-approval feed (requests, decisions, members, providers), started with `uv run kit/lab.py start capstone`; it comes with no rules, no contract and lineage off. Its data is synthetic and sits in the repository as four data files (`labs/kit/start/capstone/data/raw`), so the capstone runs from this repository alone; the trainer may instead give a cohort its own files, started with `--data <folder>` (see [`labs/README.md`](labs/README.md)). The rubric, out of 100:
 
 | Criterion | Weight |
 |---|---|
@@ -126,7 +126,7 @@ The capstone deck's marks add to 340: the 40-minute check and the 300 capstone m
 
 ## What is not public, not written yet or not run
 
-- **Kept out of this repository** (the trainer pack, held by the Academy): the supervised check paper and its key, the marking guide for the rubric, the marking notes for the graded labs on variant codes, and the incidents the assessor seeds at the live review with their expected diagnoses. None of them is in this repository.
+- **Kept out of this repository** (the trainer pack, held by the Academy): the supervised check paper and its key, the marking guide for the rubric, the generator of the capstone's data files and its marking notes, the marking notes for the graded labs on variant codes, and the incidents the assessor seeds at the live review with their expected diagnoses. None of them is in this repository.
 - **Not written yet:** the Arabic edition (the course is English only for now); a second form of the supervised check for a resit; an exam paper beyond the check (the entry asks for none).
 - **Not run yet:** the labs on Linux and macOS (every lab was run end to end on Windows 11 only); the capstone workflow on hosted GitHub Actions (the kit runs the same workflow file locally in lab 2.4).
 

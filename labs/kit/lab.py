@@ -4,12 +4,14 @@
     uv run kit/lab.py start 2.1                  a fresh lab folder in the workspace
     uv run kit/lab.py start 2.1 --variant K7Q2   the cohort's variant data, if the trainer gives one
     uv run kit/lab.py start 2.1 --discard        throw your 2.1 folder away and start again
+    uv run kit/lab.py start capstone --data DIR  the capstone with the files your trainer gave the cohort
     uv run kit/lab.py check 2.1                  is the evidence of the lab there?
 
 The workspace is the folder labs/work of the course (git ignores it); set DAT204_WS to put it
 elsewhere. Every lab starts from a supplied state: the course's base pipeline, data made by the
 generator, and the reference work of the earlier labs it needs (from solutions/). No lab needs
-your own result of another lab.
+your own result of another lab. The capstone starts from the data files in start/capstone, or from
+the folder given with --data.
 
 A check of a graded lab (1.2, 2.1, 2.4, 3.3, 3.4) looks at the form of the evidence only: that it
 is there, complete and safe. It never says whether your answer is right; the trainer marks that.
@@ -36,6 +38,7 @@ SOL = LABS / "solutions"
 START = KIT / "start"
 DATES = "2026-03-01T09:00:00+03:00"
 KIT_AUTHOR = ("Course Kit", "course-kit@example.invalid")
+CAPSTONE_FILES = ("members.csv", "providers.csv", "requests.csv", "decisions.csv")
 
 
 def _rm(path: Path) -> None:
@@ -75,7 +78,7 @@ def gitc(repo: Path, *args: str, author=KIT_AUTHOR, date=DATES) -> None:
 
 # ----------------------------------------------------------------------------- starts
 
-def start_lab(lab: str, d: Path, variant: str) -> str:
+def start_lab(lab: str, d: Path, variant: str, data: Path | None = None) -> str:
     """Make the lab folder d. Returns one line on what is in it."""
     if lab == "1.1":
         overlay(START / "1.1", d)
@@ -130,7 +133,7 @@ def start_lab(lab: str, d: Path, variant: str) -> str:
     if lab == "3.4":
         return start_34(d, variant)
     if lab == "capstone":
-        return start_capstone(d, variant)
+        return start_capstone(d, data)
     raise SystemExit(f"no start for {lab}")
 
 
@@ -239,18 +242,26 @@ def start_34(d: Path, variant: str) -> str:
     return "today's run done (as of 2026-03-28) with one warning; the payment run is due; drill/ holds the scenario"
 
 
-def start_capstone(d: Path, variant: str) -> str:
+def start_capstone(d: Path, data: Path | None) -> str:
+    """The provided pipeline as a git repository, with the provided data files or the cohort's own."""
     d.mkdir(parents=True)
     overlay(START / "capstone", d)
     (d / "gitignore").rename(d / ".gitignore")
+    if data is not None:
+        for name in CAPSTONE_FILES:
+            shutil.copy(data / name, d / "data" / "raw" / name)
     (d / "ci").mkdir(exist_ok=True)
     shutil.copy(KIT / "core" / "contract.py", d / "ci" / "contract_check.py")
-    info = gen.prior_approval(d / "data" / "raw", variant)
+    rows = {}
+    for name in CAPSTONE_FILES:
+        with open(d / "data" / "raw" / name, encoding="utf-8") as f:
+            rows[name] = sum(1 for _ in f) - 1
     subprocess.run(["git", "init", "-q", "-b", "main", str(d)], check=True)
     gitc(d, "add", "-A")
     gitc(d, "commit", "-q", "-m", "The prior-approval pipeline as provided")
     quiet_run(d)
-    return f"the prior-approval pipeline ({info['requests']} requests, {info['decisions']} decisions), a git repository"
+    return (f"the prior-approval pipeline ({rows['requests.csv']} requests, {rows['decisions.csv']} decisions), "
+            "a git repository")
 
 
 # ----------------------------------------------------------------------------- checks
@@ -435,15 +446,31 @@ def main(argv: list[str]) -> int:
         if not re.fullmatch(r"[A-Z0-9]{2,6}", variant):
             print("a variant is 2 to 6 capital letters and digits")
             return 2
+        data = None
+        if lab == "capstone" and "--variant" in argv:
+            print("the capstone has no variant code: start it with the provided files, or with --data and the")
+            print("folder of files your trainer gave the cohort")
+            return 2
+        if "--data" in argv:
+            if lab != "capstone":
+                print("--data is for the capstone only")
+                return 2
+            data = Path(argv[argv.index("--data") + 1]).resolve()
+            missing = [n for n in CAPSTONE_FILES if not (data / n).is_file()]
+            if missing:
+                print(f"{data.name} does not hold {', '.join(missing)}")
+                return 2
         if d.exists():
             if "--discard" not in argv:
                 print(f"lab {lab} is already started in {d.name}; add --discard to start again")
                 return 1
             _rm(d)
         d.parent.mkdir(parents=True, exist_ok=True)
-        what = start_lab(lab, d, variant)
+        what = start_lab(lab, d, variant, data)
+        if lab == "capstone":
+            variant = "cohort files" if data else "provided files"
         write_text(d / ".lab.json", json.dumps({"lab": lab, "variant": variant}))
-        print(f"lab {lab} started in {workspace().name}/{lab} (variant {variant})")
+        print(f"lab {lab} started in {workspace().name}/{lab} ({'' if lab == 'capstone' else 'variant '}{variant})")
         print(f"  {what}")
         print(f"  folder: {d}")
         return 0

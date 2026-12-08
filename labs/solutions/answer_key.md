@@ -3,8 +3,8 @@
 The lab solutions of this course are public. This file lists what the generator plants in the
 default data and the reference values of every lab, so that a trainer can debrief and a
 participant can check their work after a lab. It holds no exam item, no key to the supervised
-check and nothing about the incidents of the live review: those are in the trainer pack, which
-is not part of this repository.
+check, nothing about what the capstone's data files hold and nothing about the incidents of the
+live review: those are in the trainer pack, which is not part of this repository.
 
 ## Run every solution
 

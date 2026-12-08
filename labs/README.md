@@ -33,7 +33,7 @@ have; `--discard` replaces it.
 
 `--variant <code>` gives a cohort its own data for the graded labs; the trainer gives the code.
 Without it the labs use the default data (variant A0), which the reference solutions describe.
-The same code gives the same data on every computer.
+The same code gives the same data on every computer. The capstone has no variant code: see below.
 
 ## Graded labs, and what stops a copied solution
 
@@ -59,10 +59,18 @@ So the public references protect the marks only where the lab is done under supe
 room (1.2 and 3.4). Whether to keep the graded labs' references public is the Academy's
 decision.
 
-The capstone's generator is public too (`kit/core/gen.py`), so its planted defects can be read
-in the source. The capstone is therefore marked mostly on what cannot be copied: the
-participant's own repository history and runs, and a live review in which the assessor seeds an
-incident that is not in this repository.
+## The capstone's data
+
+The capstone pipeline's four feeds are provided as data files in `kit/start/capstone/data/raw`,
+and `uv run kit/lab.py start capstone` copies them into the capstone repository. The kit's
+generator does not make them, and nothing in this repository describes what they hold: profiling
+them is part of the capstone. A trainer may give a cohort its own files instead; the cohort then
+starts with `uv run kit/lab.py start capstone --data <folder of the four files>`. Without them the
+provided files are used, so the capstone runs from this repository alone.
+
+The capstone is marked mostly on what cannot be copied: the participant's own repository
+history and runs, and a live review in which the assessor seeds an incident that is not in this
+repository.
 
 ## What was run, and where
 
@@ -80,5 +88,5 @@ Before you build, check or publish the course from a folder where labs were run,
 count the lab outputs as course files.
 
 `solutions/answer_key.md` lists the planted defects and the reference values of every lab.
-Marking notes for variants, the supervised check and the live-review incidents are in the
-trainer pack, which is not part of this repository.
+Marking notes for variants, the supervised check, the capstone's data and the live-review
+incidents are in the trainer pack, which is not part of this repository.

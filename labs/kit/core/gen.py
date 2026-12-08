@@ -1,7 +1,7 @@
-"""Synthetic data of the health insurer's claims platform and of its prior-approval pipeline.
+"""Synthetic data of the health insurer's claims platform, for the labs.
 
 Standard library only. The same variant code gives the same bytes on every computer. Every
-identifier is a code with a letter prefix (MB-, PV-, CL-, PA-, DX-, PX-, PL-, EG-); there are no
+identifier is a code with a letter prefix (MB-, PV-, CL-, DX-, PX-, PL-, EG-); there are no
 names, no national identifiers, no phone numbers and no real diagnosis or procedure codes.
 Amounts are in SAR with two decimals.
 """
@@ -261,71 +261,3 @@ def claims_platform(out: Path, variant: str = "A0", plants=ALL_PLANTS, extra: tu
     info["rows"] = {"members": len(members), "providers": len(providers), "claims": len(claims), "claim_lines": len(lines)}
     return info
 
-
-def prior_approval(out: Path, variant: str = "A0") -> dict:
-    """The capstone's provided pipeline: prior-approval requests and decisions (28 batch days)."""
-    rng = random.Random(seed_of(variant, "prior-approval"))
-    members, providers = members_and_providers(random.Random(seed_of(variant, "pa-people")), 3000, 40)
-    active = [m[0] for m in members if m[5] == "active"]
-    services = ["imaging", "surgery", "physiotherapy", "specialty-drug", "home-care"]
-    requests, decisions = [], []
-    n = 0
-    for d in range(1, DAYS + 1):
-        rec = day(d)
-        k = (90 if rec.weekday() == 4 else 160) + rng.randint(-10, 10)
-        for _ in range(k):
-            n += 1
-            rid = f"PA-{n:06d}"
-            svc = rng.choice(services)
-            urgent = "urgent" if rng.random() < 0.15 else "routine"
-            est = round(rng.uniform(300, 40000), 2)
-            requests.append([rid, rng.choice(active), rng.choice(providers)[0], rec.isoformat(), svc, urgent, money(est)])
-            if rng.random() < 0.9:
-                wait = rng.randint(0, 1) if urgent == "urgent" else rng.randint(0, 5)
-                dec = rng.choices(["approved", "partial", "declined"], weights=[70, 15, 15])[0]
-                amt = est if dec == "approved" else round(est * rng.uniform(0.3, 0.8), 2) if dec == "partial" else 0.0
-                role = rng.choice(["clinical reviewer", "senior clinical reviewer", "medical director"])
-                if d + wait <= DAYS:  # a decision due after the last batch day is still pending
-                    decisions.append([rid, dec, (rec + dt.timedelta(days=wait)).isoformat(), role, money(amt)])
-    # defects for the capstone's own profile (counts depend on the variant; the trainer pack lists them)
-    prng = random.Random(seed_of(variant, "pa-plants"))
-    by_id = {r[0]: r for r in requests}
-    info = {}
-    picks = prng.sample(range(len(decisions)), 60)
-    early, over = picks[:12 + prng.randint(0, 6)], picks[30:40 + prng.randint(0, 5)]
-    for i in early:  # decided the day before the request arrived
-        r = by_id[decisions[i][0]]
-        decisions[i][2] = (dt.date.fromisoformat(r[3]) - dt.timedelta(days=1)).isoformat()
-    for i in over:  # approved more than the provider estimated
-        r = by_id[decisions[i][0]]
-        decisions[i][1] = "approved"
-        decisions[i][4] = money(float(r[6]) * 1.5)
-    info["decided_before_request"], info["approved_above_estimate"] = len(early), len(over)
-    orphans = 7 + prng.randint(0, 5)
-    for k in range(orphans):  # decisions for requests the requests feed does not hold
-        decisions.append([f"PA-9{k + 1:05d}", "approved", day(DAYS).isoformat(), "clinical reviewer", money(1000.0 + k)])
-    info["orphan_decisions"] = orphans
-    dups = prng.sample(requests[: len(requests) // 2], 6 + prng.randint(0, 4))
-    requests += [list(r) for r in dups]  # a request sent twice
-    info["repeated_requests"] = len(dups)
-    touched = {decisions[i][0] for i in early + over}
-    late = sorted({r[0]: r for r in requests if r[5] == "urgent" and r[0] not in touched}.values())
-    slow = prng.sample(late, 15 + prng.randint(0, 8))
-    dec_ids = {x[0]: x for x in decisions}
-    n_slow = 0
-    for r in slow:  # urgent requests decided after three days
-        x = dec_ids.get(r[0])
-        new = dt.date.fromisoformat(r[3]) + dt.timedelta(days=4)
-        if x and new <= day(DAYS):
-            x[2] = new.isoformat()
-            n_slow += 1
-    info["urgent_decided_after_3_days"] = n_slow
-    write_csv(out / "members.csv", ["member_id", "plan_code", "birth_year", "region", "enrol_date", "status",
-                                    "employer_group"], members)
-    write_csv(out / "providers.csv", ["provider_id", "provider_type", "region", "network_tier", "contract_start"],
-              providers)
-    write_csv(out / "requests.csv", ["request_id", "member_id", "provider_id", "request_date", "service_type",
-                                     "urgency", "estimated_cost"], requests)
-    write_csv(out / "decisions.csv", ["request_id", "decision", "decision_date", "reviewer_role", "approved_amount"],
-              decisions)
-    return {"requests": len(requests), "decisions": len(decisions), **info}
