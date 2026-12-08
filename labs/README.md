@@ -59,11 +59,17 @@ incident that is not in this repository.
 ## What was run, and where
 
 Every lab was run end to end from a fresh start with `uv run solutions/run.py` on Windows 11
-(Python 3.12, through uv): 13 labs, 0 mismatches. Not run yet: the labs on Linux and macOS, and
+(Python 3.12, through uv): 13 labs, 0 mismatches. Labs 1.2 and 2.1 were also started with a
+cohort variant code and run with the reference files: the counts and the provider changed as
+described above. Not run yet: the labs on Linux and macOS, and
 the capstone's workflow on GitHub Actions (the kit runs the same workflow file locally in lab
 2.4; the hosted run happens in each participant's capstone repository).
 
 ## For trainers
+
+Before you build, check or publish the course from a folder where labs were run, delete
+`labs/work/` (or run the labs with `DAT204_WS` pointing elsewhere): the engine would otherwise
+count the lab outputs as course files.
 
 `solutions/answer_key.md` lists the planted defects and the reference values of every lab.
 Marking notes for variants, the supervised check and the live-review incidents are in the

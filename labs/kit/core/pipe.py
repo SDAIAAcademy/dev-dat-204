@@ -251,9 +251,18 @@ def run(labdir: Path, as_of: str | None = None, quiet: bool = False, clock=None,
     text = "\n".join(lines) + "\n"
     write_text(runs / f"run-{n:03d}.log", text)
     import json
-    write_text(runs / "latest.json", json.dumps({"run": n, "as_of": as_of, "warned": warned, "blocked": blocked,
-                                              "quarantined": quarantined,
-                                              "assets": {k: {"status": v["status"], "results": v["results"]} for k, v in state.items()}},
+
+    def short(x):  # six decimals: no long digit runs in a file a participant may commit
+        if isinstance(x, float):
+            return round(x, 6)
+        if isinstance(x, dict):
+            return {k: short(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [short(v) for v in x]
+        return x
+    write_text(runs / "latest.json", json.dumps(short({"run": n, "as_of": as_of, "warned": warned, "blocked": blocked,
+                                                    "quarantined": quarantined,
+                                                    "assets": {k: {"status": v["status"], "results": v["results"]} for k, v in state.items()}}),
                                              indent=1, default=str))
     if not quiet:
         print(text, end="")

@@ -94,6 +94,10 @@ def claims_platform(out: Path, variant: str = "A0", plants=ALL_PLANTS, extra: tu
     for p in px:
         px_by_kind.setdefault(p[1], []).append(p)
     info: dict = {"variant": variant}
+    crng = random.Random(seed_of(variant, "counts"))
+
+    def cnt(k: int) -> int:  # a cohort variant plants other counts; A0 keeps the reference counts
+        return k if variant == "A0" else max(3, round(k * crng.uniform(0.6, 1.4)))
     # providers chosen for the planted problems (variant-dependent)
     clinics = sorted(by_type["clinic"])
     info["dx_gap_provider"] = prng.choice(clinics)
@@ -172,42 +176,42 @@ def claims_platform(out: Path, variant: str = "A0", plants=ALL_PLANTS, extra: tu
 
     early = lambda r: r[5] < day(28).isoformat()
     if "D2" in plants:
-        for i, c in enumerate(fresh(claims, 52, early)):
+        for i, c in enumerate(fresh(claims, cnt(52), early)):
             c[1] = f"MB-{9000 + i:05d}"
     if "D4" in plants:
-        for c in fresh(claims, 64, early):
+        for c in fresh(claims, cnt(64), early):
             c[8] = money(float(c[8]) + prng.randint(5, 500))
     if "D6" in plants:
-        for c in fresh(claims, 29, lambda r: early(r) and r[11] != "rejected"):
+        for c in fresh(claims, cnt(29), lambda r: early(r) and r[11] != "rejected"):
             c[9] = money(float(c[8]) * prng.uniform(1.05, 1.4))
     if "D7" in plants:
-        for c in fresh(claims, 23, early):
+        for c in fresh(claims, cnt(23), early):
             sub = dt.date.fromisoformat(c[4])
             c[3] = (sub + dt.timedelta(days=prng.randint(2, 30))).isoformat()
     if "D9" in plants:
-        for c in fresh(claims, 12, early):
+        for c in fresh(claims, cnt(12), early):
             c[10] = "sar"
-        for c in fresh(claims, 9, early):
+        for c in fresh(claims, cnt(9), early):
             c[10] = ""
     if "D12" in plants:
-        for c in fresh(claims, int(len(claims) * 0.025), early):
+        for c in fresh(claims, cnt(int(len(claims) * 0.025)), early):
             rec = dt.date.fromisoformat(c[5])
             sub = rec - dt.timedelta(days=prng.randint(31, 75))
             c[4] = sub.isoformat()
             c[3] = (sub - dt.timedelta(days=prng.randint(0, 10))).isoformat()
     if "D5" in plants:
-        for ln in pick(lines, 41, lambda r: r[0] not in taken):
+        for ln in pick(lines, cnt(41), lambda r: r[0] not in taken):
             ln[5] = money(float(ln[5]) + prng.choice([-1, 1]) * prng.randint(3, 90))
             # keep the claim total consistent with the altered line so D4 stays separate
             cl = next(c for c in claims if c[0] == ln[0])
             cl[8] = money(sum(float(x[5]) for x in lines_by_claim[ln[0]]))
             taken.add(ln[0])
     if "D3" in plants:
-        for i in range(18):
+        for i in range(cnt(18)):
             src = prng.choice(lines)
             lines.append([f"CL-{9900000 + i:07d}", 1, src[2], src[3], src[4], src[5], src[6]])
     if "D1" in plants:
-        for c in pick(claims, 37, lambda r: early(r)):
+        for c in pick(claims, cnt(37), lambda r: early(r)):
             claims.append(list(c))
     # lab-specific plants on batch day 28
     d28 = day(28).isoformat()
@@ -235,12 +239,12 @@ def claims_platform(out: Path, variant: str = "A0", plants=ALL_PLANTS, extra: tu
         info["resent_claims"] = len(resent)
         info["resent_lines"] = len(extra_lines)
     if "D10" in plants:
-        for m in prng.sample(members, 14):
+        for m in prng.sample(members, cnt(14)):
             m[2] = 1899
-        for m in prng.sample(members, 3):
+        for m in prng.sample(members, cnt(3)):
             m[2] = 2031
     if "D11" in plants:
-        for m in prng.sample(members[:3000], 11):
+        for m in prng.sample(members[:3000], cnt(11)):
             other = [p for p in PLANS if p != m[1]]
             enrol = dt.date.fromisoformat(m[4]) + dt.timedelta(days=prng.randint(30, 200))
             members.append([m[0], prng.choice(other), m[2], m[3], enrol.isoformat(), m[5], m[6]])
