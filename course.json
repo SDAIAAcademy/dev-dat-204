@@ -1,0 +1,353 @@
+{
+  "$schema": "https://sdaiaacademy.github.io/engine/schemas/course.schema.json",
+  "engine": "1",
+  "id": "dev-dat-204",
+  "code": "DEV-DAT-204",
+  "version": "2027.1.0",
+  "lang": "en",
+  "title": {
+    "en": "Data Quality, Contracts and Observability",
+    "ar": "جودة البيانات والعقود وقابلية المراقبة"
+  },
+  "tagline": "REPLACE: one line under the title: what participants can do after the course",
+  "description": "Participants put quality controls into the synthetic claims platform of a fictional health insurer. They profile the sources, turn consumer requirements into executable rules, extend the contract basics of DEV-DAT-201 with versioning and service levels, and gate every build on them. Pipelines emit lineage and run events, which participants use to find the blast radius of a seeded incident, quarantine bad data, notify consumers and write a post-incident review. The quality programme and stewardship side is LDS-DMG-203.",
+  "track": "ai-engineering",
+  "level": 200,
+  "audience": "Practitioners. Software, data and analytics engineers, BI developers and data modellers who move data from source systems to the people, models and agents that use it.",
+  "prerequisites": [
+    "DEV-DAT-201 Modern Data Engineering",
+    "Runs and edits an orchestrated pipeline locally"
+  ],
+  "site": {
+    "url": "https://sdaiaacademy.github.io/dev-dat-204/",
+    "repo": "SDAIAAcademy/dev-dat-204"
+  },
+  "outcomes": [
+    {
+      "id": "LO1",
+      "text": "Describe the data quality dimensions and match each to a check that runs inside a pipeline, given eight described defects",
+      "level": "Awareness",
+      "evidence": "a mapping matching the reference on six of eight"
+    },
+    {
+      "id": "LO2",
+      "text": "Analyse tables with column, relationship and dependency profiling to propose rules, given four claims tables with seeded defects",
+      "level": "Applied",
+      "evidence": "a report listing each rule, its threshold and the defect it catches"
+    },
+    {
+      "id": "LO3",
+      "text": "Implement rules with thresholds, severities and quarantine actions as pipeline gates, given an orchestrated pipeline",
+      "level": "Applied",
+      "evidence": "a run in which one rule warns, one blocks publication and bad rows land in quarantine"
+    },
+    {
+      "id": "LO4",
+      "text": "Implement contract versioning with breaking-change rules and service-level clauses for freshness and ownership, checked in continuous integration, given an open-standard contract and two planned producer schema changes",
+      "level": "Applied",
+      "evidence": "runs that reject the breaking change, accept the compatible one and bump the version"
+    },
+    {
+      "id": "LO5",
+      "text": "Configure lineage and run events across the pipeline and use them to list affected downstream assets, given a seeded upstream defect",
+      "level": "Applied",
+      "evidence": "an impact list matching the reference set"
+    },
+    {
+      "id": "LO6",
+      "text": "Diagnose a data incident from alerts, lineage and logs, and lead it to closure, given a timed simulated incident and a consumer pressing for answers",
+      "level": "Performance",
+      "evidence": "a timeline, consumer notice and blameless review"
+    }
+  ],
+  "case_study": {
+    "name": "REPLACE: the name of the fictional organisation every lab works on",
+    "summary": "REPLACE: two sentences on the case study and its synthetic data"
+  },
+  "format": "intensive",
+  "format_note": "Intensive: 3 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
+  "hours": {
+    "instruction": 5,
+    "lab": 7,
+    "guided_self_study": 5,
+    "assessment": 2,
+    "capstone": 5
+  },
+  "unit": "day",
+  "days": [
+    {
+      "id": "day1",
+      "kind": "day",
+      "title": "REPLACE: the theme of this unit, in a few words",
+      "deck": "slides/day1.html",
+      "sessions": [
+        {
+          "title": "REPLACE: the title of Session 1",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "1.1",
+            "title": "REPLACE: what participants build in lab 1.1",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D1_1.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 2",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "1.2",
+            "title": "REPLACE: what participants build in lab 1.2",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D1_2.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 3",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "1.3",
+            "title": "REPLACE: what participants build in lab 1.3",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D1_3.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 4",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "1.4",
+            "title": "REPLACE: what participants build in lab 1.4",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D1_4.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day2",
+      "kind": "day",
+      "title": "REPLACE: the theme of this unit, in a few words",
+      "deck": "slides/day2.html",
+      "sessions": [
+        {
+          "title": "REPLACE: the title of Session 1",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "2.1",
+            "title": "REPLACE: what participants build in lab 2.1",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D2_1.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 2",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "2.2",
+            "title": "REPLACE: what participants build in lab 2.2",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D2_2.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 3",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "2.3",
+            "title": "REPLACE: what participants build in lab 2.3",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D2_3.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 4",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "2.4",
+            "title": "REPLACE: what participants build in lab 2.4",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D2_4.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "day3",
+      "kind": "day",
+      "title": "REPLACE: the theme of this unit, in a few words",
+      "deck": "slides/day3.html",
+      "sessions": [
+        {
+          "title": "REPLACE: the title of Session 1",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "3.1",
+            "title": "REPLACE: what participants build in lab 3.1",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D3_1.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 2",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "3.2",
+            "title": "REPLACE: what participants build in lab 3.2",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D3_2.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 3",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "3.3",
+            "title": "REPLACE: what participants build in lab 3.3",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D3_3.html"
+          }
+        },
+        {
+          "title": "REPLACE: the title of Session 4",
+          "outcomes": [
+            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+          ],
+          "lo": [],
+          "lab": {
+            "id": "3.4",
+            "title": "REPLACE: what participants build in lab 3.4",
+            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
+            "minutes": 25,
+            "href": "D3_4.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capstone",
+      "kind": "capstone",
+      "title": "Capstone project presentations",
+      "deck": "slides/capstone.html",
+      "subtitle": "REPLACE: the catalog gives no length for the presentations; set capstone.talk_minutes and capstone.qa_minutes in course.json, write them on the format slide, add a timer for each to the now-presenting slide, and remove this line"
+    }
+  ],
+  "capstone": {
+    "summary": "Started on the capstone day and finished as the tracked follow-up task: rules, a versioned contract, lineage and an incident runbook for a provided pipeline or an own pipeline on synthetic or anonymised data, reviewed live with an incident the assessor seeds",
+    "submission": "REPLACE: what participants submit and how: a public repository link, or a shared folder for a course without code",
+    "rubric": [
+      {
+        "criterion": "REPLACE: rubric criterion 1 and its weight (the weights add up to 100)",
+        "weight": 25
+      },
+      {
+        "criterion": "REPLACE: rubric criterion 2 and its weight (the weights add up to 100)",
+        "weight": 25
+      },
+      {
+        "criterion": "REPLACE: rubric criterion 3 and its weight (the weights add up to 100)",
+        "weight": 20
+      },
+      {
+        "criterion": "REPLACE: rubric criterion 4 and its weight (the weights add up to 100)",
+        "weight": 20
+      },
+      {
+        "criterion": "REPLACE: rubric criterion 5 and its weight (the weights add up to 100)",
+        "weight": 10
+      }
+    ]
+  },
+  "labs": {
+    "kind": "pages",
+    "base": "labs/"
+  },
+  "tools": [
+    {
+      "slot": "Validation framework",
+      "examples": [
+        "Great Expectations",
+        "Soda Core",
+        "Pandera"
+      ]
+    },
+    {
+      "slot": "Data contract specification",
+      "examples": [
+        "Open Data Contract Standard (ODCS)",
+        "contract checks compiled to SQL tests"
+      ]
+    },
+    {
+      "slot": "Lineage events",
+      "examples": [
+        "OpenLineage with Marquez",
+        "the orchestrator's built-in lineage"
+      ]
+    },
+    {
+      "slot": "Orchestrator and engine",
+      "examples": [
+        "Dagster with DuckDB",
+        "Apache Airflow with PostgreSQL"
+      ]
+    },
+    {
+      "slot": "Metrics and alerting",
+      "examples": [
+        "Prometheus with Grafana",
+        "the orchestrator's alerting"
+      ]
+    },
+    {
+      "slot": "Continuous integration",
+      "examples": [
+        "GitHub Actions",
+        "GitLab CI"
+      ]
+    }
+  ]
+}
