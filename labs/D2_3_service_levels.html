@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.3 · Service-level clauses and a freshness check · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_3_service_levels.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-3">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.3</span>
+<h1>Service-level clauses and a freshness check</h1>
+<p>Addition to the catalog's lab lines, formative: extend the claims feed contract with an owner, support and service-level clauses, and test it against a feed that is two days late</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 3: Contracts with service levels</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Extend the claims feed contract with an owner, a support channel and service-level clauses for freshness, notification and completeness, and test it against the warehouse, where the feed is two days late.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from contract version 1.0.0 in the Open Data Contract Standard (ODCS) v3.2.0, written as in DEV-DAT-201</li>
+    <li>AI policy: <b>tutor</b>. Ask about ODCS fields; paste no data into an assistant. The contract file itself holds no records</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and test version 1.0.0 <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 2.3
+uv run kit/dq.py contract 2.3 validate
+uv run kit/dq.py contract 2.3 test</code></pre>
+    <p>The test checks every required and unique property against the tables. Note which promises the producer already breaks.</p>
+  </div>
+
+  <div class="step">
+    <h3>Owner and support <span class="min">5 min</span></h3>
+    <p>Add a <code>team</code> (the claims intake team owns the feed; the claims data platform's lead is the consumer representative, as roles) and a <code>support</code> channel for defects.</p>
+  </div>
+
+  <div class="step">
+    <h3>Freshness and frequency <span class="min">8 min</span></h3>
+    <p>Under <code>slaProperties</code>, add <code>latency</code> and <code>frequency</code> on <code>claims.received_date</code>. ODCS prefers <code>latency</code> to the older word freshness. Run the test: the latency clause is measured against the newest batch.</p>
+  </div>
+
+  <div class="step">
+    <h3>How fast the producer answers <span class="min">5 min</span></h3>
+    <p>Add <code>timeToNotify</code> and <code>timeToRepair</code>, with a driver. Retention is the insurer's own rule in this course, not a legal period: say so in a comment if you add it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Completeness as a quality rule <span class="min">8 min</span></h3>
+    <p>Add a quality rule of type <code>sql</code> on the claims table that each received day holds at least a minimum number of claims, with dimension <code>completeness</code>, and a property-level rule that no claim lacks a member.</p>
+  </div>
+
+  <div class="step">
+    <h3>Version, validate and check <span class="min">5 min</span></h3>
+    <p>Move the version to 1.1.0: the changes add promises and remove none.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py contract 2.3 validate
+uv run kit/dq.py contract 2.3 test
+uv run kit/lab.py check 2.3</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the message the consumer representative sends the producer about the failed latency clause, citing the clause and the support channel.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many days old is the newest batch, and which clause says that is too old?</li>
+    <li>Which two promises in version 1.0.0 did the data already break?</li>
+    <li>Which duties in the contract are the producer's, and which are the consumer's?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2.3/contracts/claims_feed.odcs.yaml</code>, version 1.1.0. Version 1.0.0 already fails twice (37 repeated claim codes against <code>unique</code>, 9 empty currencies against <code>required</code>). The data stops at 26 March and the warehouse is as of 28 March, so the latency clause of one day fails: the newest batch is two days old.</p>
+    <p>The national Data Sharing Policy, written for government entities, asks a request to state the format, accuracy and level of detail and the means of updating shared data; the course uses it as a model for what a contract records, not as a rule binding the insurer.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_2_anomalies.html" rel="prev">← Previous lab</a><a href="D2_4_contract_ci.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Data Quality, Contracts and Observability<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit 899213f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"lab":{"id":"2.3","title":"Service-level clauses and a freshness check","summary":"Addition to the catalog's lab lines, formative: extend the claims feed contract with an owner, support and service-level clauses, and test it against a feed that is two days late","minutes":35,"day":2,"unit":"Day 2","session":3,"deck":"../slides/day2.html#lab-2-3","prev":"D2_2_anomalies.html","next":"D2_4_contract_ci.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

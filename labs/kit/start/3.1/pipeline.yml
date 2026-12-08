@@ -1,0 +1,73 @@
+# The claims data platform of the health insurer: four raw feeds, typed staging tables, one
+# claims fact and four tables that three consumer teams read.
+namespace: claims-platform
+as_of: 2026-03-28
+rules: rules.yml
+lineage:
+  enabled: false
+  path: runs/events.jsonl
+  dataset_namespace: duckdb://claims-warehouse
+  file_namespace: file://claims-intake
+assets:
+  - name: raw.members
+    load: data/raw/members.csv
+    classification: restricted
+  - name: raw.providers
+    load: data/raw/providers.csv
+    classification: public
+  - name: raw.claims
+    load: data/raw/claims.csv
+    batch_column: received_date
+    classification: restricted
+  - name: raw.claim_lines
+    load: data/raw/claim_lines.csv
+    batch_column: received_date
+    classification: restricted
+  - name: stg.members
+    sql: models/stg_members.sql
+    classification: restricted
+  - name: stg.providers
+    sql: models/stg_providers.sql
+    classification: public
+  - name: stg.claims
+    sql: models/stg_claims.sql
+    batch_column: received_date
+    classification: restricted
+  - name: stg.claim_lines
+    sql: models/stg_claim_lines.sql
+    batch_column: received_date
+    classification: restricted
+  - name: core.fct_claims
+    sql: models/fct_claims.sql
+    batch_column: received_date
+    classification: restricted
+  - name: mart.member_months
+    sql: models/member_months.sql
+    classification: restricted
+  - name: mart.cost_pmpm
+    sql: models/cost_pmpm.sql
+    classification: restricted
+  - name: mart.provider_payments
+    sql: models/provider_payments.sql
+    classification: restricted
+  - name: feat.provider_risk
+    sql: models/provider_risk.sql
+    classification: restricted
+# Three consumer jobs run outside the orchestrator and read the tables above. Each emits its
+# own run events (uv run kit/dq.py consume 3.1 <name>) when it is instrumented:
+#   emits: false               the job sends no events
+#   dataset_namespace: ...     the namespace the job uses to name the tables it reads
+#   job_namespace: ...         the namespace of the job itself (default: consumers)
+consumers:
+  - name: actuarial_monthly_pack
+    owner: actuarial reporting
+    reads: [mart.cost_pmpm, mart.member_months]
+    dataset_namespace: duckdb://claims-warehouse
+  - name: provider_payment_run
+    owner: provider payments
+    reads: [mart.provider_payments]
+    emits: false
+  - name: fraud_scoring_job
+    owner: fraud analytics
+    reads: [feat.provider_risk]
+    dataset_namespace: duckdb://warehouse

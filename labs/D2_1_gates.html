@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.1 · Gate a pipeline on warning and blocking rules · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_1_gates.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-1">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.1</span>
+<h1>Gate a pipeline on warning and blocking rules</h1>
+<p>Turn the reference rules into gates on today's batch: some warn, one blocks publication, and bad rows land in quarantine with their classification (graded)</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 1: Warn, block or quarantine</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Turn the reference rules into gates on today's batch: some warn, one blocks publication of the tables downstream, and bad rows go to quarantine with the classification of the table they came from.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit and the cohort's variant code in place of <span class="ph">K7Q2</span>. The lab starts from yesterday's published run and the reference rules of lab 1.3, all of them warnings</li>
+    <li>AI policy: <b>tutor</b>. Ask about write, audit, publish or about a rule's syntax; paste no rows, results or logs into an assistant</li>
+    <li>Graded lab (one of five). Marked on your variant: the run, the quarantine tables, the logs and <code>gate.md</code></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read yesterday's run <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 2.1 --variant K7Q2
+uv run kit/dq.py results 2.1</code></pre>
+    <p>Yesterday (27 March) everything published. Today's files (28 March) have arrived and have not run yet.</p>
+  </div>
+
+  <div class="step">
+    <h3>Choose severities and actions <span class="min">8 min</span></h3>
+    <p>In <code>work/2.1/rules.yml</code>, give each rule a <code>severity</code> (<code>warn</code> or <code>block</code>) and, where bad rows can be set aside, <code>action: quarantine</code>. Ask of each rule: who is harmed if this is published, and can the rest of the batch go on without these rows?</p>
+  </div>
+
+  <div class="step">
+    <h3>Run today's batch <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py run 2.1 --as-of 2026-03-28</code></pre>
+    <p>Each table is written to a staging copy, audited by its rules, and published only if no blocking rule fails. A blocked table stops everything that reads it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Inspect the gate <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py results 2.1
+uv run kit/dq.py sql 2.1 "SELECT _rule, _classification, COUNT(*) AS n FROM quarantine.stg__claims GROUP BY ALL"</code></pre>
+    <p>Confirm which tables did not publish and that the quarantine rows carry the source classification. Open the newest log in <code>work/2.1/runs/</code>: it must hold counts and rule names, never a member or claim code.</p>
+  </div>
+
+  <div class="step">
+    <h3>Record the decisions <span class="min">9 min</span></h3>
+    <p>Fill <code>work/2.1/gate.md</code>: for each rule you changed, and any you left as a warning on purpose, the severity, the action, which consumer it protects and today's result.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the form <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 2.1</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Set the blocking rule to warn, run again, and list what the provider payment run would have read today.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which rule did you make blocking, and which consumer does it protect?</li>
+    <li>Why is quarantine better than blocking for duplicates, and worse for an allowed amount above the billed amount?</li>
+    <li>Where would a member code have appeared if the rules wrote values into the log?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference for variant A0: <code>labs/solutions/2.1/</code>. R01, R02 and R11 quarantine; R03 blocks. The run of 28 March warns on R09, R10, R01 and R02, blocks on R03 (12 of 524 claims allow more than they bill, at one hospital), quarantines 15 rows and publishes none of the claims, core or mart tables. For a cohort variant, start the lab with its code and copy the reference rules to get that variant's counts; mark <code>gate.md</code> on its reasons and on numbers that match the participant's own run.</p>
+    <p>The reference rules are public because later labs start from them, so a participant could copy them. The reasons in the reference <code>gate.md</code> fit any variant word for word: ask each participant to explain one severity choice in their own words before you mark the reasons.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D1_4_scorecard.html" rel="prev">← Previous lab</a><a href="D2_2_anomalies.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Data Quality, Contracts and Observability<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit 899213f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"lab":{"id":"2.1","title":"Gate a pipeline on warning and blocking rules","summary":"Turn the reference rules into gates on today's batch: some warn, one blocks publication, and bad rows land in quarantine with their classification (graded)","minutes":35,"day":2,"unit":"Day 2","session":1,"deck":"../slides/day2.html#lab-2-1","prev":"D1_4_scorecard.html","next":"D2_2_anomalies.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

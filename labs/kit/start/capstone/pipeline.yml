@@ -1,0 +1,54 @@
+# The health insurer's prior-approval pipeline: providers ask before an expensive service,
+# clinical reviewers decide. Provided for the capstone with no rules, no contract, lineage off.
+namespace: prior-approval
+as_of: 2026-03-28
+rules: rules.yml
+lineage:
+  enabled: false
+  path: runs/events.jsonl
+  dataset_namespace: duckdb://prior-approval-warehouse
+  file_namespace: file://prior-approval-intake
+assets:
+  - name: raw.members
+    load: data/raw/members.csv
+    classification: restricted
+  - name: raw.providers
+    load: data/raw/providers.csv
+    classification: public
+  - name: raw.requests
+    load: data/raw/requests.csv
+    batch_column: request_date
+    classification: restricted
+  - name: raw.decisions
+    load: data/raw/decisions.csv
+    classification: restricted
+  - name: stg.members
+    sql: models/stg_members.sql
+    classification: restricted
+  - name: stg.providers
+    sql: models/stg_providers.sql
+    classification: public
+  - name: stg.requests
+    sql: models/stg_requests.sql
+    batch_column: request_date
+    classification: restricted
+  - name: stg.decisions
+    sql: models/stg_decisions.sql
+    classification: restricted
+  - name: core.fct_requests
+    sql: models/fct_requests.sql
+    batch_column: request_date
+    classification: restricted
+  - name: mart.turnaround
+    sql: models/turnaround.sql
+    classification: restricted
+  - name: mart.approved_by_provider
+    sql: models/approved_by_provider.sql
+    classification: restricted
+consumers:
+  - name: utilisation_review_report
+    owner: utilisation review
+    reads: [mart.turnaround]
+  - name: provider_statement_extract
+    owner: provider relations
+    reads: [mart.approved_by_provider]

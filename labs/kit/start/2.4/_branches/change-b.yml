@@ -1,0 +1,4 @@
+message: Send amounts as text and require a diagnosis code
+# changes: made by the kit for the variant (lab.py variant_24): amounts retyped to string,
+# dx_code required, version 1.2.0
+changes: []

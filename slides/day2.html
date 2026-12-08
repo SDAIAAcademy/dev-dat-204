@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 · Gate and agree · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day2.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Data Quality, Contracts and Observability" data-track="ai-engineering" data-day="Day 2">
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Data Quality, Contracts and Observability</div>
+  <h1>Gate and agree</h1>
+  <p class="lead mt">Day 2: Gates that warn, block or quarantine, anomalies across batches, contracts with service levels, and versions checked in continuous integration</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>DEV-DAT-204</span></div>
+  <aside class="notes"><p>Day 1 measured quality; Day 2 acts on it. The pipeline stops, sets rows aside or warns; the producer and the consumers write down what each owes the other, and a workflow checks every change to that agreement. Ask who read a peer's rules last night and what question they would ask about one threshold.</p></aside>
+</section>
+
+<section class="slide" id="review-day1" data-label="Review" data-lo="LO1" data-minutes="3" data-n="2">
+  <div class="kicker">Review of Day 1</div>
+  <h2>Which defect can only a monitor across runs catch?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="review-day1-q1">
+    <p class="lead">Four problems in this week's provider directory load.</p>
+    <div class="opts">
+      <div class="opt" data-why="One row shows it: a check of the code against the specialty list runs on the batch" data-k="A">A specialty code that is not in the specialty list</div>
+      <div class="opt" data-why="The batch shows it: two rows with the same provider code in one load" data-k="B">Two rows for the same provider in one load</div>
+      <div class="opt" data-ok data-k="C">Forty fewer providers than in each of the last four loads</div>
+      <div class="opt" data-why="One row shows it: a format check on the extension catches the letters" data-k="D">A phone extension that holds letters</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The missing providers leave no row behind; only a count compared with earlier loads shows them.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. A and D are row checks, B a batch check. If the room hesitates, return to the three kinds of check from Day 1 session 1. Today's session 2 builds exactly this kind of monitor.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1" data-label="Agenda" data-n="3">
+  <div class="kicker">Today</div>
+  <h2>Gate and agree</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Warn, block or quarantine</b><small>Write, audit, publish: a failing rule warns, blocks publication or sets bad rows aside</small></div></div><div class="item"><div><b>Session 2 · Volume and distribution</b><small>Volume and distribution rules compare a batch with a fair baseline, chosen by backtest</small></div></div><div class="item"><div><b>Session 3 · Contracts with service levels</b><small>A contract states the producer's and the consumer's duties, with service levels a test can measure</small></div></div><div class="item"><div><b>Session 4 · Versions in CI</b><small>Every contract change is classified, versioned and checked in continuous integration</small></div></div></div>
+</section>
+
+<!-- ======================= SESSION 1 ======================= -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Warn, block or quarantine</h1>
+  <ul class="bullets outcomes"><li>Choose a severity and an action for each rule</li><li>Stop publication with a blocking check before consumers read</li><li>Quarantine bad rows with their source classification and no values in logs</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="three-severities" data-lo="LO3" data-minutes="3" data-n="5" data-session="1">
+  <div class="kicker">Three answers to a failed rule</div>
+  <h2>A failing rule warns, blocks publication, or sets the bad rows aside</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Warn</h4><p class="small mb0">Publish, and tell the owner. The consumer can live with it today.</p></div>
+    <div class="card c-coral"><h4>Block</h4><p class="small mb0">Publish nothing from this table or anything that reads it. Publishing would do harm.</p></div>
+    <div class="card c-purple"><h4>Quarantine</h4><p class="small mb0">Move the bad rows to a quarantine table; publish the rest.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Ask two questions of each rule:</b> who is harmed if this is published, and can the rest of the batch go on without these rows?</div>
+  <aside class="notes"><p>Severity and action are two settings: severity says whether publication stops; action says what happens to the rows the rule finds. A warning rule can still quarantine its rows. Ask for a billing rule that should block: most rooms name a whole-batch defect, such as the amounts of a whole file in the wrong currency.</p></aside>
+</section>
+
+<section class="slide" id="write-audit-publish" data-lo="LO3" data-minutes="4" data-n="6" data-session="1">
+  <div class="kicker">Write, audit, publish</div>
+  <h2>Build into a staging copy, audit it, and publish only what passed</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Write</b>today's table into <code>wap.stg__invoices</code></div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Audit</b>every rule runs as a check on the copy</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Publish</b>copy to <code>stg.invoices</code>, unless a blocking check failed</div>
+  </div>
+  <pre class="code s mt-s frag" data-frag="d" data-file="a blocking check in Dagster (simplified)"><code class="language-python"><span class="hljs-meta">@dg.asset_check(<span class="hljs-params">asset=<span class="hljs-string">&quot;wap_invoices&quot;</span>, blocking=<span class="hljs-literal">True</span></span>)</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">b6_currency_present</span>():
+    bad = count_bad(<span class="hljs-string">&quot;currency IS NULL&quot;</span>)
+    <span class="hljs-keyword">return</span> dg.AssetCheckResult(passed=bad == <span class="hljs-number">0</span>,
+                               metadata={<span class="hljs-string">&quot;bad_rows&quot;</span>: bad})</code></pre>
+  <aside class="notes"><p>Press once per step. Consumers read only published tables, so nothing they read was unaudited. In Dagster a blocking asset check that fails stops the assets downstream of it in the same run; the course kit builds one check per rule this way. <code>count_bad</code> stands for the kit's helper that counts rows for which a condition is true. Airflow with PostgreSQL does the same with a check task between a staging table and a swap.</p><p>Sources: Dagster documentation: asset checks.</p></aside>
+</section>
+
+<section class="slide" id="what-a-block-stops" data-lo="LO3" data-minutes="3" data-n="7" data-session="1">
+  <div class="kicker">The cost of a block</div>
+  <h2>A blocked table stops everything that reads it, and consumers keep yesterday's data</h2>
+  <ul class="bullets">
+    <li>The published table keeps its <b>last good version</b>: consumers read yesterday, not nothing</li>
+    <li>Every table built from it waits too, all the way to the marts</li>
+    <li>A block is a message to people: say who decides to release, and how</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Blocking on a defect that quarantine could set aside: a few repeated rows hold back every consumer for a day.</div>
+  <aside class="notes"><p>Ask the room for the consumer of the billing feed who is hurt most by a day's block (actuarial reporting, which waits for complete months) and the one hurt most by a bad publish (treasury, which books payments). The choice of severity weighs those two harms.</p></aside>
+</section>
+
+<section class="slide" id="decide-by-harm" data-lo="LO3" data-minutes="3" data-n="8" data-session="1">
+  <div class="kicker">Billing rules, decided</div>
+  <h2>The severity follows the harm, not the size of the count</h2>
+  <table class="t small">
+    <tr><th>Billing rule</th><th>Decision</th><th>Because</th></tr>
+    <tr><td>Policy reference present</td><td>warn</td><td>collections can wait a day</td></tr>
+    <tr><td>Payment has an invoice</td><td>quarantine</td><td>set aside, book the rest</td></tr>
+    <tr class="hl"><td>Currency present on the batch</td><td>block</td><td>every amount would be wrong</td></tr>
+  </table>
+  <aside class="notes"><p>Three decisions, three reasons, each naming a consumer. Note that the blocking rule is about the whole batch: when the producer changes its file layout and the currency is empty everywhere, nothing in the batch can be trusted. Do not turn this table into a recipe for the lab: the claims feed has other harms and other consumers.</p></aside>
+</section>
+
+<section class="slide" id="quarantine-table" data-lo="LO3" data-minutes="3" data-n="9" data-session="1">
+  <div class="kicker">Quarantine</div>
+  <h2>A quarantine table keeps the rows, the rule that caught them and the source classification</h2>
+  <pre class="code s" data-file="quarantine.stg__payments"><code class="language-sql"><span class="hljs-keyword">SELECT</span> _rule, _classification, <span class="hljs-built_in">COUNT</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">AS</span> n
+<span class="hljs-keyword">FROM</span> quarantine.stg__payments
+<span class="hljs-keyword">GROUP</span> <span class="hljs-keyword">BY</span> <span class="hljs-keyword">ALL</span>;
+<span class="hljs-comment">-- B3 | restricted | 9</span></code></pre>
+  <ul class="bullets mt-s">
+    <li>The rows are as sensitive as the table they came from: <b>same classification, same access</b></li>
+    <li>Each row says which rule and which run moved it, so it can be corrected and released</li>
+  </ul>
+  <aside class="notes"><p>The responsible-use statement of the course asks that quarantine tables inherit the source classification. A quarantine schema that anyone can read is a leak with a good excuse. The kit copies the classification of the source table into each quarantine table, both as a column and as the table's comment. The nine rows are the payments with no invoice from the Day 1 billing example.</p></aside>
+</section>
+
+<section class="slide" id="logs-without-values" data-lo="LO3" data-minutes="3" data-n="10" data-session="1">
+  <div class="kicker">Run logs</div>
+  <h2>A log says how many rows failed which rule, never which person or which value</h2>
+  <pre class="code s" data-file="run log"><code class="language-text">B3 failed: payment PY-004211 for IV-900003, amount 1000.00     ✗
+B3 failed: 9 of 1,159 rows (0.78%); 9 to quarantine.stg__payments   ✓</code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> A value written to a log is copied to every place the log goes: the alert, the ticket, the chat channel. Logs are read by more people than the table.</div>
+  <aside class="notes"><p>The first line is the habit to break: it names a payment and an invoice, and in a health feed it would name a member and a claim. Counts, shares, rule ids and table names are enough to act on; the rows themselves are in quarantine, where access is controlled. This is the second part of the responsible-use statement: rules never write personal values into logs or alerts.</p></aside>
+</section>
+
+<section class="slide" id="check-block-or-not" data-lo="LO3" data-minutes="3" data-n="11" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>What should the gate do with today's billing batch?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-block-or-not-q1">
+    <p class="lead">The producer changed its file layout overnight. In today's batch the currency column is empty on every invoice; every other rule passes.</p>
+    <div class="opts">
+      <div class="opt" data-why="Lets every consumer read amounts in an unknown currency today" data-k="A">Warn the billing owner and publish</div>
+      <div class="opt" data-ok data-k="B">Block publication of invoices and of the tables built from them</div>
+      <div class="opt" data-why="Quarantining every row is a block under another name, and fills quarantine with a whole batch" data-k="C">Quarantine the rows with an empty currency and publish the rest</div>
+      <div class="opt" data-why="Hides the defect: consumers would read amounts with no currency and no warning" data-k="D">Drop the currency column for today and publish</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The defect touches the whole batch and every amount in it; consumers keep yesterday's tables while the producer resends.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Option C is a good discussion: quarantine is right when the bad rows can be set aside and the rest is still useful. Here the rest is empty.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-1" data-auto="lab" data-lab="2.1" data-label="Lab 2.1" data-n="12" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.1 · 35 min</div><h2>Gate a pipeline on warning and blocking rules</h2><p class="lead small">Turn the reference rules into gates on today's batch: some warn, one blocks publication, and bad rows land in quarantine with their classification (graded)</p><a class="nb" href="../labs/D2_1_gates.html">D2_1_gates.html</a></div><ul class="checklist"><li>Start the lab and read yesterday's run <span class="min">3 min</span></li><li>Choose severities and actions <span class="min">8 min</span></li><li>Run today's batch <span class="min">5 min</span></li><li>Inspect the gate <span class="min">8 min</span></li><li>Record the decisions <span class="min">9 min</span></li><li>Check the form <span class="min">2 min</span></li><li class="stretch">✱ Stretch: Set the blocking rule to warn, run again, and list what the provider payment run would have read today.</li></ul></div>
+  <aside class="notes"><p>Graded lab, on the cohort's variant code. The lab starts from the reference rules of lab 1.3, all warnings, so it needs nothing from Day 1. Watch for: every rule set to block; quarantine on a rule whose rows cannot be set aside; a log line with a code in it. The marks go to the reasons in <code>gate.md</code> and to the counts from the participant's own run. Do not read results aloud in the room before the marking.</p></aside>
+</section>
+
+<!-- ======================= SESSION 2 ======================= -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1" data-n="13">
+  <div class="kicker">Session 2</div>
+  <h1>Volume and distribution</h1>
+  <ul class="bullets outcomes"><li>Compare a batch with the same weekday instead of the day before</li><li>Watch the share of a value for a sudden shift</li><li>Backtest a rule before trusting its threshold</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="fair-baseline" data-lo="LO3" data-minutes="3" data-n="14" data-session="2">
+  <div class="kicker">Volume</div>
+  <h2>A batch is compared with a baseline that has the same rhythm</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-coral"><h4>The day before</h4><p class="small mb0">Simple, and wrong on every day whose rhythm differs from the day before it.</p></div>
+    <div class="card c-teal"><h4>The same weekday</h4><p class="small mb0">The median of the same weekday in earlier weeks: Friday against Fridays.</p></div>
+  </div>
+  <div class="callout note mt"><b>A median</b> of several weeks rather than last week alone: one bad week does not move the baseline.</div>
+  <aside class="notes"><p>The billing feed issues few invoices on Fridays and fewer on Saturdays, as most feeds of the insurer do. A baseline is fair when the batch and the baseline were made under the same conditions. Other baselines: the same day of the month for monthly cycles, the same hour for hourly feeds.</p></aside>
+</section>
+
+<section class="slide" id="billing-volume-ratios" data-lo="LO3" data-minutes="4" data-n="15" data-session="2">
+  <div class="kicker">The billing feed, last two weeks</div>
+  <h2>The day before alarms on every Friday; the same weekday alarms once</h2>
+  <table class="t small">
+    <tr><th>Issue day</th><th class="num">Invoices</th><th class="num">÷ day before</th><th class="num">÷ same weekday</th></tr>
+    <tr><td>Fri 20 Feb</td><td class="num">8</td><td class="num">0.13 ✗</td><td class="num">0.84</td></tr>
+    <tr class="hl"><td>Wed 25 Feb</td><td class="num">35</td><td class="num">0.55 ✗</td><td class="num">0.58 ✗</td></tr>
+    <tr><td>Fri 27 Feb</td><td class="num">10</td><td class="num">0.18 ✗</td><td class="num">1.25</td></tr>
+  </table>
+  <p class="caption">Alarms: under 0.70 of the day before; under 0.75 of the median of the same weekday in the two weeks before.</p>
+  <aside class="notes"><p>The billing run of Wednesday 25 February did not finish: 35 invoices against about 60. Both rules see it. The previous-day rule also alarms on both Fridays, which are always quiet; after a month of such pages nobody reads them, including the real one. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="backtest" data-lo="LO3" data-minutes="3" data-n="16" data-session="2">
+  <div class="kicker">Before trusting a threshold</div>
+  <h2>Backtest a rule on past batches and count the alarms it would have sent</h2>
+  <ol class="bullets">
+    <li>Apply the rule to every past day that has enough history</li>
+    <li>List the days it alarms; mark the ones that were real</li>
+    <li>Move the threshold until the real days alarm and the others do not</li>
+    <li>Write down what the rule costs: alarms a month, real ones missed</li>
+  </ol>
+  <aside class="notes"><p>A backtest is cheap: a month of daily counts is a few dozen rows. Without one, a threshold is a guess that the on-call person pays for. A backtest also shows when a rule has no history yet: the first weeks of a new feed need a different rule, or none.</p></aside>
+</section>
+
+<section class="slide" id="mix-shift" data-lo="LO3" data-minutes="4" data-n="17" data-session="2">
+  <div class="kicker">Distribution</div>
+  <h2>The count can be normal while the mix inside it changes</h2>
+  <div class="cols cols-2 mid">
+    <div class="bars">
+      <div class="row"><span>Sun 22</span><div class="bar c-teal" style="--w:12.1%"></div><span class="val">0.121</span></div>
+      <div class="row"><span>Mon 23</span><div class="bar c-coral" style="--w:24.6%"></div><span class="val">0.246</span></div>
+      <div class="row"><span>Tue 24</span><div class="bar c-teal" style="--w:7.8%"></div><span class="val">0.078</span></div>
+      <div class="row"><span>Wed 25</span><div class="bar c-teal" style="--w:2.9%"></div><span class="val">0.029</span></div>
+    </div>
+    <ul class="bullets small">
+      <li>Share of <b>adjustment</b> invoices by issue day</li>
+      <li>Monday's share is 0.199 above the median of the seven days before; no other day of the two weeks is above 0.08</li>
+      <li>A rule on the <b>change</b> in a share, not on the share itself</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>On Monday 23 February a re-rating run issued adjustment invoices: the count of invoices was normal (61), so the volume rule stayed quiet. A distribution rule watches the share of one value of one column against recent days. Threshold here: a rise of more than 0.12 fires on that Monday only. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="two-signals" data-lo="LO3" data-minutes="2" data-n="18" data-session="2">
+  <div class="kicker">Two signals</div>
+  <h2>Volume sees rows that are missing; distribution sees rows that changed</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-cyan"><h4>Volume</h4><p class="small mb0">A run that did not finish, a source that sent nothing, a file loaded twice.</p></div>
+    <div class="card c-purple"><h4>Distribution</h4><p class="small mb0">A new code from one producer, a status stuck at pending, a re-rating run.</p></div>
+  </div>
+  <aside class="notes"><p>Ask which of the two would catch a producer that starts sending every invoice as an adjustment. Then a producer that sends half its file. Both rules run on the batch with the history; both are monitors in Day 1's sense.</p></aside>
+</section>
+
+<section class="slide" id="seasonality" data-lo="LO3" data-minutes="3" data-n="19" data-session="2">
+  <div class="kicker">False alarms</div>
+  <h2>Every known rhythm left out of the baseline becomes a false alarm</h2>
+  <ul class="bullets">
+    <li><b>The week:</b> quiet Fridays and Saturdays</li>
+    <li><b>The month:</b> billing runs and payment days</li>
+    <li><b>The year:</b> public holidays, the end of the financial year</li>
+    <li>Model the rhythm in the baseline; do not mute the rule on those days</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Muting a rule on its noisy days, which are often the days with the most at stake.</div>
+  <aside class="notes"><p>Who decides how many alarms a month a rule may send? The team that receives them, with the owner of the data. Write the number down next to the rule: it is part of the rule's design, like its threshold.</p></aside>
+</section>
+
+<section class="slide" id="check-calendar-baseline" data-lo="LO3" data-minutes="3" data-n="20" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>How do you stop these alarms without losing the real ones?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3" data-id="check-calendar-baseline-q1">
+    <p class="lead">Payments arrive in large runs on the 1st and the 15th of each month. A rule compares each day's count with the median of the seven days before and alarms above three times. It alarmed on every 1st and 15th, and on no other day.</p>
+    <div class="opts">
+      <div class="opt" data-why="A threshold high enough to pass the runs also passes a real duplicate load" data-k="A">Raise the threshold to ten times</div>
+      <div class="opt" data-why="Mutes the rule on the very days when a double run would cost the most" data-k="B">Switch the rule off on the 1st and the 15th</div>
+      <div class="opt" data-why="Row checks cannot see a batch loaded twice: each row is valid" data-k="C">Remove the volume rule and rely on row checks</div>
+      <div class="opt" data-ok data-k="D">Compare each run day with earlier run days of the same kind</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The baseline then has the same rhythm as the batch: a 1st against earlier 1sts, so only an unusual run alarms.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. The same idea as comparing a Friday with Fridays, on a monthly cycle.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-2" data-auto="lab" data-lab="2.2" data-label="Lab 2.2" data-n="21" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.2 · 35 min</div><h2>Catch a volume drop and a mix shift</h2><p class="lead small">Addition to the catalog's lab lines, formative: write volume and distribution rules that fire on the two real problems in 28 batch days and not on the rhythm of the week</p><a class="nb" href="../labs/D2_2_anomalies.html">D2_2_anomalies.html</a></div><ul class="checklist"><li>Start the lab and backtest the first rules <span class="min">4 min</span></li><li>Look at the rhythm of the week <span class="min">6 min</span></li><li>Fix the volume rule <span class="min">8 min</span></li><li>Watch the share that moved <span class="min">8 min</span></li><li>Backtest until only real days alarm <span class="min">4 min</span></li><li>Which alarms are real <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Lower V01's floor step by step and find the threshold at which the first false alarm returns.</li></ul></div>
+  <aside class="notes"><p>Formative. The backtest prints the alarm days of each rule over 28 days. Watch for pairs who raise a threshold until nothing alarms; ask them which day was real and whether it still alarms. The explore commands show the shares of a column by day: give pairs time to look before they write a rule.</p></aside>
+</section>
+
+<!-- ======================= SESSION 3 ======================= -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1" data-n="22">
+  <div class="kicker">Session 3</div>
+  <h1>Contracts with service levels</h1>
+  <ul class="bullets outcomes"><li>Split the duties of producer and consumer in a contract</li><li>Write service-level clauses for freshness, completeness and support</li><li>Test a contract against the data it describes</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="contract-recap" data-lo="LO4" data-minutes="3" data-n="23" data-session="3">
+  <div class="kicker">Recap from DEV-DAT-201</div>
+  <h2>A data contract is the producer's written promise about a feed, in a file a test can read</h2>
+  <pre class="code s" data-file="provider_directory.odcs.yaml"><code class="language-yaml"><span class="hljs-attr">apiVersion:</span> <span class="hljs-string">v3.2.0</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">DataContract</span>
+<span class="hljs-attr">id:</span> <span class="hljs-string">provider-directory</span>
+<span class="hljs-attr">version:</span> <span class="hljs-number">2.3</span><span class="hljs-number">.0</span>
+<span class="hljs-attr">schema:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">providers</span>
+    <span class="hljs-attr">properties:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">provider_id</span>
+        <span class="hljs-attr">logicalType:</span> <span class="hljs-string">string</span>
+        <span class="hljs-attr">required:</span> <span class="hljs-literal">true</span>
+        <span class="hljs-attr">unique:</span> <span class="hljs-literal">true</span></code></pre>
+  <aside class="notes"><p>Participants drafted a contract in DEV-DAT-201 and broke it on purpose in the build. Today adds what that draft lacked: who answers, how fast, and what happens when the contract itself changes. The format is the Open Data Contract Standard, version 3.2.0.</p><p>Sources: ODCS v3 documentation; ODCS releases.</p></aside>
+</section>
+
+<section class="slide" id="duties" data-lo="LO4" data-minutes="4" data-n="24" data-session="3">
+  <div class="kicker">Two sides</div>
+  <h2>The producer promises the shape and the timing; the consumer promises how it reads</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Producer</h4><p class="small mb0">Sends the promised columns and types, on time, complete; answers defects within the agreed time; announces changes through versions.</p></div>
+    <div class="card c-cyan"><h4>Consumer</h4><p class="small mb0">Reads only what is promised; reports defects through the support channel; tests its own use; moves when a version is retired.</p></div>
+  </div>
+  <div class="callout note mt"><b>A model, not a rule here.</b> The NDMO Data Sharing Policy asks that a data request state its format, accuracy and level of detail, and agree how shared data is updated.</div>
+  <aside class="notes"><p>The Data Sharing Policy is written for government entities sharing data; this course uses it as a model for what a contract records, not as a rule binding the insurer. The point of writing both sides down: when the directory arrives late, the contract says whose move it is.</p><p>Sources: NDMO Data Sharing Policy.</p></aside>
+</section>
+
+<section class="slide" id="sla-clauses" data-lo="LO4" data-minutes="4" data-n="25" data-session="3">
+  <div class="kicker">Service-level clauses</div>
+  <h2>Each clause names a property, a value, the element it is measured on, and why</h2>
+  <pre class="code s" data-file="provider_directory.odcs.yaml"><code class="language-yaml"><span class="hljs-attr">slaProperties:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">property:</span> <span class="hljs-string">latency</span>
+    <span class="hljs-attr">value:</span> <span class="hljs-number">7</span>
+    <span class="hljs-attr">unit:</span> <span class="hljs-string">d</span>
+    <span class="hljs-attr">element:</span> <span class="hljs-string">providers.updated_date</span>
+    <span class="hljs-attr">driver:</span> <span class="hljs-string">operational</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">property:</span> <span class="hljs-string">timeToNotify</span>
+    <span class="hljs-attr">value:</span> <span class="hljs-number">1</span>
+    <span class="hljs-attr">unit:</span> <span class="hljs-string">d</span>
+    <span class="hljs-attr">driver:</span> <span class="hljs-string">operational</span></code></pre>
+  <ul class="bullets small mt-s">
+    <li><b>latency</b> (ODCS prefers it to the older word freshness), <b>frequency</b>, <b>timeToNotify</b>, <b>timeToRepair</b>, <b>retention</b></li>
+  </ul>
+  <aside class="notes"><p>The directory is a weekly feed, so its latency is seven days. timeToNotify is how fast the producer tells consumers of a known defect; timeToRepair how fast it fixes one. The driver says why the clause exists: regulatory, analytics or operational. A retention clause states how long data is kept: in this course any retention value is the insurer's own rule, not a legal period, and should say so.</p><p>Sources: ODCS: service-level agreement.</p></aside>
+</section>
+
+<section class="slide" id="completeness-clause" data-lo="LO4" data-minutes="4" data-n="26" data-session="3">
+  <div class="kicker">Completeness in the contract</div>
+  <h2>A quality rule in the contract is a promise the producer can be tested on</h2>
+  <pre class="code s" data-file="provider_directory.odcs.yaml"><code class="language-yaml"><span class="hljs-attr">quality:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">weekly_load_rows</span>
+    <span class="hljs-attr">type:</span> <span class="hljs-string">sql</span>
+    <span class="hljs-attr">dimension:</span> <span class="hljs-string">completeness</span>
+    <span class="hljs-attr">query:</span> <span class="hljs-string">SELECT</span> <span class="hljs-string">COUNT(*)</span> <span class="hljs-string">FROM</span> {<span class="hljs-string">object</span>}
+    <span class="hljs-attr">mustBeGreaterOrEqualTo:</span> <span class="hljs-number">1800</span>
+    <span class="hljs-attr">severity:</span> <span class="hljs-string">error</span></code></pre>
+  <aside class="notes"><p>The directory holds about 2,000 providers; a weekly load under 1,800 is a load that lost a region. The same rule can sit in the pipeline's rules file; in the contract it becomes the producer's promise, and the consumer can point to it. ODCS quality rules also come as library metrics (nullValues, duplicateValues, rowCount) on a property.</p><p>Sources: ODCS: data quality.</p></aside>
+</section>
+
+<section class="slide" id="test-the-contract" data-lo="LO4" data-minutes="4" data-n="27" data-session="3">
+  <div class="kicker">Test it against the data</div>
+  <h2>A contract is worth what its test finds in the warehouse today</h2>
+  <table class="t small">
+    <tr><th>Clause</th><th>Promise</th><th>Found</th></tr>
+    <tr><td>provider_id unique</td><td>no repeats</td><td>pass</td></tr>
+    <tr><td>specialty required</td><td>never empty</td><td>pass</td></tr>
+    <tr class="hl"><td>latency</td><td>at most 7 days</td><td>newest load 10 days old</td></tr>
+  </table>
+  <div class="callout tip mt"><b>A failed clause is the producer's to fix</b> and the consumer's to report, through the support channel the contract names.</div>
+  <aside class="notes"><p>Worked example on the directory: the warehouse is as of 28 February, the newest load is of 18 February, so the newest batch is ten days old against a promise of seven. Latency is measured on the newest batch, not on the table. Ask: who writes to whom, and what does the message cite? The clause and its value.</p></aside>
+</section>
+
+<section class="slide" id="check-whose-move" data-lo="LO4" data-minutes="3" data-n="28" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>The latency clause fails. Whose move is it?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-whose-move-q1">
+    <p class="lead">The directory contract promises a latency of 7 days. The newest load is 10 days old. The contract names the directory team as owner and a ticket queue for support.</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">The consumers report it in the ticket queue; the directory team must deliver</div>
+      <div class="opt" data-why="The consumer cannot make data the producer did not send; a reload reads the same old load" data-k="B">The platform team reloads the directory until it is fresh</div>
+      <div class="opt" data-why="A clause in a contract is a promise; a target nobody is held to is not a clause" data-k="C">Nobody: latency is a target, not a promise</div>
+      <div class="opt" data-why="Changing a promise to hide a breach, alone, is not a contract change: it needs a new version both sides agree" data-k="D">The platform team edits the clause to 14 days</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The clause is the producer's promise; the support channel is how a consumer raises a breach.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Option D comes up in real teams: the clause is inconvenient, so it changes. Session 4 is about why every change to a contract goes through a version and a review.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-3" data-auto="lab" data-lab="2.3" data-label="Lab 2.3" data-n="29" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.3 · 35 min</div><h2>Service-level clauses and a freshness check</h2><p class="lead small">Addition to the catalog's lab lines, formative: extend the claims feed contract with an owner, support and service-level clauses, and test it against a feed that is two days late</p><a class="nb" href="../labs/D2_3_service_levels.html">D2_3_service_levels.html</a></div><ul class="checklist"><li>Start the lab and test version 1.0.0 <span class="min">4 min</span></li><li>Owner and support <span class="min">5 min</span></li><li>Freshness and frequency <span class="min">8 min</span></li><li>How fast the producer answers <span class="min">5 min</span></li><li>Completeness as a quality rule <span class="min">8 min</span></li><li>Version, validate and check <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Write the message the consumer representative sends the producer about the failed latency clause, citing the clause and the support channel.</li></ul></div>
+  <aside class="notes"><p>Formative. The lab starts from the claims feed contract at version 1.0.0. Watch for: owners and support written as people rather than roles; retention written as if it were a legal period; the version left at 1.0.0 after the changes. Pairs who finish early can write the stretch message: it is good practice for the incident on Day 3.</p></aside>
+</section>
+
+<!-- ======================= SESSION 4 ======================= -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1" data-n="30">
+  <div class="kicker">Session 4</div>
+  <h1>Versions in CI</h1>
+  <ul class="bullets outcomes"><li>Classify a contract change as breaking or compatible</li><li>Move the version by the step the change needs</li><li>Reject a breaking change in continuous integration</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="semver-for-data" data-lo="LO4" data-minutes="3" data-n="31" data-session="4">
+  <div class="kicker">Semantic versions for data</div>
+  <h2>The version step tells every consumer whether it must change</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>When</th><th>Directory example</th></tr>
+    <tr><td><b>Major</b> 3.0.0</td><td>a consumer can break</td><td>a column removed</td></tr>
+    <tr><td><b>Minor</b> 2.4.0</td><td>new and optional</td><td>a new optional column</td></tr>
+    <tr><td><b>Patch</b> 2.3.1</td><td>nothing a reader sees</td><td>a description reworded</td></tr>
+  </table>
+  <aside class="notes"><p>Semantic Versioning 2.0.0 defines the steps for software interfaces; data contracts borrow them. The consumer's question is always the same: must I change anything to keep working? Major means yes. DEV-DAT-201 classified column changes as breaking or not; today adds service levels, the version step a change needs, and the check in continuous integration.</p><p>Sources: Semantic Versioning 2.0.0.</p></aside>
+</section>
+
+<section class="slide" id="what-breaks" data-lo="LO4" data-minutes="4" data-n="32" data-session="4">
+  <div class="kicker">Breaking or compatible</div>
+  <h2>A change is breaking if a consumer's query, load or plan fails without the consumer changing anything</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-coral"><h4>Breaking, for the directory</h4><p class="small mb0">A column removed. A latency loosened from 7 to 14 days: the consumer's weekly plan now fails.</p></div>
+    <div class="card c-teal"><h4>Compatible</h4><p class="small mb0">An optional column added. A latency tightened. A new quality rule the data already meets.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Counting only removals as breaking. Many changes keep every column and still break a reader.</div>
+  <aside class="notes"><p>Ask the room to think of the consumer's code: a query that names a column, a loader that expects a type, a plan that assumes a delivery day. Any change that makes one of those fail without the consumer touching it is breaking. A service level is part of the contract too.</p></aside>
+</section>
+
+<section class="slide" id="directory-diff" data-lo="LO4" data-minutes="4" data-n="33" data-session="4">
+  <div class="kicker">A change, classified</div>
+  <h2>The directory's version 2.4.0 needs a major step</h2>
+  <pre class="code s" data-file="contract check"><code class="language-text">breaking   property_removed         providers.phone_ext
+compatible property_added_optional  providers.accepts_new_members
+breaking   sla_loosened             latency
+needs major; got minor</code></pre>
+  <ul class="bullets mt-s">
+    <li>The check compares the contract on the branch with the one on main</li>
+    <li>Every change gets a kind; the rules file says which kinds are breaking</li>
+    <li>The highest class decides the step the version needs</li>
+  </ul>
+  <aside class="notes"><p>Output of the course kit's contract checker on two versions of the directory contract, computed by <code>labs/_tools/slide_examples.py</code>. The producer called it a minor change because it added a column; it also removed one and loosened the latency. One breaking change is enough for a major step.</p></aside>
+</section>
+
+<section class="slide" id="contract-ci" data-lo="LO4" data-minutes="4" data-n="34" data-session="4">
+  <div class="kicker">In continuous integration</div>
+  <h2>Every pull request on the contract runs the same check</h2>
+  <pre class="code s" data-file=".github/workflows/contract.yml"><code class="language-yaml"><span class="hljs-attr">on:</span>
+  <span class="hljs-attr">pull_request:</span>
+    <span class="hljs-attr">paths:</span> [<span class="hljs-string">&quot;contracts/**&quot;</span>]
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">contract:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v7</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">astral-sh/setup-uv@v10</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run:</span> <span class="hljs-string">uv</span> <span class="hljs-string">run</span> <span class="hljs-string">ci/contract_check.py</span> <span class="hljs-string">ci</span> <span class="hljs-string">...</span></code></pre>
+  <aside class="notes"><p>GitHub Actions here; GitLab CI does the same with a job on merge requests. The check runs on the merge of the branch into main, so the rules on main apply to every branch. In the lab the kit runs this workflow locally the way a pull request is checked, so no account is needed; the capstone runs it on GitHub.</p><p>Sources: GitHub Actions documentation: workflow syntax; actions/checkout; astral-sh/setup-uv.</p></aside>
+</section>
+
+<section class="slide" id="rules-belong-to-consumers" data-lo="LO4" data-minutes="4" data-n="35" data-session="4">
+  <div class="kicker">Who decides what breaks</div>
+  <h2>The rules of compatibility live on main and are reviewed by the consumers' side</h2>
+  <ul class="bullets">
+    <li>A producer that edits the rules in its own branch can approve its own break</li>
+    <li>A new version number does not make a breaking change acceptable</li>
+    <li>A safe break: add the new field, let consumers move, then retire the old one in a major version</li>
+  </ul>
+  <div class="callout tip mt"><b>Segregation of duties.</b> The producer proposes, the check classifies, a consumer representative approves.</div>
+  <aside class="notes"><p>For the directory: add <code>phone_extension</code> as an optional column in 2.4.0, announce the retirement of <code>phone_ext</code>, and remove it in 3.0.0 once the consumers read the new column. The rule that a producer cannot change the rules in the same pull request is the same separation of duties as in code review.</p></aside>
+</section>
+
+<section class="slide" id="check-version-step" data-lo="LO4" data-minutes="3" data-n="36" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>The directory team renames a column. What should it do?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-version-step-q1">
+    <p class="lead">The producer renames <code>phone_ext</code> to <code>phone_extension</code> and moves the contract from 2.4.0 to 2.5.0. The check fails.</p>
+    <div class="opts">
+      <div class="opt" data-why="A rename removes the old name: every query that names it fails" data-k="A">Override the check: a rename is cosmetic</div>
+      <div class="opt" data-why="A patch is for changes no reader can notice; this one breaks queries" data-k="B">Call it a patch, 2.4.1: the data is the same</div>
+      <div class="opt" data-ok data-k="C">Add the new column beside the old one, then retire the old one later in a major version</div>
+      <div class="opt" data-why="Edits the rules from the producer's branch to approve its own break" data-k="D">Remove property_removed from the rules file in the same pull request</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Consumers move to the new name while the old one still works; the removal then comes as a major version they were told about.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option D is the one to dwell on: the rules file is on main for that reason.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-2-4" data-auto="lab" data-lab="2.4" data-label="Lab 2.4" data-n="37" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 2.4 · 35 min</div><h2>Version a contract and reject a breaking change</h2><p class="lead small">Make the contract workflow reject the producer's breaking change and accept the compatible one once its version is bumped (graded)</p><a class="nb" href="../labs/D2_4_contract_ci.html">D2_4_contract_ci.html</a></div><ul class="checklist"><li>Start the lab and read the history <span class="min">4 min</span></li><li>Run the workflow on both branches <span class="min">5 min</span></li><li>Decide what breaks a consumer <span class="min">8 min</span></li><li>Bump the compatible change <span class="min">6 min</span></li><li>Reject the breaking change <span class="min">4 min</span></li><li>Write the decisions <span class="min">6 min</span></li><li>Check the form <span class="min">2 min</span></li><li class="stretch">✱ Stretch: Write the first step of the producer's safe version of change-b on a new branch, and show that the workflow accepts it.</li></ul></div>
+  <aside class="notes"><p>Graded lab, on the cohort's variant code. Participants need git; the lab page shows how to give git a name for this repository only. Watch for: rules edited on a branch instead of main; a version bumped on the breaking branch in the hope that it passes; decision.md that lists kinds without saying which consumer each change would break. Do not debrief the branches before the marking.</p></aside>
+</section>
+
+<!-- ======================= CLOSE ======================= -->
+
+<section class="slide" id="wrap-up" data-minutes="2" data-n="38" data-session="4">
+  <div class="kicker">Day 2 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Gates by harm</h4><p class="small mb0">Warn, block or quarantine by who is harmed; logs carry counts, quarantine keeps the classification.</p></div>
+    <div class="card c-coral"><h4>Fair baselines</h4><p class="small mb0">Compare like with like and backtest the threshold before anyone is paged.</p></div>
+    <div class="card c-purple"><h4>Contracts that move</h4><p class="small mb0">Service levels a test can measure, and every change classified and versioned in CI.</p></div>
+  </div>
+  <aside class="notes"><p>Ask one pair what their contract workflow rejected and why, without naming counts. Then the three cards.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-minutes="1" data-n="39" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 3: trace a defect and lead an incident</h2>
+  <p class="lead">Before Day 3, review a peer's contract from lab 2.3: one clause you would tighten and one you would question (about 30 minutes).</p>
+  <aside class="notes"><p>The guided self-study after Day 2 is 30 minutes of contract review in pairs. Remind the room that labs 2.1 and 2.4 are graded and stay in <code>labs/work</code> as they leave them.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"deck":{"id":"day2","kind":"day","day":2,"label":"Day 2","title":"Gate and agree","prev":"day1.html","next":"day3.html","md":"day2.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Warn, block or quarantine","slide":"s1","outcomes":["Choose a severity and an action for each rule","Stop publication with a blocking check before consumers read","Quarantine bad rows with their source classification and no values in logs"],"minutes":60,"lab":{"id":"2.1","title":"Gate a pipeline on warning and blocking rules","minutes":35,"href":"../labs/D2_1_gates.html"}},{"n":2,"label":"Session 2","title":"Volume and distribution","slide":"s2","outcomes":["Compare a batch with the same weekday instead of the day before","Watch the share of a value for a sudden shift","Backtest a rule before trusting its threshold"],"minutes":60,"lab":{"id":"2.2","title":"Catch a volume drop and a mix shift","minutes":35,"href":"../labs/D2_2_anomalies.html"}},{"n":3,"label":"Session 3","title":"Contracts with service levels","slide":"s3","outcomes":["Split the duties of producer and consumer in a contract","Write service-level clauses for freshness, completeness and support","Test a contract against the data it describes"],"minutes":60,"lab":{"id":"2.3","title":"Service-level clauses and a freshness check","minutes":35,"href":"../labs/D2_3_service_levels.html"}},{"n":4,"label":"Session 4","title":"Versions in CI","slide":"s4","outcomes":["Classify a contract change as breaking or compatible","Move the version by the step the change needs","Reject a breaking change in continuous integration"],"minutes":60,"lab":{"id":"2.4","title":"Version a contract and reject a breaking change","minutes":35,"href":"../labs/D2_4_contract_ci.html"}}],"slides":[{"id":"title","n":1,"title":"Gate and agree","kind":"title","session":0,"hash":"6538ade0","md":"#### [day2#title] Gate and agree\n\n*SDAIA Academy · Data Quality, Contracts and Observability*\n\nDay 2: Gates that warn, block or quarantine, anomalies across batches, contracts with service levels, and versions checked in continuous integration\n\nAI Engineering Track · 3 teaching days + capstone day · 4 sessions · 4 labs · DEV-DAT-204","notes":"Day 1 measured quality; Day 2 acts on it. The pipeline stops, sets rows aside or warns; the producer and the consumers write down what each owes the other, and a workflow checks every change to that agreement. Ask who read a peer's rules last night and what question they would ask about one threshold.","minutes":1,"lo":[]},{"id":"review-day1","n":2,"title":"Which defect can only a monitor across runs catch?","kind":"quiz","session":0,"hash":"6e6462c8","md":"#### [day2#review-day1] Which defect can only a monitor across runs catch?\n\n*Review of Day 1*\n\n**Question:** Four problems in this week's provider directory load.\n\n- A. A specialty code that is not in the specialty list\n- B. Two rows for the same provider in one load\n- C. Forty fewer providers than in each of the last four loads\n- D. A phone extension that holds letters","notes":"Answer: C. A and D are row checks, B a batch check. If the room hesitates, return to the three kinds of check from Day 1 session 1. Today's session 2 builds exactly this kind of monitor.","minutes":3,"lo":["LO1"]},{"id":"agenda","n":3,"title":"Gate and agree","kind":"content","session":0,"hash":"98e9b339","md":"#### [day2#agenda] Gate and agree\n\n*Today*\n\n- **Session 1 · Warn, block or quarantine**: Write, audit, publish: a failing rule warns, blocks publication or sets bad rows aside\n- **Session 2 · Volume and distribution**: Volume and distribution rules compare a batch with a fair baseline, chosen by backtest\n- **Session 3 · Contracts with service levels**: A contract states the producer's and the consumer's duties, with service levels a test can measure\n- **Session 4 · Versions in CI**: Every contract change is classified, versioned and checked in continuous integration","notes":"","minutes":1,"lo":[]},{"id":"s1","n":4,"title":"Warn, block or quarantine","kind":"section","session":1,"hash":"6a13a1e1","md":"#### [day2#s1] Warn, block or quarantine\n\n*Session 1*\n\n- Choose a severity and an action for each rule\n- Stop publication with a blocking check before consumers read\n- Quarantine bad rows with their source classification and no values in logs","notes":"","minutes":1,"lo":["LO3"]},{"id":"three-severities","n":5,"title":"A failing rule warns, blocks publication, or sets the bad rows aside","kind":"content","session":1,"hash":"4e9e1cfb","md":"#### [day2#three-severities] A failing rule warns, blocks publication, or sets the bad rows aside\n\n*Three answers to a failed rule*\n\n- **Warn.** Publish, and tell the owner. The consumer can live with it today.\n- **Block.** Publish nothing from this table or anything that reads it. Publishing would do harm.\n- **Quarantine.** Move the bad rows to a quarantine table; publish the rest.\n\n> **Ask two questions of each rule:** who is harmed if this is published, and can the rest of the batch go on without these rows?","notes":"Severity and action are two settings: severity says whether publication stops; action says what happens to the rows the rule finds. A warning rule can still quarantine its rows. Ask for a billing rule that should block: most rooms name a whole-batch defect, such as the amounts of a whole file in the wrong currency.","minutes":3,"lo":["LO3"]},{"id":"write-audit-publish","n":6,"title":"Build into a staging copy, audit it, and publish only what passed","kind":"content","session":1,"hash":"9e64a30a","md":"#### [day2#write-audit-publish] Build into a staging copy, audit it, and publish only what passed\n\n*Write, audit, publish*\n\n1. **1 · Write** today's table into `wap.stg__invoices`\n2. **2 · Audit** every rule runs as a check on the copy\n3. **3 · Publish** copy to `stg.invoices`, unless a blocking check failed\n\n```python\n# file: a blocking check in Dagster (simplified)\n@dg.asset_check(asset=\"wap_invoices\", blocking=True)\ndef b6_currency_present():\n    bad = count_bad(\"currency IS NULL\")\n    return dg.AssetCheckResult(passed=bad == 0,\n                               metadata={\"bad_rows\": bad})\n```","notes":"Press once per step. Consumers read only published tables, so nothing they read was unaudited. In Dagster a blocking asset check that fails stops the assets downstream of it in the same run; the course kit builds one check per rule this way. `count_bad` stands for the kit's helper that counts rows for which a condition is true. Airflow with PostgreSQL does the same with a check task between a staging table and a swap.\n\nSources: Dagster documentation: asset checks.","minutes":4,"lo":["LO3"]},{"id":"what-a-block-stops","n":7,"title":"A blocked table stops everything that reads it, and consumers keep yesterday's data","kind":"content","session":1,"hash":"e137d531","md":"#### [day2#what-a-block-stops] A blocked table stops everything that reads it, and consumers keep yesterday's data\n\n*The cost of a block*\n\n- The published table keeps its **last good version**: consumers read yesterday, not nothing\n- Every table built from it waits too, all the way to the marts\n- A block is a message to people: say who decides to release, and how\n\n> **What goes wrong.** Blocking on a defect that quarantine could set aside: a few repeated rows hold back every consumer for a day.","notes":"Ask the room for the consumer of the billing feed who is hurt most by a day's block (actuarial reporting, which waits for complete months) and the one hurt most by a bad publish (treasury, which books payments). The choice of severity weighs those two harms.","minutes":3,"lo":["LO3"]},{"id":"decide-by-harm","n":8,"title":"The severity follows the harm, not the size of the count","kind":"content","session":1,"hash":"16241f5b","md":"#### [day2#decide-by-harm] The severity follows the harm, not the size of the count\n\n*Billing rules, decided*\n\n| Billing rule | Decision | Because |\n| --- | --- | --- |\n| Policy reference present | warn | collections can wait a day |\n| Payment has an invoice | quarantine | set aside, book the rest |\n| Currency present on the batch | block | every amount would be wrong |","notes":"Three decisions, three reasons, each naming a consumer. Note that the blocking rule is about the whole batch: when the producer changes its file layout and the currency is empty everywhere, nothing in the batch can be trusted. Do not turn this table into a recipe for the lab: the claims feed has other harms and other consumers.","minutes":3,"lo":["LO3"]},{"id":"quarantine-table","n":9,"title":"A quarantine table keeps the rows, the rule that caught them and the source classification","kind":"content","session":1,"hash":"45d85a5c","md":"#### [day2#quarantine-table] A quarantine table keeps the rows, the rule that caught them and the source classification\n\n*Quarantine*\n\n```sql\n-- file: quarantine.stg__payments\nSELECT _rule, _classification, COUNT(*) AS n\nFROM quarantine.stg__payments\nGROUP BY ALL;\n-- B3 | restricted | 9\n```\n\n- The rows are as sensitive as the table they came from: **same classification, same access**\n- Each row says which rule and which run moved it, so it can be corrected and released","notes":"The responsible-use statement of the course asks that quarantine tables inherit the source classification. A quarantine schema that anyone can read is a leak with a good excuse. The kit copies the classification of the source table into each quarantine table, both as a column and as the table's comment. The nine rows are the payments with no invoice from the Day 1 billing example.","minutes":3,"lo":["LO3"]},{"id":"logs-without-values","n":10,"title":"A log says how many rows failed which rule, never which person or which value","kind":"content","session":1,"hash":"3abcbe63","md":"#### [day2#logs-without-values] A log says how many rows failed which rule, never which person or which value\n\n*Run logs*\n\n```text\n# file: run log\nB3 failed: payment PY-004211 for IV-900003, amount 1000.00     ✗\nB3 failed: 9 of 1,159 rows (0.78%); 9 to quarantine.stg__payments   ✓\n```\n\n> **What goes wrong.** A value written to a log is copied to every place the log goes: the alert, the ticket, the chat channel. Logs are read by more people than the table.","notes":"The first line is the habit to break: it names a payment and an invoice, and in a health feed it would name a member and a claim. Counts, shares, rule ids and table names are enough to act on; the rows themselves are in quarantine, where access is controlled. This is the second part of the responsible-use statement: rules never write personal values into logs or alerts.","minutes":3,"lo":["LO3"]},{"id":"check-block-or-not","n":11,"title":"What should the gate do with today's billing batch?","kind":"quiz","session":1,"hash":"354c9da5","md":"#### [day2#check-block-or-not] What should the gate do with today's billing batch?\n\n*Checkpoint*\n\n**Question:** The producer changed its file layout overnight. In today's batch the currency column is empty on every invoice; every other rule passes.\n\n- A. Warn the billing owner and publish\n- B. Block publication of invoices and of the tables built from them\n- C. Quarantine the rows with an empty currency and publish the rest\n- D. Drop the currency column for today and publish","notes":"Answer: B. Option C is a good discussion: quarantine is right when the bad rows can be set aside and the rest is still useful. Here the rest is empty.","minutes":3,"lo":["LO3"]},{"id":"lab-2-1","n":12,"title":"Gate a pipeline on warning and blocking rules","kind":"lab","session":1,"hash":"ee68690a","md":"#### [day2#lab-2-1] Gate a pipeline on warning and blocking rules\n\nLab 2.1 · 35 min\n\nTurn the reference rules into gates on today's batch: some warn, one blocks publication, and bad rows land in quarantine with their classification (graded)\n\n[D2_1_gates.html](https://sdaiaacademy.github.io/dev-dat-204/labs/D2_1_gates.html)\n\n- [ ] Start the lab and read yesterday's run (3 min)\n- [ ] Choose severities and actions (8 min)\n- [ ] Run today's batch (5 min)\n- [ ] Inspect the gate (8 min)\n- [ ] Record the decisions (9 min)\n- [ ] Check the form (2 min)\n- [ ] ✱ Stretch: Set the blocking rule to warn, run again, and list what the provider payment run would have read today.","notes":"Graded lab, on the cohort's variant code. The lab starts from the reference rules of lab 1.3, all warnings, so it needs nothing from Day 1. Watch for: every rule set to block; quarantine on a rule whose rows cannot be set aside; a log line with a code in it. The marks go to the reasons in `gate.md` and to the counts from the participant's own run. Do not read results aloud in the room before the marking.","minutes":null,"lo":[]},{"id":"s2","n":13,"title":"Volume and distribution","kind":"section","session":2,"hash":"7061bbfb","md":"#### [day2#s2] Volume and distribution\n\n*Session 2*\n\n- Compare a batch with the same weekday instead of the day before\n- Watch the share of a value for a sudden shift\n- Backtest a rule before trusting its threshold","notes":"","minutes":1,"lo":["LO3"]},{"id":"fair-baseline","n":14,"title":"A batch is compared with a baseline that has the same rhythm","kind":"content","session":2,"hash":"3b3d58b8","md":"#### [day2#fair-baseline] A batch is compared with a baseline that has the same rhythm\n\n*Volume*\n\n- **The day before.** Simple, and wrong on every day whose rhythm differs from the day before it.\n- **The same weekday.** The median of the same weekday in earlier weeks: Friday against Fridays.\n\n> **A median** of several weeks rather than last week alone: one bad week does not move the baseline.","notes":"The billing feed issues few invoices on Fridays and fewer on Saturdays, as most feeds of the insurer do. A baseline is fair when the batch and the baseline were made under the same conditions. Other baselines: the same day of the month for monthly cycles, the same hour for hourly feeds.","minutes":3,"lo":["LO3"]},{"id":"billing-volume-ratios","n":15,"title":"The day before alarms on every Friday; the same weekday alarms once","kind":"content","session":2,"hash":"1711ffbd","md":"#### [day2#billing-volume-ratios] The day before alarms on every Friday; the same weekday alarms once\n\n*The billing feed, last two weeks*\n\n| Issue day | Invoices | ÷ day before | ÷ same weekday |\n| --- | --- | --- | --- |\n| Fri 20 Feb | 8 | 0.13 ✗ | 0.84 |\n| Wed 25 Feb | 35 | 0.55 ✗ | 0.58 ✗ |\n| Fri 27 Feb | 10 | 0.18 ✗ | 1.25 |\n\nAlarms: under 0.70 of the day before; under 0.75 of the median of the same weekday in the two weeks before.","notes":"The billing run of Wednesday 25 February did not finish: 35 invoices against about 60. Both rules see it. The previous-day rule also alarms on both Fridays, which are always quiet; after a month of such pages nobody reads them, including the real one. Numbers from `labs/_tools/slide_examples.py`.","minutes":4,"lo":["LO3"]},{"id":"backtest","n":16,"title":"Backtest a rule on past batches and count the alarms it would have sent","kind":"content","session":2,"hash":"d64e202d","md":"#### [day2#backtest] Backtest a rule on past batches and count the alarms it would have sent\n\n*Before trusting a threshold*\n\n1. Apply the rule to every past day that has enough history\n2. List the days it alarms; mark the ones that were real\n3. Move the threshold until the real days alarm and the others do not\n4. Write down what the rule costs: alarms a month, real ones missed","notes":"A backtest is cheap: a month of daily counts is a few dozen rows. Without one, a threshold is a guess that the on-call person pays for. A backtest also shows when a rule has no history yet: the first weeks of a new feed need a different rule, or none.","minutes":3,"lo":["LO3"]},{"id":"mix-shift","n":17,"title":"The count can be normal while the mix inside it changes","kind":"content","session":2,"hash":"b5c4952e","md":"#### [day2#mix-shift] The count can be normal while the mix inside it changes\n\n*Distribution*\n\n| Item | Value |\n| --- | --- |\n| Sun 22 | 0.121 |\n| Mon 23 | 0.246 |\n| Tue 24 | 0.078 |\n| Wed 25 | 0.029 |\n\n- Share of **adjustment** invoices by issue day\n- Monday's share is 0.199 above the median of the seven days before; no other day of the two weeks is above 0.08\n- A rule on the **change** in a share, not on the share itself","notes":"On Monday 23 February a re-rating run issued adjustment invoices: the count of invoices was normal (61), so the volume rule stayed quiet. A distribution rule watches the share of one value of one column against recent days. Threshold here: a rise of more than 0.12 fires on that Monday only. Numbers from `labs/_tools/slide_examples.py`.","minutes":4,"lo":["LO3"]},{"id":"two-signals","n":18,"title":"Volume sees rows that are missing; distribution sees rows that changed","kind":"content","session":2,"hash":"55cf6a33","md":"#### [day2#two-signals] Volume sees rows that are missing; distribution sees rows that changed\n\n*Two signals*\n\n- **Volume.** A run that did not finish, a source that sent nothing, a file loaded twice.\n- **Distribution.** A new code from one producer, a status stuck at pending, a re-rating run.","notes":"Ask which of the two would catch a producer that starts sending every invoice as an adjustment. Then a producer that sends half its file. Both rules run on the batch with the history; both are monitors in Day 1's sense.","minutes":2,"lo":["LO3"]},{"id":"seasonality","n":19,"title":"Every known rhythm left out of the baseline becomes a false alarm","kind":"content","session":2,"hash":"0bd5a73e","md":"#### [day2#seasonality] Every known rhythm left out of the baseline becomes a false alarm\n\n*False alarms*\n\n- **The week:** quiet Fridays and Saturdays\n- **The month:** billing runs and payment days\n- **The year:** public holidays, the end of the financial year\n- Model the rhythm in the baseline; do not mute the rule on those days\n\n> **What goes wrong.** Muting a rule on its noisy days, which are often the days with the most at stake.","notes":"Who decides how many alarms a month a rule may send? The team that receives them, with the owner of the data. Write the number down next to the rule: it is part of the rule's design, like its threshold.","minutes":3,"lo":["LO3"]},{"id":"check-calendar-baseline","n":20,"title":"How do you stop these alarms without losing the real ones?","kind":"quiz","session":2,"hash":"d15bd6db","md":"#### [day2#check-calendar-baseline] How do you stop these alarms without losing the real ones?\n\n*Checkpoint*\n\n**Question:** Payments arrive in large runs on the 1st and the 15th of each month. A rule compares each day's count with the median of the seven days before and alarms above three times. It alarmed on every 1st and 15th, and on no other day.\n\n- A. Raise the threshold to ten times\n- B. Switch the rule off on the 1st and the 15th\n- C. Remove the volume rule and rely on row checks\n- D. Compare each run day with earlier run days of the same kind","notes":"Answer: D. The same idea as comparing a Friday with Fridays, on a monthly cycle.","minutes":3,"lo":["LO3"]},{"id":"lab-2-2","n":21,"title":"Catch a volume drop and a mix shift","kind":"lab","session":2,"hash":"2351b234","md":"#### [day2#lab-2-2] Catch a volume drop and a mix shift\n\nLab 2.2 · 35 min\n\nAddition to the catalog's lab lines, formative: write volume and distribution rules that fire on the two real problems in 28 batch days and not on the rhythm of the week\n\n[D2_2_anomalies.html](https://sdaiaacademy.github.io/dev-dat-204/labs/D2_2_anomalies.html)\n\n- [ ] Start the lab and backtest the first rules (4 min)\n- [ ] Look at the rhythm of the week (6 min)\n- [ ] Fix the volume rule (8 min)\n- [ ] Watch the share that moved (8 min)\n- [ ] Backtest until only real days alarm (4 min)\n- [ ] Which alarms are real (5 min)\n- [ ] ✱ Stretch: Lower V01's floor step by step and find the threshold at which the first false alarm returns.","notes":"Formative. The backtest prints the alarm days of each rule over 28 days. Watch for pairs who raise a threshold until nothing alarms; ask them which day was real and whether it still alarms. The explore commands show the shares of a column by day: give pairs time to look before they write a rule.","minutes":null,"lo":[]},{"id":"s3","n":22,"title":"Contracts with service levels","kind":"section","session":3,"hash":"b0ed7d16","md":"#### [day2#s3] Contracts with service levels\n\n*Session 3*\n\n- Split the duties of producer and consumer in a contract\n- Write service-level clauses for freshness, completeness and support\n- Test a contract against the data it describes","notes":"","minutes":1,"lo":["LO4"]},{"id":"contract-recap","n":23,"title":"A data contract is the producer's written promise about a feed, in a file a test can read","kind":"content","session":3,"hash":"b08b89f9","md":"#### [day2#contract-recap] A data contract is the producer's written promise about a feed, in a file a test can read\n\n*Recap from DEV-DAT-201*\n\n```yaml\n# file: provider_directory.odcs.yaml\napiVersion: v3.2.0\nkind: DataContract\nid: provider-directory\nversion: 2.3.0\nschema:\n  - name: providers\n    properties:\n      - name: provider_id\n        logicalType: string\n        required: true\n        unique: true\n```","notes":"Participants drafted a contract in DEV-DAT-201 and broke it on purpose in the build. Today adds what that draft lacked: who answers, how fast, and what happens when the contract itself changes. The format is the Open Data Contract Standard, version 3.2.0.\n\nSources: ODCS v3 documentation; ODCS releases.","minutes":3,"lo":["LO4"]},{"id":"duties","n":24,"title":"The producer promises the shape and the timing; the consumer promises how it reads","kind":"content","session":3,"hash":"7e7d3c57","md":"#### [day2#duties] The producer promises the shape and the timing; the consumer promises how it reads\n\n*Two sides*\n\n- **Producer.** Sends the promised columns and types, on time, complete; answers defects within the agreed time; announces changes through versions.\n- **Consumer.** Reads only what is promised; reports defects through the support channel; tests its own use; moves when a version is retired.\n\n> **A model, not a rule here.** The NDMO Data Sharing Policy asks that a data request state its format, accuracy and level of detail, and agree how shared data is updated.","notes":"The Data Sharing Policy is written for government entities sharing data; this course uses it as a model for what a contract records, not as a rule binding the insurer. The point of writing both sides down: when the directory arrives late, the contract says whose move it is.\n\nSources: NDMO Data Sharing Policy.","minutes":4,"lo":["LO4"]},{"id":"sla-clauses","n":25,"title":"Each clause names a property, a value, the element it is measured on, and why","kind":"content","session":3,"hash":"9975e1bc","md":"#### [day2#sla-clauses] Each clause names a property, a value, the element it is measured on, and why\n\n*Service-level clauses*\n\n```yaml\n# file: provider_directory.odcs.yaml\nslaProperties:\n  - property: latency\n    value: 7\n    unit: d\n    element: providers.updated_date\n    driver: operational\n  - property: timeToNotify\n    value: 1\n    unit: d\n    driver: operational\n```\n\n- **latency** (ODCS prefers it to the older word freshness), **frequency**, **timeToNotify**, **timeToRepair**, **retention**","notes":"The directory is a weekly feed, so its latency is seven days. timeToNotify is how fast the producer tells consumers of a known defect; timeToRepair how fast it fixes one. The driver says why the clause exists: regulatory, analytics or operational. A retention clause states how long data is kept: in this course any retention value is the insurer's own rule, not a legal period, and should say so.\n\nSources: ODCS: service-level agreement.","minutes":4,"lo":["LO4"]},{"id":"completeness-clause","n":26,"title":"A quality rule in the contract is a promise the producer can be tested on","kind":"content","session":3,"hash":"8438f4b1","md":"#### [day2#completeness-clause] A quality rule in the contract is a promise the producer can be tested on\n\n*Completeness in the contract*\n\n```yaml\n# file: provider_directory.odcs.yaml\nquality:\n  - id: weekly_load_rows\n    type: sql\n    dimension: completeness\n    query: SELECT COUNT(*) FROM {object}\n    mustBeGreaterOrEqualTo: 1800\n    severity: error\n```","notes":"The directory holds about 2,000 providers; a weekly load under 1,800 is a load that lost a region. The same rule can sit in the pipeline's rules file; in the contract it becomes the producer's promise, and the consumer can point to it. ODCS quality rules also come as library metrics (nullValues, duplicateValues, rowCount) on a property.\n\nSources: ODCS: data quality.","minutes":4,"lo":["LO4"]},{"id":"test-the-contract","n":27,"title":"A contract is worth what its test finds in the warehouse today","kind":"content","session":3,"hash":"3104f9c9","md":"#### [day2#test-the-contract] A contract is worth what its test finds in the warehouse today\n\n*Test it against the data*\n\n| Clause | Promise | Found |\n| --- | --- | --- |\n| provider_id unique | no repeats | pass |\n| specialty required | never empty | pass |\n| latency | at most 7 days | newest load 10 days old |\n\n> **A failed clause is the producer's to fix** and the consumer's to report, through the support channel the contract names.","notes":"Worked example on the directory: the warehouse is as of 28 February, the newest load is of 18 February, so the newest batch is ten days old against a promise of seven. Latency is measured on the newest batch, not on the table. Ask: who writes to whom, and what does the message cite? The clause and its value.","minutes":4,"lo":["LO4"]},{"id":"check-whose-move","n":28,"title":"The latency clause fails. Whose move is it?","kind":"quiz","session":3,"hash":"55a734a6","md":"#### [day2#check-whose-move] The latency clause fails. Whose move is it?\n\n*Checkpoint*\n\n**Question:** The directory contract promises a latency of 7 days. The newest load is 10 days old. The contract names the directory team as owner and a ticket queue for support.\n\n- A. The consumers report it in the ticket queue; the directory team must deliver\n- B. The platform team reloads the directory until it is fresh\n- C. Nobody: latency is a target, not a promise\n- D. The platform team edits the clause to 14 days","notes":"Answer: A. Option D comes up in real teams: the clause is inconvenient, so it changes. Session 4 is about why every change to a contract goes through a version and a review.","minutes":3,"lo":["LO4"]},{"id":"lab-2-3","n":29,"title":"Service-level clauses and a freshness check","kind":"lab","session":3,"hash":"69245624","md":"#### [day2#lab-2-3] Service-level clauses and a freshness check\n\nLab 2.3 · 35 min\n\nAddition to the catalog's lab lines, formative: extend the claims feed contract with an owner, support and service-level clauses, and test it against a feed that is two days late\n\n[D2_3_service_levels.html](https://sdaiaacademy.github.io/dev-dat-204/labs/D2_3_service_levels.html)\n\n- [ ] Start the lab and test version 1.0.0 (4 min)\n- [ ] Owner and support (5 min)\n- [ ] Freshness and frequency (8 min)\n- [ ] How fast the producer answers (5 min)\n- [ ] Completeness as a quality rule (8 min)\n- [ ] Version, validate and check (5 min)\n- [ ] ✱ Stretch: Write the message the consumer representative sends the producer about the failed latency clause, citing the clause and the support channel.","notes":"Formative. The lab starts from the claims feed contract at version 1.0.0. Watch for: owners and support written as people rather than roles; retention written as if it were a legal period; the version left at 1.0.0 after the changes. Pairs who finish early can write the stretch message: it is good practice for the incident on Day 3.","minutes":null,"lo":[]},{"id":"s4","n":30,"title":"Versions in CI","kind":"section","session":4,"hash":"7f2c39eb","md":"#### [day2#s4] Versions in CI\n\n*Session 4*\n\n- Classify a contract change as breaking or compatible\n- Move the version by the step the change needs\n- Reject a breaking change in continuous integration","notes":"","minutes":1,"lo":["LO4"]},{"id":"semver-for-data","n":31,"title":"The version step tells every consumer whether it must change","kind":"content","session":4,"hash":"e5d21a7d","md":"#### [day2#semver-for-data] The version step tells every consumer whether it must change\n\n*Semantic versions for data*\n\n| Step | When | Directory example |\n| --- | --- | --- |\n| **Major** 3.0.0 | a consumer can break | a column removed |\n| **Minor** 2.4.0 | new and optional | a new optional column |\n| **Patch** 2.3.1 | nothing a reader sees | a description reworded |","notes":"Semantic Versioning 2.0.0 defines the steps for software interfaces; data contracts borrow them. The consumer's question is always the same: must I change anything to keep working? Major means yes. DEV-DAT-201 classified column changes as breaking or not; today adds service levels, the version step a change needs, and the check in continuous integration.\n\nSources: Semantic Versioning 2.0.0.","minutes":3,"lo":["LO4"]},{"id":"what-breaks","n":32,"title":"A change is breaking if a consumer's query, load or plan fails without the consumer changing anything","kind":"content","session":4,"hash":"9e9c5a94","md":"#### [day2#what-breaks] A change is breaking if a consumer's query, load or plan fails without the consumer changing anything\n\n*Breaking or compatible*\n\n- **Breaking, for the directory.** A column removed. A latency loosened from 7 to 14 days: the consumer's weekly plan now fails.\n- **Compatible.** An optional column added. A latency tightened. A new quality rule the data already meets.\n\n> **What goes wrong.** Counting only removals as breaking. Many changes keep every column and still break a reader.","notes":"Ask the room to think of the consumer's code: a query that names a column, a loader that expects a type, a plan that assumes a delivery day. Any change that makes one of those fail without the consumer touching it is breaking. A service level is part of the contract too.","minutes":4,"lo":["LO4"]},{"id":"directory-diff","n":33,"title":"The directory's version 2.4.0 needs a major step","kind":"content","session":4,"hash":"392566a8","md":"#### [day2#directory-diff] The directory's version 2.4.0 needs a major step\n\n*A change, classified*\n\n```text\n# file: contract check\nbreaking   property_removed         providers.phone_ext\ncompatible property_added_optional  providers.accepts_new_members\nbreaking   sla_loosened             latency\nneeds major; got minor\n```\n\n- The check compares the contract on the branch with the one on main\n- Every change gets a kind; the rules file says which kinds are breaking\n- The highest class decides the step the version needs","notes":"Output of the course kit's contract checker on two versions of the directory contract, computed by `labs/_tools/slide_examples.py`. The producer called it a minor change because it added a column; it also removed one and loosened the latency. One breaking change is enough for a major step.","minutes":4,"lo":["LO4"]},{"id":"contract-ci","n":34,"title":"Every pull request on the contract runs the same check","kind":"content","session":4,"hash":"5f6fbb33","md":"#### [day2#contract-ci] Every pull request on the contract runs the same check\n\n*In continuous integration*\n\n```yaml\n# file: .github/workflows/contract.yml\non:\n  pull_request:\n    paths: [\"contracts/**\"]\njobs:\n  contract:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v7\n      - uses: astral-sh/setup-uv@v10\n      - run: uv run ci/contract_check.py ci ...\n```","notes":"GitHub Actions here; GitLab CI does the same with a job on merge requests. The check runs on the merge of the branch into main, so the rules on main apply to every branch. In the lab the kit runs this workflow locally the way a pull request is checked, so no account is needed; the capstone runs it on GitHub.\n\nSources: GitHub Actions documentation: workflow syntax; actions/checkout; astral-sh/setup-uv.","minutes":4,"lo":["LO4"]},{"id":"rules-belong-to-consumers","n":35,"title":"The rules of compatibility live on main and are reviewed by the consumers' side","kind":"content","session":4,"hash":"0c82ad57","md":"#### [day2#rules-belong-to-consumers] The rules of compatibility live on main and are reviewed by the consumers' side\n\n*Who decides what breaks*\n\n- A producer that edits the rules in its own branch can approve its own break\n- A new version number does not make a breaking change acceptable\n- A safe break: add the new field, let consumers move, then retire the old one in a major version\n\n> **Segregation of duties.** The producer proposes, the check classifies, a consumer representative approves.","notes":"For the directory: add `phone_extension` as an optional column in 2.4.0, announce the retirement of `phone_ext`, and remove it in 3.0.0 once the consumers read the new column. The rule that a producer cannot change the rules in the same pull request is the same separation of duties as in code review.","minutes":4,"lo":["LO4"]},{"id":"check-version-step","n":36,"title":"The directory team renames a column. What should it do?","kind":"quiz","session":4,"hash":"b6540533","md":"#### [day2#check-version-step] The directory team renames a column. What should it do?\n\n*Checkpoint*\n\n**Question:** The producer renames `phone_ext` to `phone_extension` and moves the contract from 2.4.0 to 2.5.0. The check fails.\n\n- A. Override the check: a rename is cosmetic\n- B. Call it a patch, 2.4.1: the data is the same\n- C. Add the new column beside the old one, then retire the old one later in a major version\n- D. Remove property_removed from the rules file in the same pull request","notes":"Answer: C. Option D is the one to dwell on: the rules file is on main for that reason.","minutes":3,"lo":["LO4"]},{"id":"lab-2-4","n":37,"title":"Version a contract and reject a breaking change","kind":"lab","session":4,"hash":"df70b4fa","md":"#### [day2#lab-2-4] Version a contract and reject a breaking change\n\nLab 2.4 · 35 min\n\nMake the contract workflow reject the producer's breaking change and accept the compatible one once its version is bumped (graded)\n\n[D2_4_contract_ci.html](https://sdaiaacademy.github.io/dev-dat-204/labs/D2_4_contract_ci.html)\n\n- [ ] Start the lab and read the history (4 min)\n- [ ] Run the workflow on both branches (5 min)\n- [ ] Decide what breaks a consumer (8 min)\n- [ ] Bump the compatible change (6 min)\n- [ ] Reject the breaking change (4 min)\n- [ ] Write the decisions (6 min)\n- [ ] Check the form (2 min)\n- [ ] ✱ Stretch: Write the first step of the producer's safe version of change-b on a new branch, and show that the workflow accepts it.","notes":"Graded lab, on the cohort's variant code. Participants need git; the lab page shows how to give git a name for this repository only. Watch for: rules edited on a branch instead of main; a version bumped on the breaking branch in the hope that it passes; decision.md that lists kinds without saying which consumer each change would break. Do not debrief the branches before the marking.","minutes":null,"lo":[]},{"id":"wrap-up","n":38,"title":"Three things to keep","kind":"content","session":4,"hash":"aac9aa3d","md":"#### [day2#wrap-up] Three things to keep\n\n*Day 2 · wrap-up*\n\n- **Gates by harm.** Warn, block or quarantine by who is harmed; logs carry counts, quarantine keeps the classification.\n- **Fair baselines.** Compare like with like and backtest the threshold before anyone is paged.\n- **Contracts that move.** Service levels a test can measure, and every change classified and versioned in CI.","notes":"Ask one pair what their contract workflow rejected and why, without naming counts. Then the three cards.","minutes":2,"lo":[]},{"id":"next","n":39,"title":"Day 3: trace a defect and lead an incident","kind":"content","session":4,"hash":"a32ab7d8","md":"#### [day2#next] Day 3: trace a defect and lead an incident\n\n*Next*\n\nBefore Day 3, review a peer's contract from lab 2.3: one clause you would tighten and one you would question (about 30 minutes).","notes":"The guided self-study after Day 2 is 30 minutes of contract review in pairs. Remind the room that labs 2.1 and 2.4 are graded and stay in `labs/work` as they leave them.","minutes":1,"lo":[]}],"activities":[{"id":"review-day1-q1","slide":"review-day1","type":"single","prompt":"Four problems in this week's provider directory load.","options":[{"key":"A","text":"A specialty code that is not in the specialty list"},{"key":"B","text":"Two rows for the same provider in one load"},{"key":"C","text":"Forty fewer providers than in each of the last four loads"},{"key":"D","text":"A phone extension that holds letters"}],"correct":[2],"explanation":"The missing providers leave no row behind; only a count compared with earlier loads shows them.","misconceptions":["One row shows it: a check of the code against the specialty list runs on the batch","The batch shows it: two rows with the same provider code in one load","","One row shows it: a format check on the extension catches the letters"],"lo":["LO1"]},{"id":"check-block-or-not-q1","slide":"check-block-or-not","type":"single","prompt":"The producer changed its file layout overnight. In today's batch the currency column is empty on every invoice; every other rule passes.","options":[{"key":"A","text":"Warn the billing owner and publish"},{"key":"B","text":"Block publication of invoices and of the tables built from them"},{"key":"C","text":"Quarantine the rows with an empty currency and publish the rest"},{"key":"D","text":"Drop the currency column for today and publish"}],"correct":[1],"explanation":"The defect touches the whole batch and every amount in it; consumers keep yesterday's tables while the producer resends.","misconceptions":["Lets every consumer read amounts in an unknown currency today","","Quarantining every row is a block under another name, and fills quarantine with a whole batch","Hides the defect: consumers would read amounts with no currency and no warning"],"lo":["LO3"]},{"id":"check-calendar-baseline-q1","slide":"check-calendar-baseline","type":"single","prompt":"Payments arrive in large runs on the 1st and the 15th of each month. A rule compares each day's count with the median of the seven days before and alarms above three times. It alarmed on every 1st and 15th, and on no other day.","options":[{"key":"A","text":"Raise the threshold to ten times"},{"key":"B","text":"Switch the rule off on the 1st and the 15th"},{"key":"C","text":"Remove the volume rule and rely on row checks"},{"key":"D","text":"Compare each run day with earlier run days of the same kind"}],"correct":[3],"explanation":"The baseline then has the same rhythm as the batch: a 1st against earlier 1sts, so only an unusual run alarms.","misconceptions":["A threshold high enough to pass the runs also passes a real duplicate load","Mutes the rule on the very days when a double run would cost the most","Row checks cannot see a batch loaded twice: each row is valid",""],"lo":["LO3"]},{"id":"check-whose-move-q1","slide":"check-whose-move","type":"single","prompt":"The directory contract promises a latency of 7 days. The newest load is 10 days old. The contract names the directory team as owner and a ticket queue for support.","options":[{"key":"A","text":"The consumers report it in the ticket queue; the directory team must deliver"},{"key":"B","text":"The platform team reloads the directory until it is fresh"},{"key":"C","text":"Nobody: latency is a target, not a promise"},{"key":"D","text":"The platform team edits the clause to 14 days"}],"correct":[0],"explanation":"The clause is the producer's promise; the support channel is how a consumer raises a breach.","misconceptions":["","The consumer cannot make data the producer did not send; a reload reads the same old load","A clause in a contract is a promise; a target nobody is held to is not a clause","Changing a promise to hide a breach, alone, is not a contract change: it needs a new version both sides agree"],"lo":["LO4"]},{"id":"check-version-step-q1","slide":"check-version-step","type":"single","prompt":"The producer renames phone_ext to phone_extension and moves the contract from 2.4.0 to 2.5.0. The check fails.","options":[{"key":"A","text":"Override the check: a rename is cosmetic"},{"key":"B","text":"Call it a patch, 2.4.1: the data is the same"},{"key":"C","text":"Add the new column beside the old one, then retire the old one later in a major version"},{"key":"D","text":"Remove property_removed from the rules file in the same pull request"}],"correct":[2],"explanation":"Consumers move to the new name while the old one still works; the removal then comes as a major version they were told about.","misconceptions":["A rename removes the old name: every query that names it fails","A patch is for changes no reader can notice; this one breaks queries","","Edits the rules from the producer's branch to approve its own break"],"lo":["LO4"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day2.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

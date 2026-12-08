@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.2 · Catch a volume drop and a mix shift · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_2_anomalies.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.2</span>
+<h1>Catch a volume drop and a mix shift</h1>
+<p>Addition to the catalog's lab lines, formative: write volume and distribution rules that fire on the two real problems in 28 batch days and not on the rhythm of the week</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 2: Volume and distribution</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Write a volume rule and a distribution rule that fire on the two real problems in 28 batch days and stay quiet on the ordinary rhythm of the week.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from 28 loaded batch days and two first rules in <code>rules.yml</code></li>
+    <li>AI policy: <b>tutor</b>. Ask about medians, seasonality or thresholds; paste no counts or rows into an assistant</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and backtest the first rules <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 2.2
+uv run kit/dq.py anomalies 2.2</code></pre>
+    <p>The backtest applies each rule to every batch day that has enough history and lists the days it would have alarmed.</p>
+  </div>
+
+  <div class="step">
+    <h3>Look at the rhythm of the week <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py anomalies 2.2 --explore claim_type
+uv run kit/dq.py anomalies 2.2 --explore status</code></pre>
+    <p>Note which days are always quiet, and which day looks unlike every other in count or in shares.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the volume rule <span class="min">8 min</span></h3>
+    <p>Change V01 so that each batch is compared with a fair baseline (<code>compare</code> and <code>periods</code>), and set a floor that catches a real drop. Backtest again.</p>
+  </div>
+
+  <div class="step">
+    <h3>Watch the share that moved <span class="min">8 min</span></h3>
+    <p>Point a distribution rule at the column and value whose share jumped, with a threshold on the change against recent days. Keep or tighten the claim-type rule if you can defend it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Backtest until only real days alarm <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py anomalies 2.2</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Which alarms are real <span class="min">5 min</span></h3>
+    <p>Write <code>work/2.2/note.md</code>: the alarms of the first rules, which were real and why the others were not, and what each new rule costs in alarms. Then check the lab.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 2.2</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Lower V01's floor step by step and find the threshold at which the first false alarm returns.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why did comparing with the day before alarm every Friday?</li>
+    <li>What two things changed on the day the shares moved, and which rule sees each?</li>
+    <li>How many alarms in 28 days would you accept from one rule, and who decides?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2.2/</code>. The first V01 alarms on 13, 20 and 27 March (Fridays) and on Tuesday 24 March, the only real one (the busiest region's claims missing; 0.66 of the day before). Same weekday over three weeks at a floor of 0.85 alarms only on 24 March (0.672). On Thursday 26 March the pending share rose from about 0.12 to 0.43 and four clinics' visits arrived coded as pharmacy; the reference V02 (pending) and V03 (pharmacy, 0.08) alarm on that day only.</p>
+    <p>Debrief: a threshold is chosen against a backtest, and an alarm that fires every Friday trains people to ignore the page.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_1_gates.html" rel="prev">← Previous lab</a><a href="D2_3_service_levels.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Data Quality, Contracts and Observability<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit 899213f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"lab":{"id":"2.2","title":"Catch a volume drop and a mix shift","summary":"Addition to the catalog's lab lines, formative: write volume and distribution rules that fire on the two real problems in 28 batch days and not on the rhythm of the week","minutes":35,"day":2,"unit":"Day 2","session":2,"deck":"../slides/day2.html#lab-2-2","prev":"D2_1_gates.html","next":"D2_3_service_levels.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

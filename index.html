@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Quality, Contracts and Observability · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Profile the sources, gate every build on rules and versioned contracts, and trace a data incident through lineage to closure">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">AI Engineering Track · SDAIA Academy · DEV-DAT-204</div>
+<h1>Data Quality, Contracts and Observability<span class="sub ar" lang="ar" dir="rtl">جودة البيانات والعقود وقابلية المراقبة</span></h1>
+<p>Profile the sources, gate every build on rules and versioned contracts, and trace a data incident through lineage to closure</p>
+<div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>24 hours</span><span>Level 200</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants put quality controls into the synthetic claims platform of a fictional health insurer. They profile the sources, turn consumer requirements into executable rules, extend the contract basics of DEV-DAT-201 with versioning and service levels, and gate every build on them. Pipelines emit lineage and run events, which participants use to find the blast radius of a seeded incident, quarantine bad data, notify consumers and write a post-incident review. The quality programme and stewardship side is LDS-DMG-203.</p>
+<p><b>Who it is for:</b> Practitioners. Software, data and analytics engineers, BI developers and data modellers who move data from source systems to the people, models and agents that use it.</p>
+<p><b>Format:</b> Intensive: 3 teaching days and a capstone day, with guided pre-work and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>The health insurer.</b> A health insurer, described only by its role, whose claims data platform loads members, providers, claims and claim lines each day through a Dagster pipeline into DuckDB and serves actuarial reporting, provider payments and fraud analytics. Every lab works on 28 batch days of synthetic claims from a seeded generator with planted defects; members, providers and claims appear only as codes such as MB-00001 and PV-001, people only as roles, and the data is treated as sensitive because it is shaped like health data. The capstone adds the same insurer's prior-approval pipeline.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>Measure what consumers need</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Dimensions as checks</b><br>Each quality dimension becomes a check with a place in the pipeline and a severity<ul><li>Name the quality dimension of a described defect</li><li>State the check that would catch it inside the pipeline</li><li>Choose where the check runs and how severe a failure is</li></ul></td><td><a href="labs/D1_1_dimensions.html">Lab 1.1 · Eight claims defects: dimension, check and where it runs</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Profiling</b><br>Column, relationship and dependency profiles show the defects a rule must catch<ul><li>Profile a table's columns for empty values, ranges and spellings</li><li>Test the keys and totals that tie two tables together</li><li>Find a defect that hides in one group of a column</li></ul></td><td><a href="labs/D1_2_profile.html">Lab 1.2 · Profile four claims tables and propose rules (AI-off)</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Rules with owners</b><br>A rule has a scope, a threshold, a severity and an owner, and runs as a step of the pipeline<ul><li>Write a rule with a scope, a threshold, a severity and an owner</li><li>Run rules as a pipeline step and read their results</li><li>Express the same rule in a validation framework</li></ul></td><td><a href="labs/D1_3_rules_as_code.html">Lab 1.3 · Rules as code for the critical elements</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>Scores and trends</b><br>A quality score helps only with its weights, its breakdowns and its trend<ul><li>Compute a quality score per rule and overall</li><li>Weight rules by what their consumers lose</li><li>Show a breakdown and a trend that name the worst group</li></ul></td><td><a href="labs/D1_4_scorecard.html">Lab 1.4 · A scorecard and a 28-day trend that do not mislead</a> <span class="muted">(35 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Gate and agree</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Warn, block or quarantine</b><br>Write, audit, publish: a failing rule warns, blocks publication or sets bad rows aside<ul><li>Choose a severity and an action for each rule</li><li>Stop publication with a blocking check before consumers read</li><li>Quarantine bad rows with their source classification and no values in logs</li></ul></td><td><a href="labs/D2_1_gates.html">Lab 2.1 · Gate a pipeline on warning and blocking rules</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Volume and distribution</b><br>Volume and distribution rules compare a batch with a fair baseline, chosen by backtest<ul><li>Compare a batch with the same weekday instead of the day before</li><li>Watch the share of a value for a sudden shift</li><li>Backtest a rule before trusting its threshold</li></ul></td><td><a href="labs/D2_2_anomalies.html">Lab 2.2 · Catch a volume drop and a mix shift</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Contracts with service levels</b><br>A contract states the producer's and the consumer's duties, with service levels a test can measure<ul><li>Split the duties of producer and consumer in a contract</li><li>Write service-level clauses for freshness, completeness and support</li><li>Test a contract against the data it describes</li></ul></td><td><a href="labs/D2_3_service_levels.html">Lab 2.3 · Service-level clauses and a freshness check</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>Versions in CI</b><br>Every contract change is classified, versioned and checked in continuous integration<ul><li>Classify a contract change as breaking or compatible</li><li>Move the version by the step the change needs</li><li>Reject a breaking change in continuous integration</li></ul></td><td><a href="labs/D2_4_contract_ci.html">Lab 2.4 · Version a contract and reject a breaking change</a> <span class="muted">(35 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-coral"><div><div class="t">Day 3 · 4 sessions · 4 labs</div><h3>Trace and respond</h3></div><a class="btn" href="slides/day3.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Lineage as run events</b><br>Every run emits start and complete events whose inputs and outputs draw the graph<ul><li>Emit a start and a complete event from every pipeline step</li><li>Name datasets the same way in producers and consumers</li><li>Read the schema, row count and assertion facets of an event</li></ul></td><td><a href="labs/D3_1_lineage_events.html">Lab 3.1 · Emit lineage events from every step</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>2</td><td><b>Signals and routing</b><br>Freshness, volume and schema signals come from the events; each alert goes to the team that can act<ul><li>Derive freshness, volume and schema signals from run events</li><li>Route each alert to the team that can fix it</li><li>Cut alert noise with grouping and expected behaviour</li></ul></td><td><a href="labs/D3_2_alert_routing.html">Lab 3.2 · Route alerts and cut the noise</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>3</td><td><b>Root cause through lineage</b><br>Walk upstream to the origin, then downstream to everything the defect reached<ul><li>Walk upstream from a symptom to the origin of a defect</li><li>List every downstream table and job a defect reached</li><li>Tell what is affected now from what will be at the next run</li></ul></td><td><a href="labs/D3_3_trace_defect.html">Lab 3.3 · Trace a seeded defect through lineage events</a> <span class="muted">(35 min)</span></td></tr>
+<tr><td>4</td><td><b>The incident</b><br>Triage, decide with the owners, notify without records, correct, and review without blame<ul><li>Triage an incident and give a consumer a decision in writing</li><li>Write a consumer notice that exposes no record</li><li>Write a blameless review with actions owned by roles</li></ul></td><td><a href="labs/D3_4_incident_drill.html">Lab 3.4 · Timed incident drill with consumer notice</a> <span class="muted">(35 min)</span></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Capstone: quality controls for the prior-approval pipeline</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>A supervised check, then rules, a versioned contract, lineage and a runbook; reviewed after the follow-up task with an incident the assessor seeds: 8 minutes to diagnose, 2 minutes of questions</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>Started on the capstone day and finished as the tracked follow-up task: rules, a versioned contract, lineage and an incident runbook for a provided pipeline or an own pipeline on synthetic or anonymised data, reviewed live with an incident the assessor seeds</p><p><b>What you submit:</b> Individual. A public GitHub repository link holding the provided prior-approval pipeline, or an own pipeline on synthetic or anonymised data, with its history kept: rules with owners, thresholds, severities and quarantine actions; an ODCS contract with service-level clauses, versioned, with breaking-change rules and a GitHub Actions workflow that has run on a pull request; lineage events from every step and consumer; and RUNBOOK.md for data incidents. At the live review the assessor seeds an incident into the participant's pipeline: 8 minutes to diagnose it from the participant's own rules, events and runbook, then 2 minutes of questions, including on code an assistant generated.</p><p><b>Format:</b> 8 min talk and demo · 2 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Rules and gates: rules for the critical elements with owners, thresholds and severities; a blocking rule stops publication; bad rows land in quarantine with their classification; logs hold no personal values<i style="--w:100%"></i></span><b>25%</b></div><div class="bar c-cyan"><span>Versioned contract in CI: a valid ODCS contract with freshness, completeness and support clauses; breaking-change rules; a workflow run that rejected a breaking change and one that accepted a bumped compatible change<i style="--w:80%"></i></span><b>20%</b></div><div class="bar c-coral"><span>Lineage and impact: every step and consumer emits run events with no gap in the graph; a worked impact list for one defect<i style="--w:60%"></i></span><b>15%</b></div><div class="bar c-purple"><span>Runbook and responsible handling: RUNBOOK.md with triage, owners by role, a notice template that exposes no record, correction and review steps, and who decides on notification<i style="--w:60%"></i></span><b>15%</b></div><div class="bar c-amber"><span>Live diagnosis: in 8 minutes, the origin, the affected tables and jobs, and the decision and notice for the incident the assessor seeded, answered from the participant's own tools<i style="--w:100%"></i></span><b>25%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Describe the data quality dimensions and match each to a check that runs inside a pipeline, given eight described defects</td><td>Awareness</td><td>a mapping matching the reference on six of eight</td></tr>
+<tr><td><b>LO2</b></td><td>Analyse tables with column, relationship and dependency profiling to propose rules, given four claims tables with seeded defects</td><td>Applied</td><td>a report listing each rule, its threshold and the defect it catches</td></tr>
+<tr><td><b>LO3</b></td><td>Implement rules with thresholds, severities and quarantine actions as pipeline gates, given an orchestrated pipeline</td><td>Applied</td><td>a run in which one rule warns, one blocks publication and bad rows land in quarantine</td></tr>
+<tr><td><b>LO4</b></td><td>Implement contract versioning with breaking-change rules and service-level clauses for freshness and ownership, checked in continuous integration, given an open-standard contract and two planned producer schema changes</td><td>Applied</td><td>runs that reject the breaking change, accept the compatible one and bump the version</td></tr>
+<tr><td><b>LO5</b></td><td>Configure lineage and run events across the pipeline and use them to list affected downstream assets, given a seeded upstream defect</td><td>Applied</td><td>an impact list matching the reference set</td></tr>
+<tr><td><b>LO6</b></td><td>Diagnose a data incident from alerts, lineage and logs, and lead it to closure, given a timed simulated incident and a consumer pressing for answers</td><td>Performance</td><td>a timeline, consumer notice and blameless review</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Validation framework</h3><p>Great Expectations · Soda Core · Pandera</p></div>
+<div class="card c-cyan"><h3>Data contract specification</h3><p>Open Data Contract Standard (ODCS) · contract checks compiled to SQL tests</p></div>
+<div class="card c-coral"><h3>Lineage events</h3><p>OpenLineage with Marquez · the orchestrator's built-in lineage</p></div>
+<div class="card c-purple"><h3>Orchestrator and engine</h3><p>Dagster with DuckDB · Apache Airflow with PostgreSQL</p></div>
+<div class="card c-green"><h3>Metrics and alerting</h3><p>Prometheus with Grafana · the orchestrator's alerting</p></div>
+<div class="card c-teal"><h3>Continuous integration</h3><p>GitHub Actions · GitLab CI</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>DEV-DAT-201 Modern Data Engineering</li><li>Runs and edits an orchestrated pipeline locally</li></ul>
+<div class="note tip">The labs are pages in your browser, linked from the table above and from the slides.</div>
+<h2>Sources</h2>
+<h3>Contracts and lineage standards</h3>
+<ul><li><a href="https://bitol-io.github.io/open-data-contract-standard/latest/">Open Data Contract Standard (ODCS) v3 documentation</a></li><li><a href="https://bitol-io.github.io/open-data-contract-standard/latest/data-quality/">ODCS: data quality</a></li><li><a href="https://bitol-io.github.io/open-data-contract-standard/latest/service-level-agreement/">ODCS: service-level agreement</a></li><li><a href="https://github.com/bitol-io/open-data-contract-standard/releases">ODCS releases (v3.2.0)</a></li><li><a href="https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/examples/all/full-example.odcs.yaml">ODCS full example contract</a></li><li><a href="https://openlineage.io/docs/spec/run-cycle">OpenLineage: the run cycle</a></li><li><a href="https://openlineage.io/docs/spec/naming">OpenLineage: naming conventions</a></li><li><a href="https://openlineage.io/docs/spec/facets/">OpenLineage: facets</a></li><li><a href="https://github.com/OpenLineage/OpenLineage/releases">OpenLineage releases</a></li><li><a href="https://semver.org/">Semantic Versioning 2.0.0</a></li></ul>
+<h3>Tools</h3>
+<ul><li><a href="https://docs.dagster.io/guides/test/asset-checks">Dagster documentation: asset checks, including blocking downstream materialization</a></li><li><a href="https://pandera.readthedocs.io/en/stable/dataframe_schemas.html">Pandera documentation: DataFrame schemas</a></li><li><a href="https://duckdb.org/docs/stable/sql/statements/comment_on">DuckDB documentation: COMMENT ON</a></li><li><a href="https://docs.soda.io/">Soda documentation</a></li><li><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">GitHub Actions documentation: workflow syntax</a></li><li><a href="https://github.com/actions/checkout">actions/checkout</a></li><li><a href="https://github.com/astral-sh/setup-uv">astral-sh/setup-uv</a></li></ul>
+<h3>Incident practice</h3>
+<ul><li><a href="https://sre.google/workbook/postmortem-culture/">Google SRE workbook: postmortem culture</a></li></ul>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf">Data Management and Personal Data Protection Standards, version 1.5 (National Data Management Office, SDAIA), Data Quality domain</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataSharingPolicyEN.pdf">Data Sharing Policy (National Data Management Office, SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf">Personal Data Protection Law (English translation published by SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">Generative Artificial Intelligence Guidelines for Government, 2025 (SDAIA), section 3.5 Privacy and Security</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/dev-dat-204"><b>SDAIAAcademy/dev-dat-204</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Data Quality, Contracts and Observability<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit 899213f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

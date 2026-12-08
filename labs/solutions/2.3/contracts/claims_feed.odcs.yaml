@@ -1,0 +1,163 @@
+# The contract between the claims intake system (producer) and the claims data platform
+# (consumer) for the daily claims feed. Open Data Contract Standard v3.2.0.
+# Version 1.1.0 (reference of lab 2.3): owning team, support channel and service-level clauses.
+# The retention value is the insurer's own rule for this course, not a legal period.
+apiVersion: v3.2.0
+kind: DataContract
+id: claims-feed
+name: Daily claims feed
+version: 1.1.0
+status: active
+domain: claims
+description:
+  purpose: Claims received from providers each batch day, for payment, actuarial reporting and fraud analytics.
+  usage: Read by the claims data platform only; personal health data, handled as restricted.
+  limitations: Amounts in SAR. One batch per received day.
+schema:
+- name: claims
+  physicalName: raw.claims
+  physicalType: table
+  description: One row per claim as received.
+  properties:
+  - name: claim_id
+    logicalType: string
+    required: true
+    unique: true
+    primaryKey: true
+    criticalDataElement: true
+    classification: restricted
+  - name: member_id
+    logicalType: string
+    required: true
+    criticalDataElement: true
+    classification: restricted
+    quality:
+    - id: member_id_present
+      metric: nullValues
+      type: library
+      dimension: completeness
+      description: completeness of a critical element
+      mustBe: 0
+      severity: error
+  - name: provider_id
+    logicalType: string
+    required: true
+    criticalDataElement: true
+    classification: public
+  - name: service_date
+    logicalType: date
+    required: true
+    classification: restricted
+  - name: submitted_date
+    logicalType: date
+    required: true
+    classification: restricted
+  - name: received_date
+    logicalType: date
+    required: true
+    classification: restricted
+  - name: claim_type
+    logicalType: string
+    required: true
+    classification: restricted
+  - name: dx_code
+    logicalType: string
+    required: false
+    criticalDataElement: true
+    classification: restricted
+  - name: amount_billed
+    logicalType: number
+    required: true
+    criticalDataElement: true
+    classification: restricted
+  - name: amount_allowed
+    logicalType: number
+    required: true
+    criticalDataElement: true
+    classification: restricted
+  - name: currency
+    logicalType: string
+    required: true
+    classification: public
+  - name: status
+    logicalType: string
+    required: true
+    classification: restricted
+  quality:
+  - id: claims_batch_rows
+    type: sql
+    description: completeness of the batch - at least 300 claims on every received day
+    dimension: completeness
+    query: SELECT MIN(n) FROM (SELECT received_date, COUNT(*) AS n FROM {object} GROUP BY received_date)
+    mustBeGreaterOrEqualTo: 300
+    severity: error
+- name: claim_lines
+  physicalName: raw.claim_lines
+  physicalType: table
+  description: One row per line of a claim.
+  properties:
+  - name: claim_id
+    logicalType: string
+    required: true
+    classification: restricted
+  - name: line_no
+    logicalType: integer
+    required: true
+    classification: restricted
+  - name: px_code
+    logicalType: string
+    required: true
+    classification: restricted
+  - name: qty
+    logicalType: integer
+    required: true
+    classification: restricted
+  - name: unit_price
+    logicalType: number
+    required: true
+    classification: restricted
+  - name: line_amount
+    logicalType: number
+    required: true
+    classification: restricted
+  - name: received_date
+    logicalType: date
+    required: true
+    classification: restricted
+team:
+  name: claims-intake
+  description: Owns the claims intake system and this feed.
+  members:
+  - username: claims-intake-lead
+    role: owner
+  - username: claims-data-platform-lead
+    role: consumer representative
+support:
+- channel: claims-intake-support
+  tool: ticket queue
+  scope: issues
+  description: Defects in the feed; the producer answers within the timeToNotify clause.
+slaProperties:
+- property: latency
+  value: 1
+  unit: d
+  element: claims.received_date
+  driver: operational
+- property: frequency
+  value: 1
+  unit: d
+  element: claims.received_date
+  driver: operational
+- property: timeToNotify
+  value: 4
+  unit: h
+  driver: operational
+- property: timeToRepair
+  value: 2
+  unit: d
+  driver: operational
+- property: retention
+  value: 7
+  unit: y
+  element: claims.received_date
+  driver: operational

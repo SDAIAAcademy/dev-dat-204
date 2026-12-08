@@ -1,0 +1,6 @@
+# The warehouse is rebuilt by every run; the run logs, events and CI logs are kept and
+# committed: they are the evidence of the capstone (they hold counts, never personal values).
+warehouse.duckdb
+warehouse.duckdb.wal
+.tmp/
+.lab.json

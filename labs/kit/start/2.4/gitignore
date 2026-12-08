@@ -1,0 +1,4 @@
+# Kept out of the repository: the kit's marker and the local CI logs
+.lab.json
+ci-logs/
+.ci/

@@ -1,0 +1,109 @@
+# The contract between the claims intake system (producer) and the claims data platform
+# (consumer) for the daily claims feed. Open Data Contract Standard v3.2.0.
+# Lab 2.3 adds the owning team, the support channel and the service-level clauses.
+apiVersion: v3.2.0
+kind: DataContract
+id: claims-feed
+name: Daily claims feed
+version: 1.0.0
+status: active
+domain: claims
+description:
+  purpose: Claims received from providers each batch day, for payment, actuarial reporting and fraud analytics.
+  usage: Read by the claims data platform only; personal health data, handled as restricted.
+  limitations: Amounts in SAR. One batch per received day.
+schema:
+  - name: claims
+    physicalName: raw.claims
+    physicalType: table
+    description: One row per claim as received.
+    properties:
+      - name: claim_id
+        logicalType: string
+        required: true
+        unique: true
+        primaryKey: true
+        criticalDataElement: true
+        classification: restricted
+      - name: member_id
+        logicalType: string
+        required: true
+        criticalDataElement: true
+        classification: restricted
+      - name: provider_id
+        logicalType: string
+        required: true
+        criticalDataElement: true
+        classification: public
+      - name: service_date
+        logicalType: date
+        required: true
+        classification: restricted
+      - name: submitted_date
+        logicalType: date
+        required: true
+        classification: restricted
+      - name: received_date
+        logicalType: date
+        required: true
+        classification: restricted
+      - name: claim_type
+        logicalType: string
+        required: true
+        classification: restricted
+      - name: dx_code
+        logicalType: string
+        required: false
+        criticalDataElement: true
+        classification: restricted
+      - name: amount_billed
+        logicalType: number
+        required: true
+        criticalDataElement: true
+        classification: restricted
+      - name: amount_allowed
+        logicalType: number
+        required: true
+        criticalDataElement: true
+        classification: restricted
+      - name: currency
+        logicalType: string
+        required: true
+        classification: public
+      - name: status
+        logicalType: string
+        required: true
+        classification: restricted
+  - name: claim_lines
+    physicalName: raw.claim_lines
+    physicalType: table
+    description: One row per line of a claim.
+    properties:
+      - name: claim_id
+        logicalType: string
+        required: true
+        classification: restricted
+      - name: line_no
+        logicalType: integer
+        required: true
+        classification: restricted
+      - name: px_code
+        logicalType: string
+        required: true
+        classification: restricted
+      - name: qty
+        logicalType: integer
+        required: true
+        classification: restricted
+      - name: unit_price
+        logicalType: number
+        required: true
+        classification: restricted
+      - name: line_amount
+        logicalType: number
+        required: true
+        classification: restricted
+      - name: received_date
+        logicalType: date
+        required: true
+        classification: restricted

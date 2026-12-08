@@ -1,0 +1,26 @@
+# Which changes to the claims feed contract are breaking for its consumers (reference, lab 2.4).
+# The change kinds the checker knows are listed in ci/contract_check.py (KINDS).
+# Breaking changes are not accepted on this contract (allow_breaking: false): a producer keeps
+# the old field and adds the new one, consumers move, and only then is the old field retired.
+allow_breaking: false
+breaking:
+  - property_removed          # a consumer's query names it
+  - object_removed
+  - type_changed              # the actuarial pack sums amounts as numbers
+  - required_tightened        # rows the producer cannot fill would be rejected at load
+  - required_relaxed          # consumers that rely on a value would start to meet empty ones
+  - property_added_required   # the same, for a new field
+  - unique_tightened          # existing duplicates would fail the load
+  - classification_changed    # access rules and retention follow the classification
+  - sla_loosened              # the payment run is planned on the agreed latency
+  - sla_removed
+  - quality_removed
+compatible:
+  - property_added_optional
+  - object_added
+  - sla_tightened
+  - sla_added
+  - quality_added
+  - owner_changed
+wording:
+  - description_changed

@@ -1,0 +1,17 @@
+# Lab 1.4 (reference): a scorecard that does not mislead.
+# weights: the rules the payment and actuarial teams depend on count more; the count rule R10
+#   gets weight 0 because a pass-or-fail rule is a status to report, not a share to average.
+# breakdowns: the diagnosis-code rule by provider from mid-month, where the headline hid a clinic.
+# trend: the daily score of R05, so a slide that starts on one day is visible.
+weights:
+  R01: 3
+  R02: 3
+  R03: 3
+  R11: 3
+  R12: 3
+  R05: 2
+  R07: 2
+  R10: 0
+breakdowns:
+  - {rule: R05, by: provider_id, from: 2026-03-15, worst: 3}
+trend: [R05]

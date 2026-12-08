@@ -1,0 +1,16 @@
+# Practice drill for the capstone day (public). An assessor's incident at the live review has
+# the same shape: the files of the newest batch change, you run the pipeline, and you find
+# what happened, what it reached and what to do, from your own rules, events and runbook.
+#
+#   uv run kit/dq.py inject capstone kit/scenarios/practice.yml
+#   uv run kit/dq.py run capstone
+#
+# When you have finished, put the provided files back (they are committed in your capstone
+# repository) and run again:
+#
+#   git -C work/capstone restore data/raw
+#   uv run kit/dq.py run capstone
+title: practice - the request feed changes how it writes urgency
+statements:
+  - table: requests
+    sql: "UPDATE t SET urgency = upper(urgency) WHERE request_date = '2026-03-28'"

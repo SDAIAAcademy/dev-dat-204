@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Capstone: quality controls for the prior-approval pipeline · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<div class="deck" data-course="Data Quality, Contracts and Observability" data-track="ai-engineering" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-minutes="1" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Data Quality, Contracts and Observability</div>
+  <h1>Capstone: quality controls for the prior-approval pipeline</h1>
+  <p class="lead mt">Capstone: A supervised check, then rules, a versioned contract, lineage and a runbook; reviewed after the follow-up task with an incident the assessor seeds: 8 minutes to diagnose, 2 minutes of questions</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>3 teaching days + capstone day</span><span>8 min talk and demo · 2 min Q&amp;A</span><span>DEV-DAT-204</span></div>
+  <aside class="notes"><p>The capstone day opens with the supervised check, then the participants build. Keep your own talking to the opening, the stand-ups and the follow-up brief. Before the room arrives: the check papers ready, assistants and notes put away for the check, the kit set up on every laptop.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda" data-minutes="1" data-n="2">
+  <div class="kicker">Capstone day</div>
+  <h2>A supervised check, then three builds on the prior-approval pipeline</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Supervised check</b><small>rules and thresholds for described defects, AI-off</small></div></div>
+    <div class="item"><div><b>Opening and plan</b><small>the pipeline, the submission, the rubric</small></div></div>
+    <div class="item"><div><b>Builds 1 and 2 · Rules and gates, contract and CI</b><small>each followed by a stand-up</small></div></div>
+    <div class="item"><div><b>Build 3 · Lineage and runbook</b><small>then a practice drill in pairs</small></div></div>
+    <div class="item"><div><b>The follow-up task</b><small>what to finish, and the live review</small></div></div>
+  </div>
+</section>
+
+<section class="slide dark" id="supervised-check" data-label="Supervised check" data-minutes="40" data-n="3">
+  <div class="kicker">Supervised check · 20% · AI-off</div>
+  <h1>Rules and thresholds for described defects</h1>
+  <div class="timer" data-minutes="40"></div>
+  <p class="lead">Paper from the trainer. No assistant, no notes, no lab files. Write each rule with its element, dimension, condition, threshold, severity and owner.</p>
+  <aside class="notes"><p>The paper and its key are in the trainer pack, never in this repository. Collect every paper before the opening. Press T to start the timer. The check counts for 20% of the course mark, and the pass rule asks for at least 60% on it.</p></aside>
+</section>
+
+<section class="slide" id="the-pipeline" data-label="The pipeline" data-lo="LO3 LO4 LO5 LO6" data-minutes="3" data-n="4">
+  <div class="kicker">The capstone pipeline</div>
+  <h2>The insurer's prior-approval pipeline arrives with no rules, no contract, no lineage and no runbook</h2>
+  <div class="cols cols-21">
+    <ul class="bullets">
+      <li>Feeds: <b>members, providers, requests, decisions</b></li>
+      <li>Consumers: the utilisation review report and the provider statement extract</li>
+      <li>The feeds hold defects of their own: finding them is part of the work</li>
+      <li>Or an own pipeline on synthetic or anonymised data</li>
+    </ul>
+    <pre class="code s" data-file="terminal"><code class="language-bash">uv run kit/lab.py start capstone
+uv run kit/dq.py run capstone</code></pre>
+  </div>
+  <aside class="notes"><p>Providers ask the insurer for approval before an expensive service; clinical reviewers decide. The data is synthetic and shaped like health data, so the responsible-use rules of the course apply in full. It comes as four data files in the kit; if you give the cohort its own files from the trainer pack, they start with <code>--data</code> and the folder of the files. An own pipeline must hold no real personal data: synthetic or anonymised only. The capstone repository is created by the start command in <code>labs/work/capstone</code>, with <code>ci/contract_check.py</code> ready for the workflow.</p></aside>
+</section>
+
+<section class="slide" id="what-you-submit" data-label="Submission" data-lo="LO3 LO4 LO5 LO6" data-minutes="3" data-n="5">
+  <div class="kicker">The submission</div>
+  <h2>One public repository, with its history, holds four pieces of work</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Rules and gates</h4><p class="small mb0">Owners, thresholds, severities, quarantine with classification, logs without values.</p></div>
+    <div class="card c-cyan"><h4>A versioned contract in CI</h4><p class="small mb0">ODCS with service levels, breaking-change rules, a workflow that has run on a pull request.</p></div>
+    <div class="card c-purple"><h4>Lineage</h4><p class="small mb0">Run events from every step and consumer, no gap in the graph.</p></div>
+    <div class="card c-coral"><h4>RUNBOOK.md</h4><p class="small mb0">Triage, owners by role, a notice template without records, corrections, review, who decides on notification.</p></div>
+  </div>
+  <aside class="notes"><p>The full submission text is on the course page. Individual work. The repository link is submitted after the follow-up task; the history must show the work being done, not one commit at the end.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-minutes="4" data-n="6">
+  <div class="kicker">How the capstone is scored</div>
+  <h2>Five criteria, and a quarter of the marks for the live diagnosis</h2>
+  <div class="bars">
+    <div class="row"><span>Rules and gates</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Versioned contract in CI</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Lineage and impact</span><div class="bar c-purple" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Runbook and responsible handling</span><div class="bar c-amber" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Live diagnosis</span><div class="bar c-coral" style="--w:100%"></div><span class="val">25%</span></div>
+  </div>
+  <div class="callout tip mt"><b>The capstone and its live review are 50% of the course mark.</b> Passing asks for at least 60% on the follow-up review.</div>
+  <aside class="notes"><p>Walk through each criterion with what full marks look like: a blocking rule that stopped publication in a run log; a workflow run that rejected a breaking change and one that accepted a bumped compatible change; an impact list worked for one defect; a runbook whose notice template a stranger could send. The detailed criteria are on the course page.</p></aside>
+</section>
+
+<section class="slide" id="ai-and-evidence" data-label="AI and evidence" data-minutes="3" data-n="7">
+  <div class="kicker">AI policy and authenticity</div>
+  <h2>An assistant may help in the follow-up task, and you defend every line live</h2>
+  <ul class="bullets">
+    <li><b>AI policy:</b> AI-off for the supervised check and the profiling lab. AI-tutor in the other labs, including the incident drill. AI-full in the follow-up task, defended live.</li>
+    <li><b>Authenticity:</b> run logs and commit history; a live review in which the participant diagnoses an incident the assessor seeds</li>
+    <li>Only the synthetic pipeline's code goes into an assistant: no data, no events, no logs</li>
+  </ul>
+  <aside class="notes"><p>Both statements are the catalog entry's. At the live review the assessor may ask about any code, including code an assistant generated: a participant who cannot explain a rule cannot defend it. The insurer's rule from Day 1 still applies: only Public data goes into a generative AI tool.</p></aside>
+</section>
+
+<section class="slide dark" id="plan" data-label="Plan" data-minutes="20" data-n="8">
+  <div class="kicker">Plan</div>
+  <h1>Profile the feeds and list the critical elements</h1>
+  <div class="timer" data-minutes="20"></div>
+  <p class="lead">Run the pipeline, profile the four feeds, and write the five elements each consumer depends on most.</p>
+  <aside class="notes"><p>Walk the room. A participant without a list of critical elements after 20 minutes is about to write rules for every column: ask which consumer loses what.</p></aside>
+</section>
+
+<section class="slide dark" id="build-rules" data-label="Build 1" data-lo="LO3" data-minutes="70" data-n="9">
+  <div class="kicker">Build 1 · Rules and gates</div>
+  <h1>Rules with owners, a blocking rule, quarantine</h1>
+  <div class="timer" data-minutes="70"></div>
+  <p class="lead">Done when one run shows a warning, a block that stopped publication, and rows in quarantine with their classification.</p>
+  <aside class="notes"><p>Common problems: rules copied from the claims labs that do not fit the prior-approval feeds; a log line with a request or member code in it; quarantine without the classification column.</p></aside>
+</section>
+
+<section class="slide dark" id="standup-1" data-label="Stand-up" data-minutes="10" data-n="10">
+  <div class="kicker">Stand-up</div>
+  <h1>One rule you are proud of, one you are unsure of</h1>
+  <div class="timer" data-minutes="10"></div>
+  <aside class="notes"><p>Thirty seconds each. Ask the room for one question on the rule someone is unsure of.</p></aside>
+</section>
+
+<section class="slide dark" id="build-contract" data-label="Build 2" data-lo="LO4" data-minutes="60" data-n="11">
+  <div class="kicker">Build 2 · Contract and CI</div>
+  <h1>A contract with service levels, versioned, checked on every pull request</h1>
+  <div class="timer" data-minutes="60"></div>
+  <p class="lead">Push to your public repository, open a pull request with a breaking change, and keep the failed run.</p>
+  <aside class="notes"><p>The workflow runs on GitHub Actions in the capstone. Participants without a GitHub account can run the same workflow locally with the kit and push later, but the submission needs a hosted run.</p></aside>
+</section>
+
+<section class="slide dark" id="standup-2" data-label="Stand-up" data-minutes="10" data-n="12">
+  <div class="kicker">Stand-up</div>
+  <h1>Which change did your workflow reject, and why?</h1>
+  <div class="timer" data-minutes="10"></div>
+  <aside class="notes"><p>Listen for participants whose workflow rejects nothing: their rules file may not be read from main.</p></aside>
+</section>
+
+<section class="slide dark" id="build-lineage" data-label="Build 3" data-lo="LO5 LO6" data-minutes="60" data-n="13">
+  <div class="kicker">Build 3 · Lineage and runbook</div>
+  <h1>Events from every step and consumer, and a runbook a stranger could follow</h1>
+  <div class="timer" data-minutes="60"></div>
+  <p class="lead">Done when the lineage check finds no gap and the runbook names who decides each decision.</p>
+  <aside class="notes"><p>The runbook is assessed for responsible handling: the notice template must expose no record, and the data protection officer decides on notification.</p></aside>
+</section>
+
+<section class="slide" id="practice-drill" data-label="Practice drill" data-lo="LO6" data-minutes="35" data-n="14">
+  <div class="kicker">Practice drill in pairs</div>
+  <h2>Your partner changes your newest batch; you find what happened from your own controls</h2>
+  <pre class="code s" data-file="terminal"><code class="language-bash">uv run kit/dq.py inject capstone kit/scenarios/practice.yml
+uv run kit/dq.py run capstone
+git -C work/capstone restore data/raw
+uv run kit/dq.py run capstone</code></pre>
+  <div class="timers mt">
+    <div><h3>Diagnose</h3><div class="timer" data-minutes="8"></div></div>
+    <div><h3>Questions</h3><div class="timer" data-minutes="2"></div></div>
+  </div>
+  <aside class="notes"><p>The same shape as the live review: 8 minutes to diagnose, 2 minutes of questions. Pairs swap and run it twice, then improve what failed them. The practice scenario is public; the assessors' incidents at the live review are not, and they differ from it. Restore the raw files with the third command before the next round.</p></aside>
+</section>
+
+<section class="slide" id="follow-up-brief" data-label="Follow-up task" data-minutes="20" data-n="15">
+  <div class="kicker">The follow-up task</div>
+  <h2>About three more hours of work, then a ten-minute live review</h2>
+  <ul class="bullets">
+    <li>Finish the four pieces in your repository; keep committing as you work</li>
+    <li>Submit the public repository link by the date your trainer gives</li>
+    <li>At the review the assessor seeds an incident into <b>your</b> pipeline: 8 minutes to diagnose it from your rules, events and runbook, then 2 minutes of questions</li>
+  </ul>
+  <aside class="notes"><p>The follow-up task is planned at 180 minutes of guided self-study. Two assessors review in parallel, ten minutes per participant. Tell the room what the live review is not: not a presentation, not a code walk-through. It is an incident, as in lab 3.4, on their own controls.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order" data-n="16">
+  <div class="kicker">Live review</div>
+  <h2>Who is reviewed when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+  </table>
+  <aside class="notes"><p>Used at the live review session after the follow-up task. Type the names in at the start; the fields are not saved, so keep the list in your notes too.</p></aside>
+</section>
+
+<section class="slide dark presenting" id="now-reviewing" data-label="Live review" data-n="17">
+  <div class="kicker center">Live review</div>
+  <div class="center"><input placeholder="Participant · repository"></div>
+  <div class="timers mt">
+    <div><h3>Diagnose</h3><div class="timer" data-minutes="8"></div></div>
+    <div><h3>Questions</h3><div class="timer" data-minutes="2"></div></div>
+  </div>
+  <aside class="notes"><p>Seed the incident before the participant sits down, with the scenario from the trainer pack. Run the pipeline on the seeded data too, read the consumer's message aloud, then start the first timer. The questions include one on code an assistant generated, if the history shows any. Reuse this slide for every participant.</p></aside>
+</section>
+
+<section class="slide" id="review" data-label="Trainer review" data-n="18">
+  <div class="kicker">Trainer review</div>
+  <h2>What the capstone day showed</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several pipelines got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most will fix in the follow-up task.</p></div>
+    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+  </div>
+  <aside class="notes"><p>Fill these in from your notes during the last build. Name pipelines for strengths; keep gaps anonymous.</p></aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course" data-n="19">
+  <div class="kicker">After the course</div>
+  <h2>Keep going</h2>
+  <ul class="bullets">
+    <li><b>Your repository stays yours:</b> keep the rules, the contract and the runbook working as the pipeline changes</li>
+    <li><b>Next Academy course:</b> DEV-DAT-303 Data Platform Operations: Reliability, Security and Cost</li>
+  </ul>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you" data-n="20">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Data Quality, Contracts and Observability</p>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":4,"label":"Capstone","title":"Capstone: quality controls for the prior-approval pipeline","prev":"day3.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Capstone: quality controls for the prior-approval pipeline","kind":"title","session":0,"hash":"5cf69192","md":"#### [capstone#title] Capstone: quality controls for the prior-approval pipeline\n\n*SDAIA Academy · Data Quality, Contracts and Observability*\n\nCapstone: A supervised check, then rules, a versioned contract, lineage and a runbook; reviewed after the follow-up task with an incident the assessor seeds: 8 minutes to diagnose, 2 minutes of questions\n\nAI Engineering Track · 3 teaching days + capstone day · 8 min talk and demo · 2 min Q&A · DEV-DAT-204","notes":"The capstone day opens with the supervised check, then the participants build. Keep your own talking to the opening, the stand-ups and the follow-up brief. Before the room arrives: the check papers ready, assistants and notes put away for the check, the kit set up on every laptop.","minutes":1,"lo":[]},{"id":"agenda","n":2,"title":"A supervised check, then three builds on the prior-approval pipeline","kind":"content","session":0,"hash":"3bda1788","md":"#### [capstone#agenda] A supervised check, then three builds on the prior-approval pipeline\n\n*Capstone day*\n\n- **Supervised check**: rules and thresholds for described defects, AI-off\n- **Opening and plan**: the pipeline, the submission, the rubric\n- **Builds 1 and 2 · Rules and gates, contract and CI**: each followed by a stand-up\n- **Build 3 · Lineage and runbook**: then a practice drill in pairs\n- **The follow-up task**: what to finish, and the live review","notes":"","minutes":1,"lo":[]},{"id":"supervised-check","n":3,"title":"Rules and thresholds for described defects","kind":"content","session":0,"hash":"88ee0717","md":"#### [capstone#supervised-check] Rules and thresholds for described defects\n\n*Supervised check · 20% · AI-off*\n\nPaper from the trainer. No assistant, no notes, no lab files. Write each rule with its element, dimension, condition, threshold, severity and owner.","notes":"The paper and its key are in the trainer pack, never in this repository. Collect every paper before the opening. Press T to start the timer. The check counts for 20% of the course mark, and the pass rule asks for at least 60% on it.","minutes":40,"lo":[]},{"id":"the-pipeline","n":4,"title":"The insurer's prior-approval pipeline arrives with no rules, no contract, no lineage and no runbook","kind":"content","session":0,"hash":"9c652e92","md":"#### [capstone#the-pipeline] The insurer's prior-approval pipeline arrives with no rules, no contract, no lineage and no runbook\n\n*The capstone pipeline*\n\n- Feeds: **members, providers, requests, decisions**\n- Consumers: the utilisation review report and the provider statement extract\n- The feeds hold defects of their own: finding them is part of the work\n- Or an own pipeline on synthetic or anonymised data\n\n```bash\n# file: terminal\nuv run kit/lab.py start capstone\nuv run kit/dq.py run capstone\n```","notes":"Providers ask the insurer for approval before an expensive service; clinical reviewers decide. The data is synthetic and shaped like health data, so the responsible-use rules of the course apply in full. It comes as four data files in the kit; if you give the cohort its own files from the trainer pack, they start with `--data` and the folder of the files. An own pipeline must hold no real personal data: synthetic or anonymised only. The capstone repository is created by the start command in `labs/work/capstone`, with `ci/contract_check.py` ready for the workflow.","minutes":3,"lo":["LO3","LO4","LO5","LO6"]},{"id":"what-you-submit","n":5,"title":"One public repository, with its history, holds four pieces of work","kind":"content","session":0,"hash":"8d29fb24","md":"#### [capstone#what-you-submit] One public repository, with its history, holds four pieces of work\n\n*The submission*\n\n- **Rules and gates.** Owners, thresholds, severities, quarantine with classification, logs without values.\n- **A versioned contract in CI.** ODCS with service levels, breaking-change rules, a workflow that has run on a pull request.\n- **Lineage.** Run events from every step and consumer, no gap in the graph.\n- **RUNBOOK.md.** Triage, owners by role, a notice template without records, corrections, review, who decides on notification.","notes":"The full submission text is on the course page. Individual work. The repository link is submitted after the follow-up task; the history must show the work being done, not one commit at the end.","minutes":3,"lo":["LO3","LO4","LO5","LO6"]},{"id":"rubric","n":6,"title":"Five criteria, and a quarter of the marks for the live diagnosis","kind":"content","session":0,"hash":"2d85405c","md":"#### [capstone#rubric] Five criteria, and a quarter of the marks for the live diagnosis\n\n*How the capstone is scored*\n\n| Item | Value |\n| --- | --- |\n| Rules and gates | 25% |\n| Versioned contract in CI | 20% |\n| Lineage and impact | 15% |\n| Runbook and responsible handling | 15% |\n| Live diagnosis | 25% |\n\n> **The capstone and its live review are 50% of the course mark.** Passing asks for at least 60% on the follow-up review.","notes":"Walk through each criterion with what full marks look like: a blocking rule that stopped publication in a run log; a workflow run that rejected a breaking change and one that accepted a bumped compatible change; an impact list worked for one defect; a runbook whose notice template a stranger could send. The detailed criteria are on the course page.","minutes":4,"lo":[]},{"id":"ai-and-evidence","n":7,"title":"An assistant may help in the follow-up task, and you defend every line live","kind":"content","session":0,"hash":"f07fb589","md":"#### [capstone#ai-and-evidence] An assistant may help in the follow-up task, and you defend every line live\n\n*AI policy and authenticity*\n\n- **AI policy:** AI-off for the supervised check and the profiling lab. AI-tutor in the other labs, including the incident drill. AI-full in the follow-up task, defended live.\n- **Authenticity:** run logs and commit history; a live review in which the participant diagnoses an incident the assessor seeds\n- Only the synthetic pipeline's code goes into an assistant: no data, no events, no logs","notes":"Both statements are the catalog entry's. At the live review the assessor may ask about any code, including code an assistant generated: a participant who cannot explain a rule cannot defend it. The insurer's rule from Day 1 still applies: only Public data goes into a generative AI tool.","minutes":3,"lo":[]},{"id":"plan","n":8,"title":"Profile the feeds and list the critical elements","kind":"content","session":0,"hash":"11704cfa","md":"#### [capstone#plan] Profile the feeds and list the critical elements\n\n*Plan*\n\nRun the pipeline, profile the four feeds, and write the five elements each consumer depends on most.","notes":"Walk the room. A participant without a list of critical elements after 20 minutes is about to write rules for every column: ask which consumer loses what.","minutes":20,"lo":[]},{"id":"build-rules","n":9,"title":"Rules with owners, a blocking rule, quarantine","kind":"content","session":0,"hash":"cd56e80b","md":"#### [capstone#build-rules] Rules with owners, a blocking rule, quarantine\n\n*Build 1 · Rules and gates*\n\nDone when one run shows a warning, a block that stopped publication, and rows in quarantine with their classification.","notes":"Common problems: rules copied from the claims labs that do not fit the prior-approval feeds; a log line with a request or member code in it; quarantine without the classification column.","minutes":70,"lo":["LO3"]},{"id":"standup-1","n":10,"title":"One rule you are proud of, one you are unsure of","kind":"content","session":0,"hash":"85f5a729","md":"#### [capstone#standup-1] One rule you are proud of, one you are unsure of\n\n*Stand-up*","notes":"Thirty seconds each. Ask the room for one question on the rule someone is unsure of.","minutes":10,"lo":[]},{"id":"build-contract","n":11,"title":"A contract with service levels, versioned, checked on every pull request","kind":"content","session":0,"hash":"6474fc19","md":"#### [capstone#build-contract] A contract with service levels, versioned, checked on every pull request\n\n*Build 2 · Contract and CI*\n\nPush to your public repository, open a pull request with a breaking change, and keep the failed run.","notes":"The workflow runs on GitHub Actions in the capstone. Participants without a GitHub account can run the same workflow locally with the kit and push later, but the submission needs a hosted run.","minutes":60,"lo":["LO4"]},{"id":"standup-2","n":12,"title":"Which change did your workflow reject, and why?","kind":"content","session":0,"hash":"fd6a5022","md":"#### [capstone#standup-2] Which change did your workflow reject, and why?\n\n*Stand-up*","notes":"Listen for participants whose workflow rejects nothing: their rules file may not be read from main.","minutes":10,"lo":[]},{"id":"build-lineage","n":13,"title":"Events from every step and consumer, and a runbook a stranger could follow","kind":"content","session":0,"hash":"cb6298c4","md":"#### [capstone#build-lineage] Events from every step and consumer, and a runbook a stranger could follow\n\n*Build 3 · Lineage and runbook*\n\nDone when the lineage check finds no gap and the runbook names who decides each decision.","notes":"The runbook is assessed for responsible handling: the notice template must expose no record, and the data protection officer decides on notification.","minutes":60,"lo":["LO5","LO6"]},{"id":"practice-drill","n":14,"title":"Your partner changes your newest batch; you find what happened from your own controls","kind":"content","session":0,"hash":"17df23bb","md":"#### [capstone#practice-drill] Your partner changes your newest batch; you find what happened from your own controls\n\n*Practice drill in pairs*\n\n```bash\n# file: terminal\nuv run kit/dq.py inject capstone kit/scenarios/practice.yml\nuv run kit/dq.py run capstone\ngit -C work/capstone restore data/raw\nuv run kit/dq.py run capstone\n```\n\n##### Diagnose\n\n##### Questions","notes":"The same shape as the live review: 8 minutes to diagnose, 2 minutes of questions. Pairs swap and run it twice, then improve what failed them. The practice scenario is public; the assessors' incidents at the live review are not, and they differ from it. Restore the raw files with the third command before the next round.","minutes":35,"lo":["LO6"]},{"id":"follow-up-brief","n":15,"title":"About three more hours of work, then a ten-minute live review","kind":"content","session":0,"hash":"3947eeb4","md":"#### [capstone#follow-up-brief] About three more hours of work, then a ten-minute live review\n\n*The follow-up task*\n\n- Finish the four pieces in your repository; keep committing as you work\n- Submit the public repository link by the date your trainer gives\n- At the review the assessor seeds an incident into **your** pipeline: 8 minutes to diagnose it from your rules, events and runbook, then 2 minutes of questions","notes":"The follow-up task is planned at 180 minutes of guided self-study. Two assessors review in parallel, ten minutes per participant. Tell the room what the live review is not: not a presentation, not a code walk-through. It is an incident, as in lab 3.4, on their own controls.","minutes":20,"lo":[]},{"id":"running-order","n":16,"title":"Who is reviewed when","kind":"order","session":0,"hash":"004fb290","md":"#### [capstone#running-order] Who is reviewed when\n\n*Live review*\n\n| # | Participant | Repository |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n| 3 |  |  |\n| 4 |  |  |\n| 5 |  |  |\n| 6 |  |  |\n| 7 |  |  |\n| 8 |  |  |","notes":"Used at the live review session after the follow-up task. Type the names in at the start; the fields are not saved, so keep the list in your notes too.","minutes":null,"lo":[]},{"id":"now-reviewing","n":17,"title":"Diagnose","kind":"presenting","session":0,"hash":"1078ce96","md":"#### [capstone#now-reviewing] Diagnose\n\n*Live review*\n\n##### Questions","notes":"Seed the incident before the participant sits down, with the scenario from the trainer pack. Run the pipeline on the seeded data too, read the consumer's message aloud, then start the first timer. The questions include one on code an assistant generated, if the history shows any. Reuse this slide for every participant.","minutes":null,"lo":[]},{"id":"review","n":18,"title":"What the capstone day showed","kind":"content","session":0,"hash":"adb2acc1","md":"#### [capstone#review] What the capstone day showed\n\n*Trainer review*\n\n- **Strongest patterns.** What several pipelines got right.\n- **Common gaps.** What most will fix in the follow-up task.\n- **One surprise.** Something nobody expected.","notes":"Fill these in from your notes during the last build. Name pipelines for strengths; keep gaps anonymous.","minutes":null,"lo":[]},{"id":"what-next","n":19,"title":"Keep going","kind":"content","session":0,"hash":"26a905e7","md":"#### [capstone#what-next] Keep going\n\n*After the course*\n\n- **Your repository stays yours:** keep the rules, the contract and the runbook working as the pipeline changes\n- **Next Academy course:** DEV-DAT-303 Data Platform Operations: Reliability, Security and Cost","notes":"","minutes":null,"lo":[]},{"id":"thanks","n":20,"title":"Thank you","kind":"content","session":0,"hash":"2033cc62","md":"#### [capstone#thanks] Thank you\n\n*SDAIA Academy*\n\nData Quality, Contracts and Observability","notes":"","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

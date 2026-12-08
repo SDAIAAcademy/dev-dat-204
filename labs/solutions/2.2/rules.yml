@@ -1,0 +1,41 @@
+# Lab 2.2 (reference): volume and distribution rules that fire on the real problems only.
+# V01 compares a batch with the same weekday of the three weeks before, so quiet Fridays and
+# Saturdays are compared with Fridays and Saturdays. V02 watches the share of pending claims,
+# where the backlog showed; the claim-type rule of the starting file watched a share that did
+# not move. V03 keeps a pharmacy-share rule, wider, because a re-coding there would change cost.
+rules:
+  - id: V01
+    asset: stg.claims
+    dimension: completeness
+    description: today's batch is not much smaller than the same weekday in the last three weeks
+    owner: claims data lead
+    scope: batch
+    volume:
+      compare: same_weekday
+      periods: 3
+    mustBeGreaterOrEqualTo: 0.85
+    severity: warn
+  - id: V02
+    asset: stg.claims
+    dimension: consistency
+    description: the share of pending claims does not jump against the last 14 days
+    owner: claims data lead
+    scope: batch
+    distribution:
+      column: status
+      value: pending
+      days: 14
+    mustBeLessOrEqualTo: 0.10
+    severity: warn
+  - id: V03
+    asset: stg.claims
+    dimension: consistency
+    description: the share of pharmacy claims does not jump against the last 14 days
+    owner: claims data lead
+    scope: batch
+    distribution:
+      column: claim_type
+      value: pharmacy
+      days: 14
+    mustBeLessOrEqualTo: 0.08
+    severity: warn

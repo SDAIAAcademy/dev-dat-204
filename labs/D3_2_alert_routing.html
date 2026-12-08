@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3.2 · Route alerts and cut the noise · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D3_2_alert_routing.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day3.html#lab-3-2">Back to the slides</a></nav></div>
+<span class="tag">Lab 3.2</span>
+<h1>Route alerts and cut the noise</h1>
+<p>Addition to the catalog's lab lines, formative: rewrite the alert rules over 28 days of events so the three real incidents page their owners and the noise pages nobody</p>
+<div class="meta"><span>35 minutes</span><span>Day 3</span><span>Session 2: Signals and routing</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="3.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Rewrite the alert rules over 28 days of run events so that the three real incidents page their owners and the noise pages nobody.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from a replay of 28 days of run events and the alert rules the platform team left</li>
+    <li><code>incidents.yml</code> lists the three incidents the on-call team confirmed afterwards, with the team that owned each</li>
+    <li>AI policy: <b>tutor</b>. Ask about alert design; paste no events into an assistant</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and count the pages <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 3.2
+uv run kit/dq.py alerts 3.2</code></pre>
+    <p>Every signal on every table pages the claims data lead. Count the pages and the incidents that reached their owner.</p>
+  </div>
+
+  <div class="step">
+    <h3>Freshness <span class="min">8 min</span></h3>
+    <p>In <code>work/3.2/alerts.yml</code>, decide how late each table may be before a page. One table is late every week by design: give it its own allowance instead of muting it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Volume <span class="min">7 min</span></h3>
+    <p>Compare with the same weekday, watch the tables where a drop starts, and set how big a drop pages.</p>
+  </div>
+
+  <div class="step">
+    <h3>Schema <span class="min">4 min</span></h3>
+    <p>Page on the schema changes that break a reader (<code>changes: breaking</code>), not on an added column.</p>
+  </div>
+
+  <div class="step">
+    <h3>Group and route <span class="min">8 min</span></h3>
+    <p>Turn on grouping so one problem sends one page for the most upstream table, and add routes so each page goes to the team that can fix it. Run the alerts after each change.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py alerts 3.2</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check the lab <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 3.2</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Add a fourth rule that would have caught one of the incidents a day earlier, and count what it costs in pages.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>How many pages did the starting rules send, and how many reached the right team?</li>
+    <li>Why page the claims intake team for a volume drop in the raw tables, and the platform team for a late mart?</li>
+    <li>What is lost if the weekly late table is simply muted?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3.2/alerts.yml</code>. The starting rules send many pages, all to the claims data lead, and none of the three incidents reaches its owner. The reference sends three pages in 28 days: the provider payments table 6.7 hours late on 19 March and the allowed amount retyped on 21 March (both to the claims data platform), and the busiest region's claims missing on 24 March (to claims intake).</p>
+    <p>Debrief on fatigue: every page should be actionable by the person who receives it. The signals here are computed from the run events of lab 3.1, the same way an orchestrator's alerting or a metrics system with alert rules would compute them.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D3_1_lineage_events.html" rel="prev">← Previous lab</a><a href="D3_3_trace_defect.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Data Quality, Contracts and Observability<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit 899213f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"lab":{"id":"3.2","title":"Route alerts and cut the noise","summary":"Addition to the catalog's lab lines, formative: rewrite the alert rules over 28 days of events so the three real incidents page their owners and the noise pages nobody","minutes":35,"day":3,"unit":"Day 3","session":2,"deck":"../slides/day3.html#lab-3-2","prev":"D3_1_lineage_events.html","next":"D3_3_trace_defect.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

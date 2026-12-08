@@ -1,0 +1,31 @@
+# Lab 1.3: rules for the critical data elements of the claims feed.
+# Two rules are written as examples. Add a rule for each critical element you chose (8 or more
+# rules in all), every one with an element, a dimension, a threshold, a severity and an owner.
+#
+# Keys (borrowed from ODCS quality rules): id, dimension, one operator (mustBe,
+# mustBeLessOrEqualTo, mustBeGreaterOrEqualTo, mustBeBetween ...), severity (warn | block).
+# The course's own keys: asset (the table checked), element (the column), description,
+# owner, scope (batch = only the newest received day; all = the whole table),
+# invalid_when (a SQL condition true for a bad row; the share of such rows is measured, or the
+# count with metric: count), action (none | quarantine; lab 2.1).
+# {object} in a condition is the table being checked.
+rules:
+  - id: R01
+    asset: stg.claims
+    element: claim_id
+    dimension: uniqueness
+    description: one row per claim; a re-sent claim must not be paid twice
+    owner: claims data lead
+    scope: batch
+    invalid_when: "rowid NOT IN (SELECT MIN(rowid) FROM {object} GROUP BY claim_id)"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R02
+    asset: stg.members
+    element: birth_year
+    dimension: validity
+    description: a plausible birth year
+    owner: member data steward
+    invalid_when: "birth_year < 1900 OR birth_year > 2026"
+    mustBeLessOrEqualTo: 0.001
+    severity: warn

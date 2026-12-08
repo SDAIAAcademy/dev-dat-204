@@ -1,0 +1,2183 @@
+{
+  "format": "classpulse-bank",
+  "version": 1,
+  "course": {
+    "name": "Data Quality, Contracts and Observability",
+    "los": [
+      {
+        "code": "LO1",
+        "description": "Describe the data quality dimensions and match each to a check that runs inside a pipeline, given eight described defects"
+      },
+      {
+        "code": "LO2",
+        "description": "Analyse tables with column, relationship and dependency profiling to propose rules, given four claims tables with seeded defects"
+      },
+      {
+        "code": "LO3",
+        "description": "Implement rules with thresholds, severities and quarantine actions as pipeline gates, given an orchestrated pipeline"
+      },
+      {
+        "code": "LO4",
+        "description": "Implement contract versioning with breaking-change rules and service-level clauses for freshness and ownership, checked in continuous integration, given an open-standard contract and two planned producer schema changes"
+      },
+      {
+        "code": "LO5",
+        "description": "Configure lineage and run events across the pipeline and use them to list affected downstream assets, given a seeded upstream defect"
+      },
+      {
+        "code": "LO6",
+        "description": "Diagnose a data incident from alerts, lineage and logs, and lead it to closure, given a timed simulated incident and a consumer pressing for answers"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "check-accuracy-defect-q1",
+      "type": "single",
+      "prompt": "The finance team lists four problems in February's premium billing feed.",
+      "options": [
+        "An invoice whose due date falls three days before its issue date",
+        "An invoice whose amount differs from the premium in the group's signed schedule",
+        "The same invoice number issued on two days",
+        "A payment that points to an invoice the feed never sent"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The amount is a valid number; only the signed schedule, a reference outside the feed, shows it is wrong.",
+      "misconceptions": [
+        "Impossible on its face: the row alone shows it, so it is validity",
+        "",
+        "The record exists twice: that is uniqueness, whatever the amounts say",
+        "Two tables disagree: a consistency check between payments and invoices finds it"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 14
+    },
+    {
+      "id": "check-profile-next-q1",
+      "type": "single",
+      "prompt": "The provider directory's specialty code is empty on 2% of rows. The directory team set a threshold of 5%.",
+      "options": [
+        "Accept: the directory is under its threshold",
+        "Lower the threshold to 1% for the whole table",
+        "Delete the rows with an empty specialty",
+        "Measure the empty share by source and by load date"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A dependency profile groups by the columns that describe how the data was made; a defect from one source or one day shows there first.",
+      "misconceptions": [
+        "Trusts the table-wide share: one source can be far worse while the total stays low",
+        "Tightens a number without knowing where the defect sits; it may fire every day on harmless noise",
+        "Profiling describes the data; deleting rows destroys the evidence and the producer's chance to fix them",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 23
+    },
+    {
+      "id": "check-runnable-rule-q1",
+      "type": "single",
+      "prompt": "Four drafts for payments in the billing feed.",
+      "options": [
+        "Payment points to a known invoice; batch; count 0; warn; owner treasury",
+        "Payments should be linked correctly; owner: data platform",
+        "invoice_id NOT IN (SELECT invoice_id FROM invoices), at most 1%",
+        "Payment completeness of 99% on the monthly quality dashboard"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "It names the condition, the scope, the threshold, the severity and the role that answers for it.",
+      "misconceptions": [
+        "",
+        "No condition and no threshold: two engineers would write two different checks",
+        "It runs, but with no owner and no severity nobody is asked to act when it fails",
+        "A monthly score on a dashboard reports the past; it does not gate a run"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 32
+    },
+    {
+      "id": "check-what-changed-q1",
+      "type": "single",
+      "prompt": "Last week's billing headline was 98.02 with equal weights. This week's report shows 98.50 after B3 was given weight 3. The data is the same batch.",
+      "options": [
+        "Fewer payments point to unknown invoices",
+        "The Saturday policy-reference gap was fixed",
+        "Nothing: the same shares were combined with other weights",
+        "The weighted headline measures the data more accurately"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Every rule's score is the same; only the formula changed, so the report must say so.",
+      "misconceptions": [
+        "The share of payments with an invoice is the same: only its weight changed",
+        "B1 is still about 65 on the last Saturday; nothing in the scorecard says the gap closed",
+        "",
+        "A weight is a choice about what consumers lose, not a measurement of the data"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 40
+    },
+    {
+      "id": "review-day1-q1",
+      "type": "single",
+      "prompt": "Four problems in this week's provider directory load.",
+      "options": [
+        "A specialty code that is not in the specialty list",
+        "Two rows for the same provider in one load",
+        "Forty fewer providers than in each of the last four loads",
+        "A phone extension that holds letters"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The missing providers leave no row behind; only a count compared with earlier loads shows them.",
+      "misconceptions": [
+        "One row shows it: a check of the code against the specialty list runs on the batch",
+        "The batch shows it: two rows with the same provider code in one load",
+        "",
+        "One row shows it: a format check on the extension catches the letters"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 2
+    },
+    {
+      "id": "check-block-or-not-q1",
+      "type": "single",
+      "prompt": "The producer changed its file layout overnight. In today's batch the currency column is empty on every invoice; every other rule passes.",
+      "options": [
+        "Warn the billing owner and publish",
+        "Block publication of invoices and of the tables built from them",
+        "Quarantine the rows with an empty currency and publish the rest",
+        "Drop the currency column for today and publish"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The defect touches the whole batch and every amount in it; consumers keep yesterday's tables while the producer resends.",
+      "misconceptions": [
+        "Lets every consumer read amounts in an unknown currency today",
+        "",
+        "Quarantining every row is a block under another name, and fills quarantine with a whole batch",
+        "Hides the defect: consumers would read amounts with no currency and no warning"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 11
+    },
+    {
+      "id": "check-calendar-baseline-q1",
+      "type": "single",
+      "prompt": "Payments arrive in large runs on the 1st and the 15th of each month. A rule compares each day's count with the median of the seven days before and alarms above three times. It alarmed on every 1st and 15th, and on no other day.",
+      "options": [
+        "Raise the threshold to ten times",
+        "Switch the rule off on the 1st and the 15th",
+        "Remove the volume rule and rely on row checks",
+        "Compare each run day with earlier run days of the same kind"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The baseline then has the same rhythm as the batch: a 1st against earlier 1sts, so only an unusual run alarms.",
+      "misconceptions": [
+        "A threshold high enough to pass the runs also passes a real duplicate load",
+        "Mutes the rule on the very days when a double run would cost the most",
+        "Row checks cannot see a batch loaded twice: each row is valid",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 20
+    },
+    {
+      "id": "check-whose-move-q1",
+      "type": "single",
+      "prompt": "The directory contract promises a latency of 7 days. The newest load is 10 days old. The contract names the directory team as owner and a ticket queue for support.",
+      "options": [
+        "The consumers report it in the ticket queue; the directory team must deliver",
+        "The platform team reloads the directory until it is fresh",
+        "Nobody: latency is a target, not a promise",
+        "The platform team edits the clause to 14 days"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The clause is the producer's promise; the support channel is how a consumer raises a breach.",
+      "misconceptions": [
+        "",
+        "The consumer cannot make data the producer did not send; a reload reads the same old load",
+        "A clause in a contract is a promise; a target nobody is held to is not a clause",
+        "Changing a promise to hide a breach, alone, is not a contract change: it needs a new version both sides agree"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 28
+    },
+    {
+      "id": "check-version-step-q1",
+      "type": "single",
+      "prompt": "The producer renames phone_ext to phone_extension and moves the contract from 2.4.0 to 2.5.0. The check fails.",
+      "options": [
+        "Override the check: a rename is cosmetic",
+        "Call it a patch, 2.4.1: the data is the same",
+        "Add the new column beside the old one, then retire the old one later in a major version",
+        "Remove property_removed from the rules file in the same pull request"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Consumers move to the new name while the old one still works; the removal then comes as a major version they were told about.",
+      "misconceptions": [
+        "A rename removes the old name: every query that names it fails",
+        "A patch is for changes no reader can notice; this one breaks queries",
+        "",
+        "Edits the rules from the producer's branch to approve its own break"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 36
+    },
+    {
+      "id": "review-day2-q1",
+      "type": "single",
+      "prompt": "Today's billing batch has its usual number of invoices. The share of invoices in a currency other than SAR rose from 0 on every earlier day to 0.15.",
+      "options": [
+        "A volume rule against the same weekday",
+        "The contract's latency clause",
+        "A uniqueness rule on the invoice number",
+        "A distribution rule on the share of each currency"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The mix inside a normal batch changed; only a rule on the change of a share sees it.",
+      "misconceptions": [
+        "The count of invoices is normal, so a volume rule stays quiet",
+        "Latency measures how late the batch is; this one arrived on time",
+        "No invoice is repeated; the rows are new and distinct",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 2
+    },
+    {
+      "id": "check-namespace-q1",
+      "type": "single",
+      "prompt": "The pipeline writes stg.invoices in namespace duckdb://billing-warehouse. The treasury job reads it and sends events naming stg.invoices in namespace postgres://treasury.",
+      "options": [
+        "The treasury job connected to stg.invoices",
+        "A read of a dataset nobody writes, hanging off the graph",
+        "Nothing: the treasury job is invisible",
+        "An error from the lineage store"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Namespace and name together identify a dataset, so the job's input is a second node that no event writes.",
+      "misconceptions": [
+        "Matches on the name alone; datasets match only when the namespace matches too",
+        "",
+        "The job sends events, so it is visible; it is disconnected, not invisible",
+        "Both events are valid; the store simply records two different datasets"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 11
+    },
+    {
+      "id": "check-grouped-page-q1",
+      "type": "single",
+      "prompt": "The invoices file arrives five hours late. Freshness signals fire on raw.invoices, stg.invoices, core.group_premium and mart.premium_by_group. Grouping is upstream; raw tables route to billing operations, the rest to the data platform.",
+      "options": [
+        "One page, to billing operations, for raw.invoices",
+        "Four pages, all to the data platform",
+        "One page, to the data platform, for the mart",
+        "Four pages, each to the owner of its table"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Grouping keeps the most upstream signal, and the route sends it to the team that sends the file.",
+      "misconceptions": [
+        "",
+        "Ignores both the grouping and the route: one cause, four pages, to a team that cannot fix it",
+        "Groups to the most downstream table, whose owner can only wait",
+        "Routes each table but does not group: four pages for one cause"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 20
+    },
+    {
+      "id": "check-now-or-next-q1",
+      "type": "single",
+      "prompt": "The run of 27 February published a defective stg.payments. Afterwards the treasury job read it. The actuarial job last read it on 26 February and runs again on the first of the month.",
+      "options": [
+        "Both jobs have it now",
+        "Neither: the defect is only in staging",
+        "Treasury now; actuarial at its next run",
+        "Actuarial now; treasury at its next run"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only a read after the defective run carries the defect; the actuarial job will read it at its next run unless told first.",
+      "misconceptions": [
+        "The actuarial job read before the defective run, so it holds the older, correct batch",
+        "Staging is published and read by consumers; a defect there reaches them",
+        "",
+        "Reverses the order of the events"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 29
+    },
+    {
+      "id": "check-notice-sentence-q1",
+      "type": "single",
+      "prompt": "You lead a billing data incident and write the first notice to the consumers of the feed.",
+      "options": [
+        "Invoice IV-004211 of group EG-017 was issued twice",
+        "Invoices of 25 February are incomplete in stg.invoices and every table built from it; next update within two hours",
+        "The engineer on duty forgot to rerun the job",
+        "All billing data from this week is unreliable until the platform team sends further notice"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "It names the tables and the batch day, so each consumer can decide, and says when they will hear next.",
+      "misconceptions": [
+        "Exposes records: an invoice and a group code travel with every copy of the notice",
+        "",
+        "Blames a person, and tells the consumers nothing they can act on",
+        "Too vague to act on: consumers cannot tell what to stop"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 37
+    },
+    {
+      "id": "q-dim-01",
+      "type": "single",
+      "prompt": "The billing feed says an employer group has 240 insured members this month. The group's signed enrolment list holds 212. Every field of the row has a valid format. Which dimension is the defect, and what does its check need?",
+      "options": [
+        "Validity: a format and range check on the member count of each group",
+        "Consistency: a comparison with last month's billing row",
+        "Accuracy: a comparison with the signed enrolment list",
+        "Completeness: a check that the member count is filled"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "240 is a possible value; only the signed list, which the feed does not carry, shows that it is wrong.",
+      "misconceptions": [
+        "Treats a wrong but possible value as impossible: no format or range rule can reject 240",
+        "Takes last month as the truth: the two rows can agree and both be wrong",
+        "",
+        "Confuses a filled field with a right one: the count is present"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 10
+    },
+    {
+      "id": "q-dim-02",
+      "type": "single",
+      "prompt": "Every payment in the billing feed must settle an invoice of the same feed. The pipeline loads payments and invoices as two files, then builds staging, core and the published tables. Where should this check run first?",
+      "options": [
+        "At publish, just before the treasury dashboard reads it",
+        "At ingest, when the payments file arrives",
+        "In staging, on the payments table alone",
+        "In core, as soon as both tables are loaded"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The check compares two tables, so it runs at the first step where both are there, before anything is published.",
+      "misconceptions": [
+        "Waits until the last moment: tables built on bad payments are already made",
+        "Checks too early: the invoices may not be loaded when the payments file arrives",
+        "Looks at one table: a check on payments alone cannot see which invoices exist",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 11
+    },
+    {
+      "id": "q-dim-03",
+      "type": "single",
+      "prompt": "On one day no invoices arrive for the twelve employer groups billed by one regional office. Every row that did arrive passes every row check. Which check catches it?",
+      "options": [
+        "A monitor that compares each office's daily count with the same weekday in earlier weeks",
+        "A not-null check on the group code",
+        "A uniqueness check on the invoice number",
+        "A format check on the due date"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "No row carries the defect; only a comparison with earlier runs shows that a group of rows is missing.",
+      "misconceptions": [
+        "",
+        "Expects an empty value: missing rows leave no row with an empty field",
+        "Looks for copies: a missing batch creates no duplicate",
+        "Checks the rows that arrived: they are all valid"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 12
+    },
+    {
+      "id": "q-dim-04",
+      "type": "tf",
+      "prompt": "An invoice whose due date falls before its issue date is an accuracy defect, because the date is wrong.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The value is impossible on its face, which the row alone shows: that is validity. Accuracy needs a reference outside the feed.",
+      "misconceptions": [
+        "Calls every wrong value accuracy, whether or not an outside reference is needed",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 10
+    },
+    {
+      "id": "q-prof-01",
+      "type": "single",
+      "prompt": "In the provider directory the phone extension is empty on 6% of 2,400 rows. Grouped by the source system that sent each row, one of three systems shows 31% and the other two under 1%. Which kind of profile found this?",
+      "options": [
+        "A dependency profile of the extension by source",
+        "A column profile of the phone extension",
+        "A relationship profile between providers and systems",
+        "An accuracy check against the providers' own records"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The empty share of one column was measured within the groups of another column, the source system.",
+      "misconceptions": [
+        "",
+        "Stops at the table-wide share, which showed 6% and no source",
+        "Looks for keys that point nowhere: nothing here points to a missing row",
+        "Needs an outside reference: here only the directory itself was read"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 20
+    },
+    {
+      "id": "q-prof-02",
+      "type": "single",
+      "prompt": "You count invoice lines whose invoice is missing from the invoices table. Two rows of invoices have a null invoice id. Which condition on invoice_lines l gives the right count?",
+      "options": [
+        "WHERE l.invoice_id NOT IN (SELECT invoice_id FROM invoices)",
+        "WHERE NOT EXISTS (SELECT 1 FROM invoices i WHERE i.invoice_id = l.invoice_id)",
+        "COUNT(DISTINCT l.invoice_id) - COUNT(DISTINCT i.invoice_id) across the two tables",
+        "LEFT JOIN invoices i ON i.invoice_id = l.invoice_id WHERE i.amount > 0"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "NOT EXISTS tests each line for a matching invoice and is not affected by nulls in the invoices table.",
+      "misconceptions": [
+        "Forgets that one null in the subquery makes NOT IN match no row, so the count is zero",
+        "",
+        "Counts distinct values, not lines whose invoice is missing",
+        "Filters on the joined table: a missing invoice gives a null amount, so its line is dropped"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 19
+    },
+    {
+      "id": "q-prof-03",
+      "type": "single",
+      "prompt": "Over four weeks the share of invoices with an empty policy reference is 0.4% to 1.8% on normal days, and 22% on the day a billing run was interrupted. Which batch threshold do you propose?",
+      "options": [
+        "At most 25% empty",
+        "At most 0.5% empty",
+        "None: profile the whole table once a month",
+        "At most 3.0% empty"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "It sits above the worst normal day and far below the broken run, so it fires on the defect and stays quiet otherwise.",
+      "misconceptions": [
+        "Sets the threshold above the defect: the broken run passes",
+        "Sets the threshold inside the normal range: it fires on most ordinary days",
+        "Confuses a profile with a rule: a monthly profile describes the past and stops nothing",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 22
+    },
+    {
+      "id": "q-prof-04",
+      "type": "tf",
+      "prompt": "A rule that passes on the newest batch shows that the whole table is free of the defect it checks.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A batch rule judges only the newest day; older rows can still hold the defect, which a profile of the table shows.",
+      "misconceptions": [
+        "Reads a batch result as a statement about the whole table",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 21
+    },
+    {
+      "id": "q-rule-01",
+      "type": "single",
+      "prompt": "Staging turns empty strings into nulls. A directory rule counts a row as bad when NOT regexp_matches(phone_ext, '^[0-9]{2,4}$') is true. What happens to rows with an empty extension?",
+      "options": [
+        "They are counted as bad rows, because an empty value cannot match the pattern",
+        "They are not counted: the condition is null for them, not true",
+        "The rule stops with an error about a null argument",
+        "They are counted only when the scope is the whole table"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A function of a null gives null; only rows where the condition is true are counted, so empty values pass silently.",
+      "misconceptions": [
+        "Expects SQL to treat a missing value as a mismatch",
+        "",
+        "Expects SQL to fail loudly on nulls; it evaluates them quietly",
+        "Mixes up scope, which decides which rows are read, with how a null is evaluated"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 28
+    },
+    {
+      "id": "q-rule-02",
+      "type": "single",
+      "prompt": "Which billing rule should be a count that must be zero rather than a share under a threshold?",
+      "options": [
+        "An account manager's note is present on invoices",
+        "The policy reference is present on invoices",
+        "No credit note is refunded to a group twice",
+        "Invoices are issued within a day of the billing date"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "One refund paid twice is already money lost, so a share, however small, would let it pass.",
+      "misconceptions": [
+        "Treats a convenience field as critical: a missing note costs no money",
+        "Allows no tolerance where a few rows can wait for the producer's correction",
+        "",
+        "Gives a timeliness target no tolerance: a few late invoices are a share to watch"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 29
+    },
+    {
+      "id": "q-rule-03",
+      "type": "tf",
+      "prompt": "The same rule can run as SQL in the pipeline and in a validation framework such as Pandera, provided its id, threshold and owner stay the same.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The rule is the design and the framework is where it runs; what must not drift is what it checks, its threshold and who answers for it.",
+      "misconceptions": [
+        "",
+        "Ties a rule to one tool, so that changing tools would mean redesigning the rules"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 30
+    },
+    {
+      "id": "q-rule-04",
+      "type": "single",
+      "prompt": "A rule reads: asset stg.invoices; element due; dimension validity; scope batch; invalid_when due < issued; owner billing operations; severity warn. What must be added before it can run as a gate?",
+      "options": [
+        "An owner",
+        "A dimension",
+        "A condition that is true for a bad row",
+        "A threshold"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Without a threshold the pipeline cannot decide whether the share or count of bad rows fails the batch.",
+      "misconceptions": [
+        "Misses that billing operations is named as the owner",
+        "Misses that validity is named as the dimension",
+        "Misses that due < issued is the condition",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 26
+    },
+    {
+      "id": "q-score-01",
+      "type": "single",
+      "prompt": "The directory scorecard scores D1 specialty present 99.0, D2 phone format 97.0 and D3 provider has a contract 92.0. The headline was 96.0; this week it is 95.0 after D3's weight went from 1 to 2. A report says quality fell by a point. What happened?",
+      "options": [
+        "Nothing in the data: the formula changed",
+        "The contract rule got worse this week",
+        "Fewer providers were loaded this week",
+        "The phone format rule failed on more rows than last week"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Every rule kept its score; giving D3 a double weight pulls the headline toward 92.0.",
+      "misconceptions": [
+        "",
+        "Reads a weight change as a change in the data: D3 is 92.0 in both",
+        "Thinks the row count enters the headline: scores are shares",
+        "Blames a rule whose score did not move: D2 is 97.0 in both"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 36
+    },
+    {
+      "id": "q-score-02",
+      "type": "single",
+      "prompt": "You suspect that empty policy references come from the runs of one billing office. Which view of the scorecard shows it?",
+      "options": [
+        "The headline score over all rules, compared week by week",
+        "The rule's score over the month",
+        "The rule's score by billing office, day by day",
+        "The headline after doubling the rule's weight"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A breakdown by office and a trend by day show which group and from when; any average over the whole table hides both.",
+      "misconceptions": [
+        "Looks at the most averaged number of all",
+        "Averages the office into every other office",
+        "",
+        "Changes the formula, not what can be seen"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 38
+    },
+    {
+      "id": "q-score-03",
+      "type": "tf",
+      "prompt": "A rule can fail its threshold on a day when the weighted headline score is above 98.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The headline averages many rules; one failing rule moves it little, which is why gates use rules and not the score.",
+      "misconceptions": [
+        "",
+        "Treats the headline as a pass mark that every rule must agree with"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 39
+    },
+    {
+      "id": "q-gate-01",
+      "type": "single",
+      "prompt": "Today's directory load has 14 rows whose specialty code is not in the specialty list; every other rule passes. The rest of the load is needed by the claims team this morning. What should the gate do?",
+      "options": [
+        "Block the directory and every table built from it",
+        "Warn the directory owner and publish every row",
+        "Quarantine the 14 rows and publish the rest of the load",
+        "Delete the 14 rows and publish the rest of the load"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The bad rows can be set aside with their rule and run, and the rest of the load is still useful today.",
+      "misconceptions": [
+        "Holds back every consumer for a few rows that could be set aside",
+        "Lets consumers read providers with a specialty nobody can interpret",
+        "",
+        "Destroys the rows the producer must correct, and the evidence of the defect"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 5
+    },
+    {
+      "id": "q-gate-02",
+      "type": "single",
+      "prompt": "A blocking rule failed this morning on the billing feed's staging table of invoices. What does the treasury dashboard, which reads a mart built from invoices, show today?",
+      "options": [
+        "Yesterday's figures, as last published",
+        "No figures, because the blocked tables were emptied",
+        "Today's figures without the bad rows",
+        "Today's figures, with a warning beside them"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A blocked table keeps its last good version and stops everything downstream, so the mart still holds yesterday's figures.",
+      "misconceptions": [
+        "",
+        "Thinks a block empties tables; published tables keep their last good version",
+        "Describes quarantine, which publishes the rest of the batch",
+        "Describes a warning, which publishes everything"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 7
+    },
+    {
+      "id": "q-gate-03",
+      "type": "single",
+      "prompt": "Which run-log line follows the course's responsible-use rule for a feed shaped like health data?",
+      "options": [
+        "R4 failed: member MB-00731 has a service date after submission",
+        "R4 failed on rows 118, 905 and 1,442 of today's claims; see the attached rows",
+        "R4 failed: 3 claims of PV-019, the largest of 4,210.50",
+        "R4 failed: 3 of 612 rows (0.49%); 3 rows moved to quarantine"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Counts, shares, the rule and the table are enough to act on; the rows stay in quarantine, under the source classification.",
+      "misconceptions": [
+        "Writes a member code into the log, which travels to every alert and ticket",
+        "Attaches the rows themselves, so the log carries the records",
+        "Writes an amount and a provider into the log: values, not counts",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 10
+    },
+    {
+      "id": "q-gate-04",
+      "type": "tf",
+      "prompt": "Rows moved to quarantine can be given a lower classification than their source table, because they are not published.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Quarantined rows are the same records as the source: they keep its classification and its access controls.",
+      "misconceptions": [
+        "Treats unpublished as less sensitive: the records are the same wherever they sit",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 9
+    },
+    {
+      "id": "q-anom-01",
+      "type": "single",
+      "prompt": "On public holidays the billing feed issues about a third of a normal day's invoices. A rule compares each day with the median of the same weekday over the three weeks before and alarms under 0.6. What happens on a holiday that falls on a Tuesday?",
+      "options": [
+        "It alarms, and the alarm reports a real incident in the billing run",
+        "It alarms falsely, because the baseline does not know the holiday",
+        "It stays quiet, because the same weekday absorbs holidays",
+        "It stays quiet, because a median ignores unusual days"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The three earlier Tuesdays were normal days, so the holiday looks like a drop; the calendar has to enter the baseline.",
+      "misconceptions": [
+        "Reads a known rhythm as a defect",
+        "",
+        "Assumes holidays follow the weekday cycle; they fall on any day",
+        "Confuses the baseline, where the median helps, with the batch being judged"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 19
+    },
+    {
+      "id": "q-anom-02",
+      "type": "single",
+      "prompt": "Today's count of payments is normal, but the share paid by direct debit fell from about 0.70 on each of the last seven days to 0.20. Which rule catches this?",
+      "options": [
+        "A rule on the change in one value's share against recent days",
+        "A volume rule on the count of payments",
+        "A not-null check on the payment method",
+        "A uniqueness check on the payment code"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only the mix inside the batch changed; a rule on the change of a share against recent days sees it.",
+      "misconceptions": [
+        "",
+        "Looks at the count, which did not move",
+        "Expects empty values; every payment still has a method",
+        "Looks for repeats; none were added"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 17
+    },
+    {
+      "id": "q-anom-03",
+      "type": "single",
+      "prompt": "Three floors for a same-weekday volume rule were backtested over 60 days that held one known incident. 0.95 alarmed on 9 days including the incident; 0.80 alarmed once, on the incident; 0.60 never alarmed. Which floor do you keep?",
+      "options": [
+        "0.95: it catches the incident and more",
+        "0.60: it never sends a false alarm, so nobody is paged for nothing",
+        "0.80: it alarms on the incident and on nothing else",
+        "None: volume alarms are noise whatever the floor"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The backtest shows 0.80 alarming on the real day only; it costs no false page in 60 days.",
+      "misconceptions": [
+        "Counts false alarms as a benefit; eight pages for nothing train people to ignore the rule",
+        "Values quiet over detection: it misses the one real incident",
+        "",
+        "Gives up on a rule the backtest shows can work"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 16
+    },
+    {
+      "id": "q-anom-04",
+      "type": "tf",
+      "prompt": "Comparing each Friday with the median of earlier Fridays avoids the weekly false alarms that a comparison with the day before sends.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Fridays are compared with days of the same rhythm, so a quiet Friday is normal and only an unusual one alarms.",
+      "misconceptions": [
+        "",
+        "Thinks any baseline is as fair as another"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 14
+    },
+    {
+      "id": "q-con-01",
+      "type": "single",
+      "prompt": "The billing team promises that each day's invoices reach the platform by the next day. Which ODCS clause states that promise?",
+      "options": [
+        "property: retention, value: 1, unit: d",
+        "property: latency, value: 1, unit: d, element: invoices.issued",
+        "property: timeToRepair, value: 1, unit: d",
+        "property: frequency, value: 1, unit: d, element: invoices.issued"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Latency is how old the newest data may be when it arrives; ODCS prefers it to the older word freshness.",
+      "misconceptions": [
+        "Mistakes how long data is kept for how late it may be",
+        "",
+        "Mistakes how fast a defect is fixed for how late data may be",
+        "Mistakes how often data is delivered for how late it may be"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 25
+    },
+    {
+      "id": "q-con-02",
+      "type": "single",
+      "prompt": "Which duty in the billing contract belongs to the consumer, the platform team?",
+      "options": [
+        "Sending the promised columns and types every day",
+        "Answering a reported defect within the time the timeToNotify clause sets",
+        "Reading only promised columns and reporting breaches through support",
+        "Announcing changes to the feed through contract versions"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The consumer reads within the promise and raises breaches; the other three are the producer's duties.",
+      "misconceptions": [
+        "Gives the consumer the producer's duty to deliver",
+        "Gives the consumer the producer's duty to answer defects",
+        "",
+        "Gives the consumer the producer's duty to version changes"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 24
+    },
+    {
+      "id": "q-con-03",
+      "type": "tf",
+      "prompt": "A latency clause is measured on the newest batch, not on the average age of all the rows in the table.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The promise is about how late new data arrives, which only the newest batch shows.",
+      "misconceptions": [
+        "",
+        "Averages old rows into the measure, which hides a late batch"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 27
+    },
+    {
+      "id": "q-con-04",
+      "type": "single",
+      "prompt": "Billing issues about 60 invoices on a weekday and about 10 on a Friday. Which completeness clause can the producer be tested on without failing every week?",
+      "options": [
+        "At least 50 invoices on every issue day",
+        "A minimum for each weekday, written in the clause's query",
+        "At least one invoice in the whole table",
+        "The same count as the day before, within 10%"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A minimum that follows the weekly rhythm fails only on a day that is short for its own weekday.",
+      "misconceptions": [
+        "Ignores the quiet Fridays, so the clause fails every week",
+        "",
+        "Promises nothing: a table with one invoice passes",
+        "Compares with the day before, which fails on every change of rhythm"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 26
+    },
+    {
+      "id": "q-ver-01",
+      "type": "single",
+      "prompt": "The billing contract is at 1.4.2. The producer adds an optional column payment_terms and tightens latency from 2 days to 1 day. Which version does the change need?",
+      "options": [
+        "1.4.3",
+        "2.0.0",
+        "1.4.2, unchanged",
+        "1.5.0"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Both changes are compatible additions a reader can see, which is a minor step.",
+      "misconceptions": [
+        "Treats a new column as invisible to readers",
+        "Treats every change as breaking; nothing here makes a reader fail",
+        "Forgets that every change to a contract moves its version",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 31
+    },
+    {
+      "id": "q-ver-02",
+      "type": "single",
+      "prompt": "Which change to the billing contract is breaking, although every column keeps its name and type?",
+      "options": [
+        "amount changes from SAR to halalas",
+        "A new optional column payment_terms",
+        "A new quality rule that today's data already meets",
+        "A reworded description of the invoices table"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Every consumer that sums or compares amounts now reads values a hundred times larger without changing anything.",
+      "misconceptions": [
+        "",
+        "Calls an optional addition breaking: no reader fails",
+        "Calls a met promise breaking: the data already passes it",
+        "Calls a wording change breaking: no reader sees a difference in the data"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 32
+    },
+    {
+      "id": "q-ver-03",
+      "type": "single",
+      "prompt": "In one pull request the producer changes the contract and also moves property_removed from breaking to compatible in compat_rules.yml. The check passes. What should the reviewer do?",
+      "options": [
+        "Merge: the check passed",
+        "Refuse the rules edit: rules change on main, reviewed by consumers",
+        "Merge, provided the producer raises the contract to a major version",
+        "Merge, and tell the consumers afterwards"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A producer that edits the rules in its own pull request approves its own break; the rules are the consumers' side of the agreement.",
+      "misconceptions": [
+        "Trusts a check whose rules the same pull request rewrote",
+        "",
+        "Thinks a version number authorises a change to the rules",
+        "Tells consumers after the break instead of before"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 35
+    },
+    {
+      "id": "q-ver-04",
+      "type": "tf",
+      "prompt": "Raising the major version is enough to protect consumers from a breaking change.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The version announces the break; consumers still fail unless the old field stays until they have moved.",
+      "misconceptions": [
+        "Treats the version number as the protection rather than the announcement",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 35
+    },
+    {
+      "id": "q-lin-01",
+      "type": "single",
+      "prompt": "In the billing pipeline's lineage events, which field ties a START event to the COMPLETE event of the same run?",
+      "options": [
+        "job.name, the name of the step",
+        "run.runId, the identifier of the run",
+        "eventTime, the moment the event was sent",
+        "producer, the tool that sent the event"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Every event of one run carries the same run id; the job name is shared by all runs of the step.",
+      "misconceptions": [
+        "Forgets that every run of the step shares its job name",
+        "",
+        "Links events by time; two runs can start in the same second",
+        "Uses a field that is the same for every event the tool sends"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 6
+    },
+    {
+      "id": "q-lin-02",
+      "type": "single",
+      "prompt": "The lineage check lists stg.payments in namespace postgres://collections as read but never written, and the job premium_forecast as known but silent. What are the two problems?",
+      "options": [
+        "A consumer names the table in another namespace; another consumer sends no events",
+        "The pipeline failed to write stg.payments; premium_forecast failed too",
+        "Both consumer jobs send no events at all",
+        "Both are naming mismatches between producer and consumers"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A read under another namespace is a second node nobody writes; a silent job is missing from the graph altogether.",
+      "misconceptions": [
+        "",
+        "Reads a naming gap as a failed run: the warehouse table is written under its own namespace",
+        "Misses that the first job sends events: its read appears in the check",
+        "Misses that a silent job has no names to mismatch"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 10
+    },
+    {
+      "id": "q-lin-03",
+      "type": "single",
+      "prompt": "Yesterday's run of stg.invoices wrote about twice its usual number of rows. Which facet of its COMPLETE event shows that?",
+      "options": [
+        "schema, with the columns and the type of each column",
+        "nominalTime, with the batch day of the run",
+        "outputStatistics, with the row count written",
+        "errorMessage, with the reason for a failure"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The output statistics facet carries the row count of what the run wrote.",
+      "misconceptions": [
+        "Looks at the columns, which did not change",
+        "Looks at which day the run was for, not how much it wrote",
+        "",
+        "Looks for an error on a run that completed"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 8
+    },
+    {
+      "id": "q-lin-04",
+      "type": "tf",
+      "prompt": "Two lineage events refer to the same dataset when their dataset names match, whatever their namespaces.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A dataset is identified by its namespace and its name together; the same name in another namespace is another node.",
+      "misconceptions": [
+        "Matches datasets on the name alone",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 7
+    },
+    {
+      "id": "q-sig-01",
+      "type": "single",
+      "prompt": "The schema facet of today's run of stg.invoices shows one new optional column, payment_terms, and no other change. What should the alerting do?",
+      "options": [
+        "Page the data platform about a schema change",
+        "Page billing operations, which sends the file",
+        "Block the pipeline until the contract is updated",
+        "Send no page: an added column breaks no reader"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Readers carry on when a column is added; pages are for changes that make a reader fail.",
+      "misconceptions": [
+        "Pages on every schema change, which teaches people to ignore schema pages",
+        "Pages the producer for a change that harms nobody",
+        "Confuses an after-the-fact signal with the contract gate, and stops every consumer",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 15
+    },
+    {
+      "id": "q-sig-02",
+      "type": "single",
+      "prompt": "Today's raw.payments table is 40% short of the same weekday's baseline. Who should be paged?",
+      "options": [
+        "The data platform team, which runs the pipeline",
+        "The team that sends the payments file",
+        "Treasury, which reads the payments mart",
+        "The data protection officer"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A short raw table is the producer's to fix: only the team that sends the file can send the missing rows.",
+      "misconceptions": [
+        "Pages the team that runs the pipeline but cannot produce the missing rows",
+        "",
+        "Pages a consumer, who needs a notice, not a page",
+        "Treats a missing batch as a personal-data matter"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 16
+    },
+    {
+      "id": "q-sig-03",
+      "type": "single",
+      "prompt": "The premium mart is rebuilt once a month, on the first. A freshness rule of two hours pages about it every day. What do you change?",
+      "options": [
+        "Mute the freshness rule for the premium mart",
+        "Raise every table's freshness allowance to 31 days to match the mart",
+        "Give the mart its own allowance that follows its monthly schedule",
+        "Delete the freshness rule for all tables"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The mart's rhythm enters its own rule, so it pages only when the monthly build is really late.",
+      "misconceptions": [
+        "Mutes the mart, so a real late build on the first goes unheard",
+        "Fixes one table by hiding every daily table's lateness",
+        "",
+        "Removes the signal that catches late raw files"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 18
+    },
+    {
+      "id": "q-sig-04",
+      "type": "tf",
+      "prompt": "With grouping upstream, a late raw table sends one page, for that raw table, instead of one page for each table built from it.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The signals downstream share one cause; grouping keeps the most upstream one and pages its owner.",
+      "misconceptions": [
+        "",
+        "Expects grouping to drop the upstream signal or to keep one page per table"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 17
+    },
+    {
+      "id": "q-rc-01",
+      "type": "single",
+      "prompt": "Treasury says one employer group's expected collections look wrong in the collections mart. What is your first step?",
+      "options": [
+        "Walk upstream from the mart, querying each table for that group",
+        "Rerun the whole pipeline for the month and see whether the figure changes",
+        "Ask billing operations to resend every file of the month",
+        "Raise the thresholds of every rule so that tomorrow's run is not blocked"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Walking upstream with a query per table finds the first table and batch where the values go wrong.",
+      "misconceptions": [
+        "",
+        "Reruns before knowing the cause, which repeats the defect and changes the evidence",
+        "Asks for a correction before the origin is known",
+        "Changes the gates instead of looking for the defect"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 23
+    },
+    {
+      "id": "q-rc-02",
+      "type": "single",
+      "prompt": "A defective batch reached stg.payments on 27 February. mart.group_contacts sits in the same schema as the collections mart and is built from the group register only. Is it affected?",
+      "options": [
+        "Yes: it is in the same pipeline",
+        "Yes: it is in the mart schema with the collections mart",
+        "No: no event links it downstream of stg.payments",
+        "Unknown until the pipeline is rerun"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only tables downstream of the origin in the events can carry the defect; this one reads the register only.",
+      "misconceptions": [
+        "Treats the whole pipeline as affected",
+        "Lists tables by schema rather than by lineage",
+        "",
+        "Forgets that the events already answer the question"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 25
+    },
+    {
+      "id": "q-rc-03",
+      "type": "single",
+      "prompt": "Every invoice of one group carries amounts ten times too high, and its lines were scaled the same way. The rules are: amount equals the sum of lines; amount above zero; group exists. Why did no rule fire?",
+      "options": [
+        "The rules did not run on that batch",
+        "Each row stayed consistent; only a comparison with the group's own history would have caught it",
+        "The thresholds were set too high",
+        "Lineage was switched off for that run"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The defect kept every row valid and every total consistent, so only a rule against an outside reference or history sees it.",
+      "misconceptions": [
+        "Assumes a defect that passed was never checked",
+        "",
+        "Blames thresholds, though no row failed any of the rules",
+        "Expects lineage to check values; it records what ran"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 24
+    },
+    {
+      "id": "q-rc-04",
+      "type": "tf",
+      "prompt": "A consumer job that last read stg.invoices before the defective run already holds the defect.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "It holds the older, correct batch; it will read the defect at its next run unless it is told first.",
+      "misconceptions": [
+        "Ignores the order of the events",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 26
+    },
+    {
+      "id": "q-inc-01",
+      "type": "single",
+      "prompt": "During a billing incident the lead finds that today's collection run would charge some groups twice. Who decides to hold the collection run?",
+      "options": [
+        "The incident lead, who found the defect",
+        "The data protection officer",
+        "Billing operations, which sent the file with the defect",
+        "Treasury, on the lead's written recommendation"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The collection run is treasury's; the lead recommends in writing and the owner decides.",
+      "misconceptions": [
+        "Lets the lead decide for another team",
+        "Gives the officer a business decision; the officer decides on notification",
+        "Gives the producer a decision about a consumer's run; the producer corrects its file",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 33
+    },
+    {
+      "id": "q-inc-02",
+      "type": "single",
+      "prompt": "The data protection officer must decide whether a billing incident needs a notification. What does the lead give the officer?",
+      "options": [
+        "What was affected, who could read it, whether it left the platform",
+        "The codes of the groups and the invoices in every affected row, as a list",
+        "The lead's decision that no notification is due",
+        "The full run log with every failing row attached"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The officer decides on the facts of exposure; records stay in quarantine and the decision stays with the officer.",
+      "misconceptions": [
+        "",
+        "Sends records around to describe an incident about records",
+        "Takes the officer's decision for the lead",
+        "Puts rows into a log, which the course never does"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 33
+    },
+    {
+      "id": "q-inc-03",
+      "type": "single",
+      "prompt": "Which action belongs in the blameless review of a billing incident?",
+      "options": [
+        "Remind the engineer on duty to be more careful",
+        "Everyone checks the billing data by hand each morning",
+        "Improve data quality across the billing feed",
+        "Rule owner adds a check of due dates against each group's terms, within one week"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "It changes the system, names an owning role and has a due duration.",
+      "misconceptions": [
+        "Blames a person and changes nothing in the system",
+        "Has no owner and adds manual work that will lapse",
+        "Has no owner, no measure and no date",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 36
+    },
+    {
+      "id": "q-inc-04",
+      "type": "tf",
+      "prompt": "Under Article 17 of the Personal Data Protection Law, when personal data is corrected the controller notifies the entities it was transferred to.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Article 17 asks the controller to notify every entity the data was transferred to and make the correction available to them.",
+      "misconceptions": [
+        "",
+        "Thinks a correction ends at the controller's own tables"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796756815000,
+      "updatedAt": 1796756815000,
+      "slide": 35
+    }
+  ]
+}

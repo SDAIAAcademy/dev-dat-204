@@ -1,0 +1,15 @@
+# Which changes to the claims feed contract are breaking for its consumers.
+# The change kinds the checker knows are listed in ci/contract_check.py (KINDS).
+# Breaking changes are not accepted on this contract (allow_breaking: false): a producer keeps
+# the old field and adds the new one, consumers move, and only then is the old field retired.
+allow_breaking: false
+breaking:
+  - property_removed
+  - object_removed
+compatible:
+  - property_added_optional
+  - object_added
+  - sla_tightened
+  - quality_added
+wording:
+  - description_changed

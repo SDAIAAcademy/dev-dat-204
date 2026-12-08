@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="lab" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2.4 · Version a contract and reject a breaking change · Data Quality, Contracts and Observability</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="D2_4_contract_ci.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo"></div><nav><a href="../index.html">Course page</a><a href="../slides/day2.html#lab-2-4">Back to the slides</a></nav></div>
+<span class="tag">Lab 2.4</span>
+<h1>Version a contract and reject a breaking change</h1>
+<p>Make the contract workflow reject the producer's breaking change and accept the compatible one once its version is bumped (graded)</p>
+<div class="meta"><span>35 minutes</span><span>Day 2</span><span>Session 4: Versions in CI</span></div>
+</div>
+</header>
+<main class="wrap">
+<article class="lab" data-lab="2.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Make the contract workflow reject the producer's breaking change and accept the compatible one once its version is bumped, with the runs to show it.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit and the cohort's variant code in place of <span class="ph">K7Q2</span>. The lab makes a git repository with the contract at version 1.1.0 on <code>main</code>, a workflow, and two branches from the claims intake team: <code>change-a</code> and <code>change-b</code></li>
+    <li>The workflow file is GitHub Actions syntax; the kit runs it locally the way a pull request is checked, so no account is needed</li>
+    <li>AI policy: <b>tutor</b>. Ask about semantic versions or a git command; paste no files from the lab into an assistant</li>
+    <li>Graded lab (one of five). Marked on your variant: the CI logs, <code>compat_rules.yml</code> and <code>decision.md</code></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the history <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 2.4 --variant K7Q2
+git -C work/2.4 log --oneline --all
+git -C work/2.4 diff main change-b</code></pre>
+    <p>If git has no name for you on this computer, give it one for this repository only:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 config user.name "Participant A"
+git -C work/2.4 config user.email participant-a@example.invalid</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run the workflow on both branches <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py ci 2.4 --ref change-a
+uv run kit/dq.py ci 2.4 --ref change-b</code></pre>
+    <p>Read each log in <code>work/2.4/ci-logs/</code>. One branch fails for the wrong reason and the other passes when it should not.</p>
+  </div>
+
+  <div class="step">
+    <h3>Decide what breaks a consumer <span class="min">8 min</span></h3>
+    <p>Edit <code>contracts/compat_rules.yml</code> on <code>main</code>: list as breaking every kind of change that makes a consumer's query, load or plan fail without the consumer changing anything. The kinds are listed in <code>ci/contract_check.py</code>. Commit on <code>main</code>:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 commit -am "Treat changes that break consumers as breaking"</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Bump the compatible change <span class="min">6 min</span></h3>
+    <p>On <code>change-a</code>, move the version by the step its changes need, commit, return to <code>main</code> and run the workflow on <code>change-a</code> again.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 switch change-a</code></pre>
+    <p>Edit the version in <code>claims_feed.odcs.yaml</code>, in <code>work/2.4/contracts/</code>, then:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 commit -am "Bump the claims feed contract for two compatible changes"
+git -C work/2.4 switch main
+uv run kit/dq.py ci 2.4 --ref change-a</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Reject the breaking change <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py ci 2.4 --ref change-b</code></pre>
+    <p>The run now names each breaking change. A new version number does not make it acceptable.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the decisions <span class="min">6 min</span></h3>
+    <p>Fill <code>work/2.4/decision.md</code>: each change on each branch with its kind and class, what you changed, which consumer <code>change-b</code> would break, and how the producer can make the same change without breaking anyone. Commit it on <code>main</code> with <code>git -C work/2.4 commit -am "Record the decisions"</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the form <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 2.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the first step of the producer's safe version of <code>change-b</code> on a new branch, and show that the workflow accepts it.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why did <code>change-b</code> pass with the starting rules, although it would break the actuarial pack?</li>
+    <li>Which version step did <code>change-a</code> need, and why not a patch?</li>
+    <li>Who owns <code>compat_rules.yml</code>, and why not the producer?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference for variant A0: <code>labs/solutions/2.4/</code> (rules, decision and steps). With the starting rules, <code>change-a</code> fails for a missing version step and <code>change-b</code> passes, because only removals count as breaking. With the reference rules <code>change-b</code> fails on type changes of the amounts and on <code>dx_code</code> becoming required; <code>change-a</code> passes at 1.2.0. The variant changes the new property's name, the promised latency and which amounts are retyped, so <code>decision.md</code> and the logs differ from the reference.</p>
+    <p>The local runner checks the merge of the branch into <code>main</code>, as a pull request is checked, so rules committed on <code>main</code> apply to both branches. The same workflow file runs on GitHub Actions in the capstone.</p>
+  </details>
+</article>
+<nav class="pager"><a href="D2_3_service_levels.html" rel="prev">← Previous lab</a><a href="D3_1_lineage_events.html" rel="next">Next lab →</a></nav>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Data Quality, Contracts and Observability<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-08 · commit 899213f</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-08T19:06:55Z","version":"2027.1.0","commit":"899213f"},"course":{"id":"dev-dat-204","code":"DEV-DAT-204","title":"Data Quality, Contracts and Observability","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/dev-dat-204/","repo":"SDAIAAcademy/dev-dat-204","home":"../index.html"},"lab":{"id":"2.4","title":"Version a contract and reject a breaking change","summary":"Make the contract workflow reject the producer's breaking change and accept the compatible one once its version is bumped (graded)","minutes":35,"day":2,"unit":"Day 2","session":4,"deck":"../slides/day2.html#lab-2-4","prev":"D2_3_service_levels.html","next":"D3_1_lineage_events.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>
