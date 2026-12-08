@@ -1,0 +1,59 @@
+<article class="lab" data-lab="1.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Name the quality dimension of eight defects the claims data lead wrote down, the check that would catch each one inside the pipeline, where that check runs and how severe it is.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit, set up as on the setup slide. Every command below runs from the <code>labs</code> folder of the course, in PowerShell or a Unix shell</li>
+    <li>A partner: you map the defects alone, then compare</li>
+    <li>AI policy: <b>tutor</b>. Ask an assistant about a dimension or a check, never to fill the table; paste nothing from the lab files into it</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and read the defects <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 1.1</code></pre>
+    <p>Open <code>work/1.1/defects.md</code> and <code>work/1.1/mapping.md</code>. Each defect is one line of what went wrong, written by the people who saw it.</p>
+  </div>
+
+  <div class="step">
+    <h3>A dimension for each defect <span class="min">8 min</span></h3>
+    <p>Write one of the six dimensions in the second column: accuracy, completeness, consistency, timeliness, validity or uniqueness. Accuracy needs a trusted reference outside the feed; a value that is merely impossible is validity.</p>
+  </div>
+
+  <div class="step">
+    <h3>The check and where it runs <span class="min">10 min</span></h3>
+    <p>For each defect, write what the check compares in one line, and where it runs: ingest, staging, core, publish, or a monitor that watches runs over time. A defect that only shows across days cannot be caught by a check on one row.</p>
+  </div>
+
+  <div class="step">
+    <h3>Warn, block or quarantine <span class="min">6 min</span></h3>
+    <p>Choose a severity for each: warn when a consumer can live with it today, block when publishing would do harm, quarantine when the bad rows can be set aside and the rest published.</p>
+  </div>
+
+  <div class="step">
+    <h3>Compare with the reference <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 1.1</code></pre>
+    <p>The check says on how many lines your dimension matches the reference. With your partner, argue the lines where you differ: some have two defensible answers.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the checks for defects 3 and 5 as SQL conditions that are true for a bad row, the form the rules take in lab 1.3.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why is a service dated after its submission a validity defect, and a wrong network tier an accuracy defect?</li>
+    <li>Which two defects can only be seen by a monitor across runs, not by a check on the batch?</li>
+    <li>Which defect would you block on, and who is harmed if it is published?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1.1/mapping.md</code>, with the reasons for the lines that are often argued. Lines 4 (a provider missing for a day) and 6 (the batch thirty hours late) are monitors; line 8 is the only accuracy defect, because only the signed agreement can settle it. Line 5 blocks: an allowed amount above the billed amount would be paid.</p>
+    <p>Common errors: calling every wrong value "accuracy"; writing a row check for a missing provider, which no row can show; blocking a whole batch for a few duplicate rows that quarantine would set aside.</p>
+  </details>
+</article>

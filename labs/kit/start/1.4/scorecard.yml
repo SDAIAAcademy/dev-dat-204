@@ -1,0 +1,8 @@
+# Lab 1.4: how the scorecard is computed (uv run kit/dq.py score 1.4).
+# weights: a weight per rule id or per dimension (default 1).
+# breakdowns: show the worst groups for one rule, e.g.
+#   - {rule: R05, by: provider_id, from: 2026-03-15, worst: 3}
+# trend: rule ids whose daily score is listed over the 28 batch days.
+weights: {}
+breakdowns: []
+trend: []

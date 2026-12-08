@@ -9,7 +9,7 @@
     "en": "Data Quality, Contracts and Observability",
     "ar": "جودة البيانات والعقود وقابلية المراقبة"
   },
-  "tagline": "REPLACE: one line under the title: what participants can do after the course",
+  "tagline": "Profile the sources, gate every build on rules and versioned contracts, and trace a data incident through lineage to closure",
   "description": "Participants put quality controls into the synthetic claims platform of a fictional health insurer. They profile the sources, turn consumer requirements into executable rules, extend the contract basics of DEV-DAT-201 with versioning and service levels, and gate every build on them. Pipelines emit lineage and run events, which participants use to find the blast radius of a seeded incident, quarantine bad data, notify consumers and write a post-incident review. The quality programme and stewardship side is LDS-DMG-203.",
   "track": "ai-engineering",
   "level": 200,
@@ -61,8 +61,8 @@
     }
   ],
   "case_study": {
-    "name": "REPLACE: the name of the fictional organisation every lab works on",
-    "summary": "REPLACE: two sentences on the case study and its synthetic data"
+    "name": "The health insurer",
+    "summary": "A health insurer, described only by its role, whose claims data platform loads members, providers, claims and claim lines each day through a Dagster pipeline into DuckDB and serves actuarial reporting, provider payments and fraud analytics. Every lab works on 28 batch days of synthetic claims from a seeded generator with planted defects; members, providers and claims appear only as codes such as MB-00001 and PV-001, people only as roles, and the data is treated as sensitive because it is shaped like health data. The capstone adds the same insurer's prior-approval pipeline."
   },
   "format": "intensive",
   "format_note": "Intensive: 3 teaching days and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -78,228 +78,620 @@
     {
       "id": "day1",
       "kind": "day",
-      "title": "REPLACE: the theme of this unit, in a few words",
+      "title": "Measure what consumers need",
       "deck": "slides/day1.html",
       "sessions": [
         {
-          "title": "REPLACE: the title of Session 1",
+          "title": "Dimensions as checks",
+          "summary": "Each quality dimension becomes a check with a place in the pipeline and a severity",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Name the quality dimension of a described defect",
+            "State the check that would catch it inside the pipeline",
+            "Choose where the check runs and how severe a failure is"
           ],
-          "lo": [],
+          "lo": [
+            "LO1"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.1",
-            "title": "REPLACE: what participants build in lab 1.1",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_1.html"
+            "title": "Eight claims defects: dimension, check and where it runs",
+            "summary": "Addition to the catalog's lab lines, formative: map eight defects the claims data lead wrote down to a dimension, a check, a place in the pipeline and a severity",
+            "minutes": 35,
+            "href": "D1_1_dimensions.html",
+            "steps": [
+              {
+                "text": "Start the lab and read the defects",
+                "minutes": 3
+              },
+              {
+                "text": "A dimension for each defect",
+                "minutes": 8
+              },
+              {
+                "text": "The check and where it runs",
+                "minutes": 10
+              },
+              {
+                "text": "Warn, block or quarantine",
+                "minutes": 6
+              },
+              {
+                "text": "Compare with the reference",
+                "minutes": 8
+              }
+            ],
+            "stretch": "Write the checks for defects 3 and 5 as SQL conditions that are true for a bad row, the form the rules take in lab 1.3."
           }
         },
         {
-          "title": "REPLACE: the title of Session 2",
+          "title": "Profiling",
+          "summary": "Column, relationship and dependency profiles show the defects a rule must catch",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Profile a table's columns for empty values, ranges and spellings",
+            "Test the keys and totals that tie two tables together",
+            "Find a defect that hides in one group of a column"
           ],
-          "lo": [],
+          "lo": [
+            "LO2"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.2",
-            "title": "REPLACE: what participants build in lab 1.2",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_2.html"
+            "title": "Profile four claims tables and propose rules (AI-off)",
+            "summary": "Without an assistant, profile the four raw claims tables in SQL and propose eight or more rules, each with its threshold, the defect it catches and its evidence (graded)",
+            "minutes": 35,
+            "href": "D1_2_profile.html",
+            "steps": [
+              {
+                "text": "Start the lab and run the example",
+                "minutes": 3
+              },
+              {
+                "text": "Column profiles",
+                "minutes": 8
+              },
+              {
+                "text": "Relationship profiles",
+                "minutes": 8
+              },
+              {
+                "text": "Dependency profiles",
+                "minutes": 6
+              },
+              {
+                "text": "Propose the rules",
+                "minutes": 8
+              },
+              {
+                "text": "Check the form",
+                "minutes": 2
+              }
+            ],
+            "stretch": "For one rule, write the threshold you would set for the newest batch and the one you would set for the whole table, and say why they differ."
           }
         },
         {
-          "title": "REPLACE: the title of Session 3",
+          "title": "Rules with owners",
+          "summary": "A rule has a scope, a threshold, a severity and an owner, and runs as a step of the pipeline",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Write a rule with a scope, a threshold, a severity and an owner",
+            "Run rules as a pipeline step and read their results",
+            "Express the same rule in a validation framework"
           ],
-          "lo": [],
+          "lo": [
+            "LO2",
+            "LO3"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.3",
-            "title": "REPLACE: what participants build in lab 1.3",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_3.html"
+            "title": "Rules as code for the critical elements",
+            "summary": "Addition to the catalog's lab lines, formative: write rules for the critical data elements of the claims feed, run them in the pipeline, and express two of them in Pandera",
+            "minutes": 35,
+            "href": "D1_3_rules_as_code.html",
+            "steps": [
+              {
+                "text": "Start the lab and run the two example rules",
+                "minutes": 4
+              },
+              {
+                "text": "Rules for the critical elements",
+                "minutes": 14
+              },
+              {
+                "text": "Run them and read the results",
+                "minutes": 5
+              },
+              {
+                "text": "Two rules in a validation framework",
+                "minutes": 9
+              },
+              {
+                "text": "Check the lab",
+                "minutes": 3
+              }
+            ],
+            "stretch": "Change one rule's scope to all, run again and explain the difference in its result to your neighbour."
           }
         },
         {
-          "title": "REPLACE: the title of Session 4",
+          "title": "Scores and trends",
+          "summary": "A quality score helps only with its weights, its breakdowns and its trend",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Compute a quality score per rule and overall",
+            "Weight rules by what their consumers lose",
+            "Show a breakdown and a trend that name the worst group"
           ],
-          "lo": [],
+          "lo": [
+            "LO1",
+            "LO3"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "1.4",
-            "title": "REPLACE: what participants build in lab 1.4",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D1_4.html"
+            "title": "A scorecard and a 28-day trend that do not mislead",
+            "summary": "Addition to the catalog's lab lines, formative: build a weighted scorecard with a breakdown and a trend, and write down what the headline number hides",
+            "minutes": 35,
+            "href": "D1_4_scorecard.html",
+            "steps": [
+              {
+                "text": "Start the lab and compute the default scorecard",
+                "minutes": 4
+              },
+              {
+                "text": "Find what moves the headline",
+                "minutes": 6
+              },
+              {
+                "text": "Weights",
+                "minutes": 6
+              },
+              {
+                "text": "A breakdown",
+                "minutes": 8
+              },
+              {
+                "text": "A trend",
+                "minutes": 5
+              },
+              {
+                "text": "What the headline hides",
+                "minutes": 6
+              }
+            ],
+            "stretch": "Score by dimension instead of by rule (weights per dimension) and say which view a claims data lead and an actuary would each want."
           }
         }
-      ]
+      ],
+      "subtitle": "Quality dimensions as checks, profiling that finds defects, rules with owners and thresholds, and scores that do not mislead"
     },
     {
       "id": "day2",
       "kind": "day",
-      "title": "REPLACE: the theme of this unit, in a few words",
+      "title": "Gate and agree",
       "deck": "slides/day2.html",
       "sessions": [
         {
-          "title": "REPLACE: the title of Session 1",
+          "title": "Warn, block or quarantine",
+          "summary": "Write, audit, publish: a failing rule warns, blocks publication or sets bad rows aside",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Choose a severity and an action for each rule",
+            "Stop publication with a blocking check before consumers read",
+            "Quarantine bad rows with their source classification and no values in logs"
           ],
-          "lo": [],
+          "lo": [
+            "LO3"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.1",
-            "title": "REPLACE: what participants build in lab 2.1",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_1.html"
+            "title": "Gate a pipeline on warning and blocking rules",
+            "summary": "Turn the reference rules into gates on today's batch: some warn, one blocks publication, and bad rows land in quarantine with their classification (graded)",
+            "minutes": 35,
+            "href": "D2_1_gates.html",
+            "steps": [
+              {
+                "text": "Start the lab and read yesterday's run",
+                "minutes": 3
+              },
+              {
+                "text": "Choose severities and actions",
+                "minutes": 8
+              },
+              {
+                "text": "Run today's batch",
+                "minutes": 5
+              },
+              {
+                "text": "Inspect the gate",
+                "minutes": 8
+              },
+              {
+                "text": "Record the decisions",
+                "minutes": 9
+              },
+              {
+                "text": "Check the form",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Set the blocking rule to warn, run again, and list what the provider payment run would have read today."
           }
         },
         {
-          "title": "REPLACE: the title of Session 2",
+          "title": "Volume and distribution",
+          "summary": "Volume and distribution rules compare a batch with a fair baseline, chosen by backtest",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Compare a batch with the same weekday instead of the day before",
+            "Watch the share of a value for a sudden shift",
+            "Backtest a rule before trusting its threshold"
           ],
-          "lo": [],
+          "lo": [
+            "LO3"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.2",
-            "title": "REPLACE: what participants build in lab 2.2",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_2.html"
+            "title": "Catch a volume drop and a mix shift",
+            "summary": "Addition to the catalog's lab lines, formative: write volume and distribution rules that fire on the two real problems in 28 batch days and not on the rhythm of the week",
+            "minutes": 35,
+            "href": "D2_2_anomalies.html",
+            "steps": [
+              {
+                "text": "Start the lab and backtest the first rules",
+                "minutes": 4
+              },
+              {
+                "text": "Look at the rhythm of the week",
+                "minutes": 6
+              },
+              {
+                "text": "Fix the volume rule",
+                "minutes": 8
+              },
+              {
+                "text": "Watch the share that moved",
+                "minutes": 8
+              },
+              {
+                "text": "Backtest until only real days alarm",
+                "minutes": 4
+              },
+              {
+                "text": "Which alarms are real",
+                "minutes": 5
+              }
+            ],
+            "stretch": "Lower V01's floor step by step and find the threshold at which the first false alarm returns."
           }
         },
         {
-          "title": "REPLACE: the title of Session 3",
+          "title": "Contracts with service levels",
+          "summary": "A contract states the producer's and the consumer's duties, with service levels a test can measure",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Split the duties of producer and consumer in a contract",
+            "Write service-level clauses for freshness, completeness and support",
+            "Test a contract against the data it describes"
           ],
-          "lo": [],
+          "lo": [
+            "LO4"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.3",
-            "title": "REPLACE: what participants build in lab 2.3",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_3.html"
+            "title": "Service-level clauses and a freshness check",
+            "summary": "Addition to the catalog's lab lines, formative: extend the claims feed contract with an owner, support and service-level clauses, and test it against a feed that is two days late",
+            "minutes": 35,
+            "href": "D2_3_service_levels.html",
+            "steps": [
+              {
+                "text": "Start the lab and test version 1.0.0",
+                "minutes": 4
+              },
+              {
+                "text": "Owner and support",
+                "minutes": 5
+              },
+              {
+                "text": "Freshness and frequency",
+                "minutes": 8
+              },
+              {
+                "text": "How fast the producer answers",
+                "minutes": 5
+              },
+              {
+                "text": "Completeness as a quality rule",
+                "minutes": 8
+              },
+              {
+                "text": "Version, validate and check",
+                "minutes": 5
+              }
+            ],
+            "stretch": "Write the message the consumer representative sends the producer about the failed latency clause, citing the clause and the support channel."
           }
         },
         {
-          "title": "REPLACE: the title of Session 4",
+          "title": "Versions in CI",
+          "summary": "Every contract change is classified, versioned and checked in continuous integration",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Classify a contract change as breaking or compatible",
+            "Move the version by the step the change needs",
+            "Reject a breaking change in continuous integration"
           ],
-          "lo": [],
+          "lo": [
+            "LO4"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "2.4",
-            "title": "REPLACE: what participants build in lab 2.4",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D2_4.html"
+            "title": "Version a contract and reject a breaking change",
+            "summary": "Make the contract workflow reject the producer's breaking change and accept the compatible one once its version is bumped (graded)",
+            "minutes": 35,
+            "href": "D2_4_contract_ci.html",
+            "steps": [
+              {
+                "text": "Start the lab and read the history",
+                "minutes": 4
+              },
+              {
+                "text": "Run the workflow on both branches",
+                "minutes": 5
+              },
+              {
+                "text": "Decide what breaks a consumer",
+                "minutes": 8
+              },
+              {
+                "text": "Bump the compatible change",
+                "minutes": 6
+              },
+              {
+                "text": "Reject the breaking change",
+                "minutes": 4
+              },
+              {
+                "text": "Write the decisions",
+                "minutes": 6
+              },
+              {
+                "text": "Check the form",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Write the first step of the producer's safe version of change-b on a new branch, and show that the workflow accepts it."
           }
         }
-      ]
+      ],
+      "subtitle": "Gates that warn, block or quarantine, anomalies across batches, contracts with service levels, and versions checked in continuous integration"
     },
     {
       "id": "day3",
       "kind": "day",
-      "title": "REPLACE: the theme of this unit, in a few words",
+      "title": "Trace and respond",
       "deck": "slides/day3.html",
       "sessions": [
         {
-          "title": "REPLACE: the title of Session 1",
+          "title": "Lineage as run events",
+          "summary": "Every run emits start and complete events whose inputs and outputs draw the graph",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Emit a start and a complete event from every pipeline step",
+            "Name datasets the same way in producers and consumers",
+            "Read the schema, row count and assertion facets of an event"
           ],
-          "lo": [],
+          "lo": [
+            "LO5"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.1",
-            "title": "REPLACE: what participants build in lab 3.1",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_1.html"
+            "title": "Emit lineage events from every step",
+            "summary": "Addition to the catalog's lab lines, formative: switch lineage on, instrument three consumer jobs and close every gap in the graph",
+            "minutes": 35,
+            "href": "D3_1_lineage_events.html",
+            "steps": [
+              {
+                "text": "Start the lab and look for events",
+                "minutes": 3
+              },
+              {
+                "text": "Switch lineage on and run",
+                "minutes": 5
+              },
+              {
+                "text": "Run the consumer jobs",
+                "minutes": 8
+              },
+              {
+                "text": "Fix the consumers",
+                "minutes": 8
+              },
+              {
+                "text": "Read one event",
+                "minutes": 6
+              },
+              {
+                "text": "Check the lab",
+                "minutes": 5
+              }
+            ],
+            "stretch": "Make one step fail on purpose (a typo in its SQL), run, and find the FAIL event and its error message facet."
           }
         },
         {
-          "title": "REPLACE: the title of Session 2",
+          "title": "Signals and routing",
+          "summary": "Freshness, volume and schema signals come from the events; each alert goes to the team that can act",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Derive freshness, volume and schema signals from run events",
+            "Route each alert to the team that can fix it",
+            "Cut alert noise with grouping and expected behaviour"
           ],
-          "lo": [],
+          "lo": [
+            "LO5",
+            "LO6"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.2",
-            "title": "REPLACE: what participants build in lab 3.2",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_2.html"
+            "title": "Route alerts and cut the noise",
+            "summary": "Addition to the catalog's lab lines, formative: rewrite the alert rules over 28 days of events so the three real incidents page their owners and the noise pages nobody",
+            "minutes": 35,
+            "href": "D3_2_alert_routing.html",
+            "steps": [
+              {
+                "text": "Start the lab and count the pages",
+                "minutes": 4
+              },
+              {
+                "text": "Freshness",
+                "minutes": 8
+              },
+              {
+                "text": "Volume",
+                "minutes": 7
+              },
+              {
+                "text": "Schema",
+                "minutes": 4
+              },
+              {
+                "text": "Group and route",
+                "minutes": 8
+              },
+              {
+                "text": "Check the lab",
+                "minutes": 4
+              }
+            ],
+            "stretch": "Add a fourth rule that would have caught one of the incidents a day earlier, and count what it costs in pages."
           }
         },
         {
-          "title": "REPLACE: the title of Session 3",
+          "title": "Root cause through lineage",
+          "summary": "Walk upstream to the origin, then downstream to everything the defect reached",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Walk upstream from a symptom to the origin of a defect",
+            "List every downstream table and job a defect reached",
+            "Tell what is affected now from what will be at the next run"
           ],
-          "lo": [],
+          "lo": [
+            "LO5"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.3",
-            "title": "REPLACE: what participants build in lab 3.3",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_3.html"
+            "title": "Trace a seeded defect through lineage events",
+            "summary": "From a consumer's message, find where a seeded defect entered and list every table and job it reached, now or at the next run (graded)",
+            "minutes": 35,
+            "href": "D3_3_trace_defect.html",
+            "steps": [
+              {
+                "text": "Start the lab and read the message",
+                "minutes": 3
+              },
+              {
+                "text": "Find the origin",
+                "minutes": 10
+              },
+              {
+                "text": "Walk downstream",
+                "minutes": 6
+              },
+              {
+                "text": "Now, or at the next run",
+                "minutes": 6
+              },
+              {
+                "text": "Write the impact list",
+                "minutes": 8
+              },
+              {
+                "text": "Check the form",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Propose the rule that would have caught this defect on the day it arrived, and the scope and threshold it needs."
           }
         },
         {
-          "title": "REPLACE: the title of Session 4",
+          "title": "The incident",
+          "summary": "Triage, decide with the owners, notify without records, correct, and review without blame",
           "outcomes": [
-            "REPLACE: what a participant can do after this session; list in lo the course outcomes it serves"
+            "Triage an incident and give a consumer a decision in writing",
+            "Write a consumer notice that exposes no record",
+            "Write a blameless review with actions owned by roles"
           ],
-          "lo": [],
+          "lo": [
+            "LO6"
+          ],
+          "minutes": 60,
           "lab": {
             "id": "3.4",
-            "title": "REPLACE: what participants build in lab 3.4",
-            "summary": "REPLACE: one line on what participants build and take away; then list the steps of the lab in course.json, their minutes adding up to 25",
-            "minutes": 25,
-            "href": "D3_4.html"
+            "title": "Timed incident drill with consumer notice",
+            "summary": "Lead a timed incident from the first alert to a written decision, a consumer notice and a blameless review (graded)",
+            "minutes": 35,
+            "href": "D3_4_incident_drill.html",
+            "steps": [
+              {
+                "text": "Start the lab and the drill",
+                "minutes": 2
+              },
+              {
+                "text": "Run the incident",
+                "minutes": 22
+              },
+              {
+                "text": "Write the review",
+                "minutes": 9
+              },
+              {
+                "text": "Check the form",
+                "minutes": 2
+              }
+            ],
+            "stretch": "Write the correction you would run after the producer resends the file, and how you would show the consumers that the corrected tables are right."
           }
         }
-      ]
+      ],
+      "subtitle": "Lineage emitted by every run, signals and alert routing, root cause and blast radius, and a data incident led to closure"
     },
     {
       "id": "capstone",
       "kind": "capstone",
-      "title": "Capstone project presentations",
+      "title": "Capstone: quality controls for the prior-approval pipeline",
       "deck": "slides/capstone.html",
-      "subtitle": "REPLACE: the catalog gives no length for the presentations; set capstone.talk_minutes and capstone.qa_minutes in course.json, write them on the format slide, add a timer for each to the now-presenting slide, and remove this line"
+      "subtitle": "A supervised check, then rules, a versioned contract, lineage and a runbook; reviewed after the follow-up task with an incident the assessor seeds: 8 minutes to diagnose, 2 minutes of questions"
     }
   ],
   "capstone": {
     "summary": "Started on the capstone day and finished as the tracked follow-up task: rules, a versioned contract, lineage and an incident runbook for a provided pipeline or an own pipeline on synthetic or anonymised data, reviewed live with an incident the assessor seeds",
-    "submission": "REPLACE: what participants submit and how: a public repository link, or a shared folder for a course without code",
+    "submission": "Individual. A public GitHub repository link holding the provided prior-approval pipeline, or an own pipeline on synthetic or anonymised data, with its history kept: rules with owners, thresholds, severities and quarantine actions; an ODCS contract with service-level clauses, versioned, with breaking-change rules and a GitHub Actions workflow that has run on a pull request; lineage events from every step and consumer; and RUNBOOK.md for data incidents. At the live review the assessor seeds an incident into the participant's pipeline: 8 minutes to diagnose it from the participant's own rules, events and runbook, then 2 minutes of questions, including on code an assistant generated.",
     "rubric": [
       {
-        "criterion": "REPLACE: rubric criterion 1 and its weight (the weights add up to 100)",
+        "criterion": "Rules and gates: rules for the critical elements with owners, thresholds and severities; a blocking rule stops publication; bad rows land in quarantine with their classification; logs hold no personal values",
         "weight": 25
       },
       {
-        "criterion": "REPLACE: rubric criterion 2 and its weight (the weights add up to 100)",
+        "criterion": "Versioned contract in CI: a valid ODCS contract with freshness, completeness and support clauses; breaking-change rules; a workflow run that rejected a breaking change and one that accepted a bumped compatible change",
+        "weight": 20
+      },
+      {
+        "criterion": "Lineage and impact: every step and consumer emits run events with no gap in the graph; a worked impact list for one defect",
+        "weight": 15
+      },
+      {
+        "criterion": "Runbook and responsible handling: RUNBOOK.md with triage, owners by role, a notice template that exposes no record, correction and review steps, and who decides on notification",
+        "weight": 15
+      },
+      {
+        "criterion": "Live diagnosis: in 8 minutes, the origin, the affected tables and jobs, and the decision and notice for the incident the assessor seeded, answered from the participant's own tools",
         "weight": 25
-      },
-      {
-        "criterion": "REPLACE: rubric criterion 3 and its weight (the weights add up to 100)",
-        "weight": 20
-      },
-      {
-        "criterion": "REPLACE: rubric criterion 4 and its weight (the weights add up to 100)",
-        "weight": 20
-      },
-      {
-        "criterion": "REPLACE: rubric criterion 5 and its weight (the weights add up to 100)",
-        "weight": 10
       }
-    ]
+    ],
+    "talk_minutes": 8,
+    "qa_minutes": 2
   },
   "labs": {
     "kind": "pages",
@@ -347,6 +739,121 @@
       "examples": [
         "GitHub Actions",
         "GitLab CI"
+      ]
+    }
+  ],
+  "checks": {
+    "sessions_per_day": 4,
+    "session_lab": true,
+    "lab_minutes": 35
+  },
+  "sources": [
+    {
+      "group": "Contracts and lineage standards",
+      "items": [
+        {
+          "title": "Open Data Contract Standard (ODCS) v3 documentation",
+          "url": "https://bitol-io.github.io/open-data-contract-standard/latest/"
+        },
+        {
+          "title": "ODCS: data quality",
+          "url": "https://bitol-io.github.io/open-data-contract-standard/latest/data-quality/"
+        },
+        {
+          "title": "ODCS: service-level agreement",
+          "url": "https://bitol-io.github.io/open-data-contract-standard/latest/service-level-agreement/"
+        },
+        {
+          "title": "ODCS releases (v3.2.0)",
+          "url": "https://github.com/bitol-io/open-data-contract-standard/releases"
+        },
+        {
+          "title": "ODCS full example contract",
+          "url": "https://github.com/bitol-io/open-data-contract-standard/blob/main/docs/examples/all/full-example.odcs.yaml"
+        },
+        {
+          "title": "OpenLineage: the run cycle",
+          "url": "https://openlineage.io/docs/spec/run-cycle"
+        },
+        {
+          "title": "OpenLineage: naming conventions",
+          "url": "https://openlineage.io/docs/spec/naming"
+        },
+        {
+          "title": "OpenLineage: facets",
+          "url": "https://openlineage.io/docs/spec/facets/"
+        },
+        {
+          "title": "OpenLineage releases",
+          "url": "https://github.com/OpenLineage/OpenLineage/releases"
+        },
+        {
+          "title": "Semantic Versioning 2.0.0",
+          "url": "https://semver.org/"
+        }
+      ]
+    },
+    {
+      "group": "Tools",
+      "items": [
+        {
+          "title": "Dagster documentation: asset checks, including blocking downstream materialization",
+          "url": "https://docs.dagster.io/guides/test/asset-checks"
+        },
+        {
+          "title": "Pandera documentation: DataFrame schemas",
+          "url": "https://pandera.readthedocs.io/en/stable/dataframe_schemas.html"
+        },
+        {
+          "title": "DuckDB documentation: COMMENT ON",
+          "url": "https://duckdb.org/docs/stable/sql/statements/comment_on"
+        },
+        {
+          "title": "Soda documentation",
+          "url": "https://docs.soda.io/"
+        },
+        {
+          "title": "GitHub Actions documentation: workflow syntax",
+          "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "title": "actions/checkout",
+          "url": "https://github.com/actions/checkout"
+        },
+        {
+          "title": "astral-sh/setup-uv",
+          "url": "https://github.com/astral-sh/setup-uv"
+        }
+      ]
+    },
+    {
+      "group": "Incident practice",
+      "items": [
+        {
+          "title": "Google SRE workbook: postmortem culture",
+          "url": "https://sre.google/workbook/postmortem-culture/"
+        }
+      ]
+    },
+    {
+      "group": "National references",
+      "items": [
+        {
+          "title": "Data Management and Personal Data Protection Standards, version 1.5 (National Data Management Office, SDAIA), Data Quality domain",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf"
+        },
+        {
+          "title": "Data Sharing Policy (National Data Management Office, SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataSharingPolicyEN.pdf"
+        },
+        {
+          "title": "Personal Data Protection Law (English translation published by SDAIA)",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf"
+        },
+        {
+          "title": "Generative Artificial Intelligence Guidelines for Government, 2025 (SDAIA), section 3.5 Privacy and Security",
+          "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+        }
       ]
     }
   ]

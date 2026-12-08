@@ -1,158 +1,515 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Welcome the room. One question by show of hands: who has been asked "can we trust this table?" and answered with a feeling rather than a number? This course replaces the feeling with checks that run in the pipeline. Participants come from DEV-DAT-201: they can run and edit an orchestrated pipeline and have drafted a first data contract. The rhythm of each day is four sessions of 25 minutes of ideas, a checkpoint, then a 35-minute lab.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
+<section class="slide" id="course-at-a-glance" data-label="The course" data-minutes="2">
+  <div class="kicker">The course at a glance</div>
+  <h2>Three days put quality controls into one claims platform, then you build your own</h2>
+  <div class="cols cols-4 gap-s">
+    <div class="card c-teal"><h4>Day 1 · Measure</h4><p class="small mb0">Dimensions, profiles, rules with owners, scores that do not mislead.</p></div>
+    <div class="card c-coral"><h4>Day 2 · Gate and agree</h4><p class="small mb0">Warn, block or quarantine; anomalies; contracts with service levels and versions in CI.</p></div>
+    <div class="card c-cyan"><h4>Day 3 · Trace and respond</h4><p class="small mb0">Lineage as run events, alerts that reach owners, a timed incident.</p></div>
+    <div class="card c-purple"><h4>Day 4 · Capstone</h4><p class="small mb0">A supervised check, then the prior-approval pipeline, finished as a follow-up task.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Assessment.</b> Supervised AI-off check 20%, graded labs 30%, follow-up repository and live incident diagnosis 50%. Passing: 70% overall and at least 60% on both the check and the follow-up review.</div>
+  <aside class="notes"><p>Five of the twelve labs are graded: the five lab lines of the catalog entry (1.2, 2.1, 2.4, 3.3 and 3.4). The other seven are additions to practise on, not graded. The follow-up repository is reviewed live: the assessor seeds an incident into your pipeline and you diagnose it in eight minutes, then two minutes of questions. Say this now so that participants keep their run logs and commits as they go: they are the evidence of authorship.</p></aside>
+</section>
 
-<!-- Session 1 -->
-
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
-
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
+<section class="slide" id="the-health-insurer" data-label="Case study" data-minutes="2">
+  <div class="kicker">One case all week</div>
+  <h2>An insurer's claims platform serves three consumers daily</h2>
+  <div class="cols cols-21">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li>Daily: <b>members, providers, claims, claim lines</b></li>
+      <li>Dagster loads them into DuckDB: staging, core, marts</li>
+      <li>Consumers: <b>actuarial reporting</b>, <b>provider payments</b>, <b>fraud analytics</b></li>
+      <li>People are roles: the claims data lead, the data protection officer</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>The data</h4><p class="small mb0">28 batch days of synthetic claims with planted defects. Codes only: <code>MB-00001</code>, <code>PV-001</code>, <code>CL-0000001</code>. Shaped like health data, so treated as sensitive.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <div class="callout note mt-s"><b>Slide examples</b> come from two other feeds: <b>premium billing</b> and the <b>provider directory</b>. The claims stay yours to discover.</div>
+  <aside class="notes"><p>The insurer has no name on purpose: everything about it is described by role. The generator is <code>labs/kit/core/gen.py</code>; a cohort variant code gives every cohort its own data for the graded labs, so the reference solutions answer the default data only. The slide examples are computed by <code>labs/_tools/slide_examples.py</code> on a small synthetic billing data set.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="how-we-work" data-label="How we work" data-minutes="2">
+  <div class="kicker">How this course works</div>
+  <h2>Rules never write personal values, and nothing from the labs goes into an assistant</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-navy"><h4>AI policy</h4><p class="small mb0">AI-off for the supervised check and the profiling lab. AI-tutor in the other labs, including the incident drill. AI-full in the follow-up task, defended live.</p></div>
+    <div class="card c-coral"><h4>Responsible use</h4><p class="small mb0">The claims data is synthetic but shaped like health data, so participants treat it as sensitive: rules never write personal values into logs or alerts, quarantine tables inherit the source classification, and notices expose no records.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout warn small mt"><b>The insurer's own rule</b> (this course's): only Public data goes into a generative AI tool. Paste no rows, codes, amounts or events from a lab into an assistant.</div>
+  <aside class="notes"><p>Read the AI policy and the responsible-use statement aloud: both are the catalog entry's, word for word. The insurer's rule follows the SDAIA Generative AI Guidelines for Government (2025), section 3.5: government employees must not enter data classified restricted or higher into generative AI tools, and use is limited to data classified public. The guideline binds government entities; here it is the insurer's own rule. AI-tutor means: ask how a dimension, a SQL clause or a tool works; never ask it to write the deliverable, and never paste lab data.</p><p>Sources: Generative Artificial Intelligence Guidelines for Government, 2025, section 3.5.</p></aside>
+</section>
+
+<section class="slide" id="setup-check" data-label="Setup" data-minutes="3">
+  <div class="kicker">Lab environment</div>
+  <h2>Run the kit's list command before the first lab starts</h2>
+  <div class="cols cols-2">
+    <ol class="bullets">
+      <li>Install <b>uv</b>; it brings Python 3.12 and every library</li>
+      <li>Clone the course and sync the kit in <code>labs</code></li>
+      <li>Every command runs from <code>labs</code>, in PowerShell or a Unix shell</li>
+      <li>Your work goes to <code>labs/work</code>, which git ignores</li>
+      <li>No server, no container, no model key: no lab calls a model</li>
+    </ol>
+    <pre class="code s" data-file="terminal"><code class="language-bash">git clone https://github.com/SDAIAAcademy/dev-dat-204
+cd dev-dat-204/labs
+uv sync
+uv run kit/lab.py list</code></pre>
+  </div>
+  <aside class="notes"><p>The list prints the twelve labs and the capstone, marks the five graded ones, and names the workspace. The kit pins Dagster 1.13, DuckDB 2.0 and Pandera 0.36 in <code>labs/uv.lock</code>; the pipeline runs in-process, so nothing listens on a port. Every lab starts from a supplied state with <code>lab.py start</code>, so a participant who falls behind loses one lab, never the next. Common failures: a proxy that blocks the package index (set the proxy variables before <code>uv sync</code>); an old uv (update it). To work somewhere other than <code>labs/work</code>, set the environment variable <code>DAT204_WS</code> to a folder.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
+
+<section class="slide" id="quality-is-fitness" data-lo="LO1" data-minutes="2">
+  <div class="kicker">What quality means here</div>
+  <h2>A table is good enough when its consumers can do their work with it</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Finance collections</h4><p class="small mb0">Needs every invoice once, with a due date it can chase.</p></div>
+    <div class="card c-coral"><h4>Actuarial reporting</h4><p class="small mb0">Needs premium per group per month, complete by the fifth day.</p></div>
+    <div class="card c-cyan"><h4>Group account managers</h4><p class="small mb0">Need each payment tied to the invoice it settles.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Start from the consumer.</b> The same billing feed can be fine for one consumer and harmful to another. A check exists because someone loses something when it fails.</div>
+  <aside class="notes"><p>The premium billing feed: employer groups (codes such as <code>EG-017</code>) are invoiced each month and pay. Ask the room: which of the three consumers is harmed by a late feed, and which by a duplicated invoice? The point is that "quality" without a consumer has no threshold. The claims platform in the labs has its own three consumers: keep them in mind for the lab.</p></aside>
+</section>
+
+<section class="slide" id="six-dimensions" data-lo="LO1" data-minutes="4">
+  <div class="kicker">The six dimensions</div>
+  <h2>Each dimension asks one question a check can answer</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card flat c-teal"><h4>Completeness</h4><p class="small mb0">Is the data we need there? An invoice without its policy reference.</p></div>
+    <div class="card flat c-teal"><h4>Uniqueness</h4><p class="small mb0">Is each record there once? An invoice issued twice.</p></div>
+    <div class="card flat c-teal"><h4>Timeliness</h4><p class="small mb0">Is it up to date when needed? The billing file a day late.</p></div>
+    <div class="card flat c-coral"><h4>Validity</h4><p class="small mb0">Does it fit format, type and range? A due date before the issue date.</p></div>
+    <div class="card flat c-coral"><h4>Accuracy</h4><p class="small mb0">Does it match the real value? An amount unlike the signed premium.</p></div>
+    <div class="card flat c-coral"><h4>Consistency</h4><p class="small mb0">Do sources agree? A payment for an invoice the feed never sent.</p></div>
+  </div>
+  <aside class="notes"><p>The six names and their meanings are those of the NDMO Data Management and Personal Data Protection Standards, version 1.5, specification DQ.2.1, which asks every data quality rule to be assigned to one of these dimensions. The standards are written for public entities and for business partners handling government data; the insurer here adopts the six dimensions as its own rule. The Open Data Contract Standard lists a few more (conformity, coverage): in this course they fold into validity and completeness.</p><p>Sources: NDMO Data Management and Personal Data Protection Standards v1.5, DQ.2.1.</p></aside>
+</section>
+
+<section class="slide" id="validity-or-accuracy" data-lo="LO1" data-minutes="3">
+  <div class="kicker">The pair most often confused</div>
+  <h2>Validity needs only the row; accuracy needs a trusted reference outside the feed</h2>
+  <table class="t small">
+    <tr><th>Billing defect</th><th>Dimension</th><th>What settles it</th></tr>
+    <tr><td>Due date three days before issue</td><td>Validity</td><td>The row itself</td></tr>
+    <tr><td>Group code <code>EG-17</code> where the format is <code>EG-017</code></td><td>Validity</td><td>The format rule</td></tr>
+    <tr class="hl"><td>Premium unlike the signed schedule</td><td>Accuracy</td><td>The group's policy schedule</td></tr>
+  </table>
+  <div class="callout warn mt"><b>What goes wrong.</b> Calling every wrong value "accuracy". If no outside reference is named, the check cannot be written.</div>
+  <aside class="notes"><p>A value that is impossible on its face is a validity defect: a row check finds it. A value that is possible but wrong can only be found against a reference the feed does not carry: the signed schedule, a registry, a counted sample. Ask: where would the accuracy check for the premium get its reference, and how often can it run? Usually less often than a row check, and often on a sample.</p></aside>
+</section>
+
+<section class="slide" id="where-checks-run" data-lo="LO1" data-minutes="3">
+  <div class="kicker">A place in the pipeline</div>
+  <h2>A check runs where the defect first becomes visible and before anyone reads it</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>1 · Ingest</b>the file arrived, on time, with the expected columns</div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Staging</b>types, formats, ranges, duplicates in the batch</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-purple frag" data-frag="c"><b>3 · Core</b>keys across tables, totals that must agree</div>
+    <div class="arrow frag" data-frag="d">→</div><div class="step c-coral frag" data-frag="d"><b>4 · Publish</b>what a consumer reads: block here, or never</div>
+  </div>
+  <div class="callout tip mt frag" data-frag="e"><b>Takeaway.</b> A cross-table check cannot run before both tables are loaded; a format check should not wait for the mart.</div>
+  <aside class="notes"><p>Press once per step. Billing examples: a missing billing file is an ingest check; a due date before the issue date is a staging check; a payment for an unknown invoice is a core check, because it needs both tables; the published premium per group is the last place to stop a bad number. Ask: where would you put the duplicate-invoice check, and why not at publish?</p></aside>
+</section>
+
+<section class="slide" id="row-batch-runs" data-lo="LO1" data-minutes="2">
+  <div class="kicker">Three kinds of check</div>
+  <h2>Some defects show in a row, some in a batch, some only across runs</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>On a row</h4><p class="small mb0">A due date before the issue date. One row is enough to see it.</p></div>
+    <div class="card c-cyan"><h4>On a batch</h4><p class="small mb0">The same invoice twice today. Needs the rows of the batch together.</p></div>
+    <div class="card c-purple"><h4>Across runs</h4><p class="small mb0">Today's invoices are half of last Wednesday's. Needs the history: a monitor.</p></div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Writing a row check for something no row can show: a group that sent nothing today leaves no row to fail.</div>
+  <aside class="notes"><p>A monitor is a check that compares a run with earlier runs: counts per day, freshness, schema. It belongs to the pipeline as much as a row check does, but it runs on the history of runs, not on the data of one. Day 2 builds volume monitors and Day 3 builds them from run events. For now, the participant only has to say that the check is a monitor.</p></aside>
+</section>
+
+<section class="slide" id="critical-elements-first" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Where to start</div>
+  <h2>Write checks first for the elements a payment or a report depends on</h2>
+  <ul class="bullets">
+    <li>A <b>critical data element</b> is a column whose error changes money, a figure a regulator reads, or a decision about a person</li>
+    <li>In billing: invoice id, group code, amount, due date, policy reference</li>
+    <li>Not critical: the free-text note an account manager adds</li>
+    <li>Rank the data first, then check the top of the list; the NDMO standards ask for this ranking before the first assessment (DQ.1.1)</li>
+  </ul>
+  <div class="callout tip mt"><b>Ten good checks on critical elements</b> beat a hundred generated checks on every column.</div>
+  <aside class="notes"><p>DQ.1.1 asks an entity to prioritise its data for quality management, with master data in the first priority. A check on every column sounds thorough and produces noise nobody reads. Ask: in the claims platform, which columns would you rank first for provider payments? Do not confirm or correct the list: the lab will.</p><p>Sources: NDMO Data Management and Personal Data Protection Standards v1.5, DQ.1.1.</p></aside>
+</section>
+
+<section class="slide" id="check-accuracy-defect" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which of these billing defects is an accuracy defect?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">The finance team lists four problems in February's premium billing feed.</p>
+    <div class="opts">
+      <div class="opt" data-why="Impossible on its face: the row alone shows it, so it is validity">An invoice whose due date falls three days before its issue date</div>
+      <div class="opt" data-ok>An invoice whose amount differs from the premium in the group's signed schedule</div>
+      <div class="opt" data-why="The record exists twice: that is uniqueness, whatever the amounts say">The same invoice number issued on two days</div>
+      <div class="opt" data-why="Two tables disagree: a consistency check between payments and invoices finds it">A payment that points to an invoice the feed never sent</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The amount is a valid number; only the signed schedule, a reference outside the feed, shows it is wrong.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. If the room picks A, return to the validity-or-accuracy table: impossible is validity. If it picks D, ask what reference D needs: only the invoice table, which the feed itself carries.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Pairs map alone first, then compare. Watch for: every wrong value called accuracy; a row check written for something no row can show; a severity chosen without naming who is harmed. The check prints on how many lines the dimension matches the reference; the outcome's evidence asks for six of eight. Two lines have two defensible answers: let pairs argue them, then settle them in the debrief with the reference in <code>labs/solutions/1.1/</code>. The lab is formative.</p></aside>
 </section>
 
-<!-- Session 2 -->
+<!-- ======================= SESSION 2 ======================= -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+<section class="slide" id="profile-before-rules" data-lo="LO2" data-minutes="2">
+  <div class="kicker">Before any rule</div>
+  <h2>A profile describes the data as it is; a rule says what it must be</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Column</h4><p class="small mb0">Empty values, distinct counts, smallest and largest, commonest values.</p></div>
+    <div class="card c-cyan"><h4>Relationship</h4><p class="small mb0">Keys that point to another table; totals that must agree.</p></div>
+    <div class="card c-purple"><h4>Dependency</h4><p class="small mb0">One column measured within the groups of another.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Each defect a profile finds</b> becomes a rule with a threshold, and the query that found it becomes the rule's evidence.</div>
+  <aside class="notes"><p>Profiling is reading, not judging: the profile has no thresholds. Rules come after, from what the profile showed and what the consumers need. The three kinds come in this order because each finds what the one before cannot.</p></aside>
+</section>
+
+<section class="slide" id="column-profile" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Column profile</div>
+  <h2>Three counts already show two defects in the billing feed</h2>
+  <pre class="code s" data-file="profile.sql"><code class="language-sql">-- invoices: rows, distinct ids, empty references
+SELECT COUNT(*)                   AS rows_,
+       COUNT(DISTINCT invoice_id) AS distinct_ids,
+       COUNT(*) - COUNT(policy_ref) AS no_policy_ref
+FROM invoices;</code></pre>
+  <table class="t small mt-s">
+    <tr><th class="num">rows_</th><th class="num">distinct_ids</th><th class="num">no_policy_ref</th></tr>
+    <tr><td class="num">1395</td><td class="num">1381</td><td class="num">66</td></tr>
+  </table>
+  <aside class="notes"><p>Fourteen more rows than ids: some invoices are there twice. Sixty-six invoices without a policy reference, 4.7% of the table. Ask: is 4.7% a problem? Nobody can say yet: the dependency profile in two slides answers it. Note the comment line above the query: in the lab, every query you keep in <code>profile.sql</code> has one, naming what it shows. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="relationship-profile" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Relationship profile</div>
+  <h2>A key that points nowhere is invisible to any one table alone</h2>
+  <pre class="code s" data-file="profile.sql"><code class="language-sql">-- payments that settle an invoice the feed never sent
+SELECT COUNT(*) AS orphan_payments
+FROM payments p
+WHERE NOT EXISTS (SELECT 1 FROM invoices i
+                  WHERE i.invoice_id = p.invoice_id);</code></pre>
+  <div class="cols cols-2 mt-s">
+    <div class="stat center"><div class="big">9</div><div class="lbl">payments with no invoice</div></div>
+    <ul class="bullets small">
+      <li>Every key that points to another table: test it</li>
+      <li>Every total that two tables both hold: compare them</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Use <code>NOT EXISTS</code> rather than <code>NOT IN</code>: if the inner column holds a single null, <code>NOT IN</code> returns no rows at all, and the profile says zero orphans. The second habit: an invoice amount and the sum of its lines must agree; compare them with a join and a group. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="dependency-profile" data-lo="LO2" data-minutes="4">
+  <div class="kicker">Dependency profile</div>
+  <h2>A share that looks healthy for the table can hide one group</h2>
+  <div class="cols cols-2 mid">
+    <div class="bars">
+      <div class="row"><span>Monday</span><div class="bar c-teal" style="--w:3.5%"></div><span class="val">1.2%</span></div>
+      <div class="row"><span>Tuesday</span><div class="bar c-teal" style="--w:0.5%"></div><span class="val">0.0%</span></div>
+      <div class="row"><span>Wednesday</span><div class="bar c-teal" style="--w:0.5%"></div><span class="val">0.0%</span></div>
+      <div class="row"><span>Thursday</span><div class="bar c-teal" style="--w:2.3%"></div><span class="val">0.8%</span></div>
+      <div class="row"><span>Friday</span><div class="bar c-teal" style="--w:7.5%"></div><span class="val">2.6%</span></div>
+      <div class="row"><span>Saturday</span><div class="bar c-coral" style="--w:100%"></div><span class="val">34.5%</span></div>
+      <div class="row"><span>Sunday</span><div class="bar c-teal" style="--w:1.2%"></div><span class="val">0.4%</span></div>
+    </div>
+    <div class="stack dense">
+      <p class="small mb0">Empty policy reference by weekday of issue. The whole table: <b>4.7%</b>.</p>
+      <pre class="code s" data-file="profile.sql"><code class="language-sql">SELECT dayname(issued) AS day,
+  AVG(CASE WHEN policy_ref IS NULL
+      THEN 1.0 ELSE 0 END) AS empty_share
+FROM invoices GROUP BY 1;</code></pre>
+    </div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>The Saturday billing run leaves the reference empty on about a third of its invoices; every other day is under 3%. A threshold of 5% on the whole table would never fire. The questions a dependency profile asks: by producer, by day, by period, by region. Which column to group by is the skill: try the ones that describe how the data was made. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="table-or-batch" data-lo="LO2" data-minutes="3">
+  <div class="kicker">A defect is not yet a rule</div>
+  <h2>The whole table holds old defects; tomorrow's batch may hold none</h2>
+  <table class="t small">
+    <tr><th>Due date before issue date</th><th class="num">Bad rows</th><th class="num">Rows</th></tr>
+    <tr><td>Whole table, 28 days</td><td class="num">6</td><td class="num">1395</td></tr>
+    <tr><td>Newest day only</td><td class="num">0</td><td class="num">43</td></tr>
+  </table>
+  <ul class="bullets mt-s">
+    <li>A profile of the table describes the past</li>
+    <li>A rule in the pipeline judges the <b>newest batch</b>, so its threshold is set for one day's rows</li>
+    <li>Write down both counts: the rule's evidence and the clean-up still to do</li>
+  </ul>
+  <aside class="notes"><p>Six invoices in the history are wrong, none today. A rule on the batch passes today and still protects tomorrow; the six old rows are a separate correction for the producer. Participants meet this again in lab 1.3, where the rules run on the newest batch. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="defect-to-proposal" data-lo="LO2" data-minutes="3">
+  <div class="kicker">From profile to proposal</div>
+  <h2>A proposed rule carries its threshold, its defect and the query that shows it</h2>
+  <table class="t small">
+    <tr><th>Field</th><th>Billing example</th></tr>
+    <tr><td>Element, dimension</td><td><code>policy_ref</code>, completeness</td></tr>
+    <tr><td>Threshold, scope</td><td>at most 3% empty, per batch</td></tr>
+    <tr><td>Defect it catches</td><td>a billing run that drops the reference</td></tr>
+    <tr><td>Evidence</td><td>query 3: Saturday 34.5% against under 3%</td></tr>
+  </table>
+  <div class="callout warn mt"><b>Counts only.</b> No invoice number, group code or amount from the data in a proposal: the evidence is the query and its counts.</div>
+  <aside class="notes"><p>Why 3%: the worst normal weekday is 2.6%, so 3% fires on a broken run and stays quiet on a normal one. A threshold needs a reason, not a round number. Codes stay out of proposals because a proposal is shared more widely than the data; the habit matters more when the data is health data.</p></aside>
+</section>
+
+<section class="slide" id="check-profile-next" data-lo="LO2" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>The table-wide share is under the threshold. What next?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2">
+    <p class="lead">The provider directory's specialty code is empty on 2% of rows. The directory team set a threshold of 5%.</p>
+    <div class="opts">
+      <div class="opt" data-why="Trusts the table-wide share: one source can be far worse while the total stays low">Accept: the directory is under its threshold</div>
+      <div class="opt" data-why="Tightens a number without knowing where the defect sits; it may fire every day on harmless noise">Lower the threshold to 1% for the whole table</div>
+      <div class="opt" data-why="Profiling describes the data; deleting rows destroys the evidence and the producer's chance to fix them">Delete the rows with an empty specialty</div>
+      <div class="opt" data-ok>Measure the empty share by source and by load date</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A dependency profile groups by the columns that describe how the data was made; a defect from one source or one day shows there first.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. If many choose A, go back to the weekday bars. If many choose B, ask what the 1% would do on a normal day.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>This lab is AI-off: no assistant and no generated SQL. It is graded on the cohort's variant code: write the code on the board. Watch for: profiles of whole tables only; relationship queries with <code>NOT IN</code>; proposals with round thresholds and no reason; codes copied into <code>proposals.md</code>. The check looks at the form only; the trainer marks the content on the variant's data. Do not debrief the counts in the room before the marking: debrief the method.</p></aside>
 </section>
 
-<!-- Session 3 -->
+<!-- ======================= SESSION 3 ======================= -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
+<section class="slide" id="anatomy-of-a-rule" data-lo="LO2 LO3" data-minutes="3">
+  <div class="kicker">Anatomy of a rule</div>
+  <h2>A rule that can run has a scope, a threshold, a severity and an owner</h2>
   <div class="cols cols-2">
     <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+      <li><b>Element and dimension:</b> what is checked, and the question</li>
+      <li><b>Condition:</b> true for a bad row</li>
+      <li><b>Scope:</b> the newest batch, or the whole table</li>
+      <li><b>Threshold:</b> the share or count that fails</li>
+      <li><b>Severity and action:</b> warn, block, quarantine</li>
+      <li><b>Owner:</b> who answers when it fails</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+    <div class="card c-teal"><h4>NDMO DQ.2.1</h4><p class="small mb0">A data quality rule names, at minimum, its owner, a business description, its dimension, the attributes it validates, its metrics and an escalation threshold.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>The NDMO list and the course's list overlap: owner, description, dimension, attributes (the element), metrics (the share or count) and escalation threshold. The course adds scope, severity and action because a rule here runs as a pipeline gate. Severity and quarantine are Day 2's subject; today every rule warns.</p><p>Sources: NDMO Data Management and Personal Data Protection Standards v1.5, DQ.2.1.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="rule-as-code" data-lo="LO2 LO3" data-minutes="3">
+  <div class="kicker">The same rule, as code</div>
+  <h2>The rule file is read by the pipeline, not by a person</h2>
+  <pre class="code s" data-file="rules.yml"><code class="language-yaml">- id: B2
+  asset: stg.invoices
+  element: due
+  dimension: validity
+  description: an invoice falls due on or after its issue date
+  owner: billing operations
+  scope: batch
+  invalid_when: "due &lt; issued"
+  mustBeLessOrEqualTo: 0.002
+  severity: warn</code></pre>
+  <aside class="notes"><p>The keys <code>dimension</code>, <code>mustBeLessOrEqualTo</code> and the severity come from the Open Data Contract Standard's quality rules; <code>asset</code>, <code>element</code>, <code>scope</code>, <code>owner</code> and <code>invalid_when</code> are the course kit's own. The kit turns each rule into an asset check in the Dagster pipeline: it counts the rows for which the condition is true and divides by the rows in scope. Why 0.002: one bad invoice on a normal day of about 60 is already above it.</p><p>Sources: ODCS: data quality.</p></aside>
+</section>
+
+<section class="slide" id="conditions-and-nulls" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Writing the condition</div>
+  <h2>A condition that never matches a null passes every empty value</h2>
+  <table class="t small">
+    <tr><th>Condition</th><th>On an empty <code>policy_ref</code></th></tr>
+    <tr><td><code>policy_ref = ''</code></td><td>not counted once staging has turned empty strings into nulls</td></tr>
+    <tr><td><code>policy_ref NOT LIKE 'PR-%'</code></td><td>null, so not counted</td></tr>
+    <tr class="hl"><td><code>policy_ref IS NULL OR policy_ref NOT LIKE 'PR-%'</code></td><td>counted</td></tr>
+  </table>
+  <div class="callout warn mt"><b>What goes wrong.</b> A comparison with a null is neither true nor false. Test every condition on a row you know is bad.</div>
+  <aside class="notes"><p>In SQL a comparison with null gives null, and a row counts as bad only when the condition is true. So a format check silently passes the empty values. Write the empty case explicitly, or decide that completeness is a separate rule and say so. Ask the room to write the condition for "a payment date before its invoice's issue date" and test it on a payment whose invoice is missing.</p></aside>
+</section>
+
+<section class="slide" id="count-or-share" data-lo="LO2 LO3" data-minutes="3">
+  <div class="kicker">Two kinds of threshold</div>
+  <h2>Some rules allow a small share; some allow no exception at all</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>A share under a threshold</h4><p class="small mb0">Empty policy reference at most 3% of a batch. A few rows can wait for the producer's correction.</p></div>
+    <div class="card c-coral"><h4>A count that must be zero</h4><p class="small mb0">A payment booked against an unknown invoice. One is already money in the wrong place.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout note mt"><b>A share hides size.</b> 0.1% of a batch of a million rows is a thousand rows; a count says what happened.</div>
+  <aside class="notes"><p>The choice depends on what one failing row costs the consumer. Ask for one billing rule of each kind. Do not let the room conclude that a count rule is "stricter": it is a different question.</p></aside>
+</section>
+
+<section class="slide" id="one-rule-many-tools" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Frameworks are interchangeable</div>
+  <h2>The same rule can run in SQL, in Pandera, in Soda or in Great Expectations</h2>
+  <pre class="code s" data-file="billing_checks.py"><code class="language-python">import pandera.pandas as pa
+
+schema = pa.DataFrameSchema({
+    # B5: group codes are EG- and three digits
+    "group_id": pa.Column(
+        str, pa.Check.str_matches(r"^EG-\d{3}$"),
+        nullable=False),
+})</code></pre>
+  <div class="callout tip mt"><b>The rule is the design;</b> the framework is where it runs. Keep the rule's id, owner and threshold the same wherever it runs.</div>
+  <aside class="notes"><p>Pandera validates a data frame; Soda Core and Great Expectations do the same with their own files; the kit runs SQL conditions. All four are examples of the catalog's "validation framework" slot. <code>nullable=False</code> makes an empty value a failure rather than a skip: the same trap as the null slide. A Pandera schema reads what it is given: here the whole table, not one batch, so its counts compare with a rule whose scope is the whole table.</p><p>Sources: Pandera documentation: DataFrame schemas; Soda documentation.</p></aside>
+</section>
+
+<section class="slide" id="owner-who-can-fix" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Owners</div>
+  <h2>The owner of a rule is the role that can fix the data, not the team that runs the pipeline</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Billing operations</b>owns invoice rules: it issues the invoices</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Treasury</b>owns payment rules: it books the payments</div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>Data platform</b>owns the rules about loads: late, missing, schema</div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Every rule owned by the data platform: it receives every failure and can correct none at the source.</div>
+  <aside class="notes"><p>The platform team runs every rule; it owns only those it can fix. A rule whose owner cannot fix the data turns into a ticket that bounces. Ask: who owns a rule on the provider directory's specialty codes? The directory team that maintains the records, not the platform. Day 3 routes alerts by the same logic.</p></aside>
+</section>
+
+<section class="slide" id="check-runnable-rule" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which rule can run as a gate as written?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">Four drafts for payments in the billing feed.</p>
+    <div class="opts">
+      <div class="opt" data-ok>Payment points to a known invoice; batch; count 0; warn; owner treasury</div>
+      <div class="opt" data-why="No condition and no threshold: two engineers would write two different checks">Payments should be linked correctly; owner: data platform</div>
+      <div class="opt" data-why="It runs, but with no owner and no severity nobody is asked to act when it fails">invoice_id NOT IN (SELECT invoice_id FROM invoices), at most 1%</div>
+      <div class="opt" data-why="A monthly score on a dashboard reports the past; it does not gate a run">Payment completeness of 99% on the monthly quality dashboard</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> It names the condition, the scope, the threshold, the severity and the role that answers for it.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Option C also hides a null trap: if any invoice id is null, <code>NOT IN</code> matches nothing.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>The lab starts from the pipeline with two example rules, so nobody depends on lab 1.2. AI-tutor: syntax questions are fine; no rows or results pasted. Watch for: conditions that miss nulls; uniqueness rules that count every copy instead of the extra ones; rules without an owner. When pairs see most rules pass on the newest batch, ask them why before explaining: the answer is on the table-or-batch slide.</p></aside>
 </section>
 
-<!-- Session 4 -->
+<!-- ======================= SESSION 4 ======================= -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+<section class="slide" id="score-per-rule" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">A quality score</div>
+  <h2>A rule's score is the share of rows that pass it, batch by batch</h2>
+  <ul class="bullets">
+    <li><b>Per rule:</b> passing rows over rows in scope, for each batch</li>
+    <li><b>Per element or dimension:</b> the rules on it, combined</li>
+    <li><b>Headline:</b> the rules combined with weights</li>
+    <li>Every combination is a choice someone made: write it down</li>
+  </ul>
+  <div class="callout note mt"><b>NDMO DQ.2.2</b> asks for regular monitoring of quality against the defined rules; a scorecard is one way to show it.</div>
+  <aside class="notes"><p>The kit computes the score of each rule on each of the 28 batch days, then averages over the days. A count rule needs its own scoring: decide it explicitly.</p><p>Sources: NDMO Data Management and Personal Data Protection Standards v1.5, DQ.2.2.</p></aside>
+</section>
+
+<section class="slide" id="headline-moves" data-lo="LO1 LO3" data-minutes="4">
+  <div class="kicker">The billing scorecard</div>
+  <h2>The headline moved half a point and not one invoice changed</h2>
+  <table class="t small">
+    <tr><th>Rule</th><th class="num">Score</th><th class="num">Weight</th></tr>
+    <tr><td>B1 policy reference present</td><td class="num">95.27</td><td class="num">1</td></tr>
+    <tr><td>B2 due on or after issue</td><td class="num">99.57</td><td class="num">1</td></tr>
+    <tr><td>B3 payment has an invoice</td><td class="num">99.22</td><td class="num">3</td></tr>
+    <tr class="hl"><td>Headline, equal weights</td><td class="num">98.02</td><td class="num"></td></tr>
+    <tr class="hl"><td>Headline, B3 weighted 3</td><td class="num">98.50</td><td class="num"></td></tr>
+  </table>
+  <div class="callout warn mt"><b>What goes wrong.</b> Reporting the better headline as an improvement.</div>
+  <aside class="notes"><p>Same three shares, two headlines. Weighting B3 by three because treasury loses money when it fails is a defensible decision; reporting the result as "quality rose" is not. A headline is only as honest as its weights are visible. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="weights-from-loss" data-lo="LO1 LO3" data-minutes="3">
+  <div class="kicker">Weights</div>
+  <h2>Weight a rule by what its consumers lose when it fails</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-coral"><h4>Money</h4><p class="small mb0">A payment booked to an unknown invoice. Heavy weight.</p></div>
+    <div class="card c-amber"><h4>A late figure</h4><p class="small mb0">Premium per group a day late for the actuaries. Middle weight.</p></div>
+    <div class="card c-teal"><h4>Convenience</h4><p class="small mb0">An account manager's note missing. Light, or not scored.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Publish the weights</b> with the scorecard, and name who chose them. A weight of zero is a decision too: say why.</div>
+  <aside class="notes"><p>Ask each pair to rank the three billing rules by consumer loss before the lab. The rank matters more than the exact numbers. A scorecard reader who cannot see the weights cannot tell a better feed from a kinder formula.</p></aside>
+</section>
+
+<section class="slide" id="breakdown-and-trend" data-lo="LO1 LO3" data-minutes="4">
+  <div class="kicker">Breakdown and trend</div>
+  <h2>B1 is 95 for the month, and between 59 and 75 on every Saturday</h2>
+  <div class="cols cols-2 mid">
+    <div class="bars">
+      <div class="row"><span>Fri 20</span><div class="bar c-teal" style="--w:88.9%"></div><span class="val">88.9</span></div>
+      <div class="row"><span>Sat 21</span><div class="bar c-coral" style="--w:62.5%"></div><span class="val">62.5</span></div>
+      <div class="row"><span>Sun 22</span><div class="bar c-teal" style="--w:98.3%"></div><span class="val">98.3</span></div>
+      <div class="row"><span>Mon 23 to Fri 27</span><div class="bar c-teal" style="--w:100%"></div><span class="val">100</span></div>
+      <div class="row"><span>Sat 28</span><div class="bar c-coral" style="--w:65.1%"></div><span class="val">65.1</span></div>
+    </div>
+    <ul class="bullets small">
+      <li>A <b>breakdown</b> splits a score by a column: here the weekday</li>
+      <li>A <b>trend</b> lists it day by day: a weekly dip, not a break</li>
+      <li>A weekly pattern needs a fix in the Saturday run; a break needs an incident</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>B1 by issue day for the last days of February. The dip repeats on every Saturday of the month (75.0, 59.1, 62.5 and 65.1), so it is a property of how the Saturday run works, not an event. A step change that stays down from one day on would be different: that is a break, and it has a start day to find. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="score-not-pass-mark" data-lo="LO1" data-minutes="3">
+  <div class="kicker">What a score is for</div>
+  <h2>A score shows where to look; the rules decide what passes</h2>
+  <ul class="bullets">
+    <li>A batch passes or fails <b>rule by rule</b>, at each rule's threshold</li>
+    <li>A score of 98 can sit on a rule that should have blocked</li>
+    <li>Report with the score: the weights, the worst group, the trend, what it hides</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Gating a pipeline on the headline. One high-weight rule failing can be outvoted by many passing ones.</div>
+  <aside class="notes"><p>Bridge to Day 2: gates are rules with severities, never a score. The scorecard is for the people who decide where to spend the next week of clean-up. Ask: who would read the billing scorecard, and what would they do differently on Monday?</p></aside>
+</section>
+
+<section class="slide" id="check-what-changed" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What changed in the billing data?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Last week's billing headline was 98.02 with equal weights. This week's report shows 98.50 after B3 was given weight 3. The data is the same batch.</p>
+    <div class="opts">
+      <div class="opt" data-why="The share of payments with an invoice is the same: only its weight changed">Fewer payments point to unknown invoices</div>
+      <div class="opt" data-why="B1 is still about 65 on the last Saturday; nothing in the scorecard says the gap closed">The Saturday policy-reference gap was fixed</div>
+      <div class="opt" data-ok>Nothing: the same shares were combined with other weights</div>
+      <div class="opt" data-why="A weight is a choice about what consumers lose, not a measurement of the data">The weighted headline measures the data more accurately</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Every rule's score is the same; only the formula changed, so the report must say so.</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Answer: C. Then ask what the report should have said in one sentence.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-4" data-auto="lab" data-lab="1.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>The lab starts from the reference rules of lab 1.3. Watch for pairs who stop when the headline looks better: push them to the breakdown and the trend. Ask each pair to find the day their breakdown changed and to say whether it is a pattern or a break. The note in <code>note.md</code> is the deliverable: what the headline hides, in their words. Formative.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<!-- ======================= CLOSE ======================= -->
+
+<section class="slide" id="wrap-up" data-minutes="2">
   <div class="kicker">Day 1 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Consumer first</h4><p class="small mb0">A dimension becomes a check when someone loses something if it fails, and the check runs where the defect first shows.</p></div>
+    <div class="card c-coral"><h4>Profile by group</h4><p class="small mb0">A table-wide share hides the source, the day or the provider that is broken.</p></div>
+    <div class="card c-purple"><h4>Scores show, rules decide</h4><p class="small mb0">Weights, breakdowns and trends make a score honest; gates come from rules.</p></div>
   </div>
+  <aside class="notes"><p>Debrief lab 1.4 here: ask two pairs to read their note on what the headline hid, and one pair which group their breakdown named. Then the three cards.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="1">
   <div class="kicker">Next</div>
-  <h2>Day 2: REPLACE: the theme of this unit, in a few words</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Day 2: gate the pipeline and agree the contract</h2>
+  <p class="lead">Before Day 2, read a peer's rules from lab 1.3 and write two questions about their thresholds (about 30 minutes). Unfinished labs can be finished at home.</p>
+  <aside class="notes"><p>The guided self-study after Day 1 is 30 minutes: pairs swap <code>rules.yml</code> files and question one threshold and one owner each. Day 2 starts with a review checkpoint on today. Remind the room that lab 1.2 is graded and must be in <code>labs/work/1.2</code> as they leave it.</p></aside>
 </section>

@@ -1,0 +1,30 @@
+# Lab 2.2: volume and distribution rules on the claims of each batch day.
+# volume: rows in the batch divided by the median of earlier batches.
+#   compare: previous_day (periods earlier days) or same_weekday (periods earlier weeks)
+# distribution: the share of one value in the batch minus its median share over earlier days.
+# Backtest them over the 28 days with:  uv run kit/dq.py anomalies 2.2
+# Look at the daily shares of a column with:  uv run kit/dq.py anomalies 2.2 --explore claim_type
+rules:
+  - id: V01
+    asset: stg.claims
+    dimension: completeness
+    description: today's batch is not much smaller than the day before
+    owner: claims data lead
+    scope: batch
+    volume:
+      compare: previous_day
+      periods: 1
+    mustBeGreaterOrEqualTo: 0.7
+    severity: warn
+  - id: V02
+    asset: stg.claims
+    dimension: consistency
+    description: the mix of claim types does not jump
+    owner: claims data lead
+    scope: batch
+    distribution:
+      column: claim_type
+      value: pharmacy
+      days: 14
+    mustBeLessOrEqualTo: 0.10
+    severity: warn

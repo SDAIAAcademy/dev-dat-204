@@ -1,0 +1,29 @@
+# Lab 3.2 (reference): alert rules that page the owner of each real incident and stay quiet on
+# the noise of the 28-day replay. Apply with:  uv run kit/dq.py alerts 3.2
+alerts:
+  # freshness: no table is normally later than the fifth hour; the member-months table is
+  # rebuilt with the weekly enrolment refresh every Sunday, so it gets a wider allowance
+  - signal: freshness
+    datasets: [raw.*, stg.*, core.*, mart.cost_pmpm, mart.provider_payments, feat.*]
+    late_after_hours: 1
+  - signal: freshness
+    datasets: mart.member_months
+    late_after_hours: 6
+  # volume: compare with the same weekday, so quiet Fridays are compared with Fridays; watch the
+  # feeds where a drop starts, and let grouping send one page for the whole chain
+  - signal: volume
+    datasets: [raw.claims, raw.claim_lines]
+    compare: same_weekday
+    periods: 3
+    drop_more_than: 0.15
+  # schema: an added column breaks no reader; a removed or retyped one does
+  - signal: schema
+    datasets: "*"
+    changes: breaking
+grouping: {by: upstream}
+routes:
+  claims intake:
+    datasets: [raw.claims, raw.claim_lines]
+  claims data platform:
+    datasets: [stg.*, core.*, mart.*, feat.*]
+default_route: claims data lead

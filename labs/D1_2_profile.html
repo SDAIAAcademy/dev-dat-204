@@ -1,0 +1,65 @@
+<article class="lab" data-lab="1.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Profile the four raw claims tables with column, relationship and dependency queries, and propose at least eight rules, each with its threshold, the defect it catches and the query that shows it.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. Use the cohort's variant code from your trainer in place of <span class="ph">K7Q2</span>; without one, leave <code>--variant</code> out</li>
+    <li>AI policy: <b>off</b>. No assistant, no generated SQL: the profile is your own reading of the data</li>
+    <li>Graded lab (one of five). Marked on your variant's data: <code>profile.sql</code>, <code>proposals.md</code> and the counts in them</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the example <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 1.2 --variant K7Q2
+uv run kit/dq.py sql 1.2 profile.sql</code></pre>
+    <p>The tables are <code>raw.members</code>, <code>raw.providers</code>, <code>raw.claims</code> and <code>raw.claim_lines</code>, loaded as text exactly as the files arrived.</p>
+  </div>
+
+  <div class="step">
+    <h3>Column profiles <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py profile 1.2 raw.claims</code></pre>
+    <p>Profile each table: empty values, distinct counts, the smallest and largest value, the commonest values. Keep in <code>profile.sql</code> every query that shows something odd, with a comment line that names it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Relationship profiles <span class="min">8 min</span></h3>
+    <p>Check every key that points to another table: members of claims, claims of lines. Then compare the tables that should agree, such as a claim's billed amount and the sum of its lines.</p>
+  </div>
+
+  <div class="step">
+    <h3>Dependency profiles <span class="min">6 min</span></h3>
+    <p>Group by one column and measure another: empty diagnosis codes by provider and by period, lateness by day. A share that is healthy for the table can hide one provider.</p>
+  </div>
+
+  <div class="step">
+    <h3>Propose the rules <span class="min">8 min</span></h3>
+    <p>Fill <code>proposals.md</code>: one row per rule with the element, the dimension, a threshold and its scope, the defect it catches, and the query number and counts that show it. Counts only: no member or claim code in the file.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the form <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 1.2</code></pre>
+    <p>The check looks at the form of the evidence only. Your trainer marks the content on your variant's data.</p>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>For one rule, write the threshold you would set for the newest batch and the one you would set for the whole table, and say why they differ.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which defect did a column profile miss that a dependency profile found?</li>
+    <li>For which rule is a count of zero the only acceptable value, and why is a share not enough there?</li>
+    <li>Which of your thresholds sits above today's rate on purpose, and what should make it fire?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>The reference for the default data (variant A0) is in <code>labs/solutions/1.2/</code>. Mark against the cohort's variant: start the lab with the cohort's code and run the reference <code>profile.sql</code> on it to get that variant's counts. The default data plants twelve kinds of defect (listed in <code>labs/solutions/answer_key.md</code>); a cohort variant plants nine of them, at other providers and with other counts, and the trainer pack lists which nine for each variant. A copied reference therefore proposes rules for defects the cohort's data does not hold.</p>
+    <p>Watch for profiles of the whole table only: the clinic whose diagnosis codes went empty from mid-month is visible only by provider and period. Strong reports give a threshold with a reason, not a round number.</p>
+  </details>
+</article>

@@ -1,0 +1,62 @@
+<article class="lab" data-lab="1.3">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Write the rules for the critical data elements of the claims feed as code, each with a scope, a threshold, a severity and an owner, run them in the pipeline, and express two of them in a validation framework.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from the pipeline with two example rules, so it needs nothing from lab 1.2</li>
+    <li>AI policy: <b>tutor</b>. Ask about SQL or Pandera syntax and about an error message; paste no rows or results from the lab into an assistant</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and run the two example rules <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 1.3
+uv run kit/dq.py run 1.3
+uv run kit/dq.py results 1.3</code></pre>
+    <p>Read <code>work/1.3/rules.yml</code>: the comment at the top lists the keys. A rule with <code>scope: batch</code> looks at the newest received day only.</p>
+  </div>
+
+  <div class="step">
+    <h3>Rules for the critical elements <span class="min">14 min</span></h3>
+    <p>Add a rule for each element that a payment, an actuarial figure or a fraud score depends on: at least eight rules in all. Each names its element, dimension, owner and threshold; <code>invalid_when</code> is a SQL condition that is true for a bad row.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run them and read the results <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py run 1.3
+uv run kit/dq.py results 1.3</code></pre>
+    <p>Compare each result with what your profile found over the whole table. A rule that passes on today's batch can still sit on a table full of old defects.</p>
+  </div>
+
+  <div class="step">
+    <h3>Two rules in a validation framework <span class="min">9 min</span></h3>
+    <p>Fill <code>work/1.3/pandera_checks.py</code> with a schema for the currency rule and the allowed-versus-billed rule, then run it. It reads the whole table, so compare its counts with your rules over all days, not the batch.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py pandera 1.3</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Check the lab <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 1.3</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Change one rule's scope to <code>all</code>, run again and explain the difference in its result to your neighbour.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which of your rules is a count that must be zero rather than a share under a threshold, and why?</li>
+    <li>Why do most of your claim rules pass on today's batch although the table holds the defects you profiled?</li>
+    <li>Who owns the member rules, and why is it not the claims data lead?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1.3/rules.yml</code> (R01 to R12) and <code>pandera_checks.py</code>. On the default data, the run of 28 March warns on R09 and R10 only: the planted claim defects are spread over 28 days at rates under each batch threshold. That is the debrief: a batch gate protects tomorrow, a profile describes the past, and both are needed. The Pandera schema finds 29 rows where allowed exceeds billed, 12 written <code>sar</code> and 9 empty currency values over the whole table.</p>
+    <p>Common errors: <code>dx_code = ''</code> where staging has already turned empty strings into nulls; a uniqueness rule that counts every copy instead of the extra copies; no owner on the rule.</p>
+  </details>
+</article>

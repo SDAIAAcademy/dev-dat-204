@@ -1,0 +1,124 @@
+# Reference rules for the critical data elements of the claims feed (lab 1.3).
+# Keys borrowed from ODCS quality rules: dimension, an operator, severity. The course's own
+# keys: asset, element, scope (batch = the newest received day only), owner, action.
+# Every rule is a warning here; lab 2.1 decides which ones block or quarantine.
+rules:
+  - id: R01
+    asset: stg.claims
+    element: claim_id
+    dimension: uniqueness
+    description: one row per claim; a re-sent claim must not be paid twice
+    owner: claims data lead
+    scope: batch
+    invalid_when: "rowid NOT IN (SELECT MIN(rowid) FROM {object} GROUP BY claim_id)"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R02
+    asset: stg.claims
+    element: member_id
+    dimension: consistency
+    description: every claim belongs to a known member
+    owner: claims data lead
+    scope: batch
+    invalid_when: "member_id NOT IN (SELECT member_id FROM stg.members)"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R03
+    asset: stg.claims
+    element: amount_allowed
+    dimension: consistency
+    description: the insurer never allows more than the provider billed
+    owner: claims data lead
+    scope: batch
+    invalid_when: "amount_allowed > amount_billed"
+    mustBeLessOrEqualTo: 0.01
+    severity: warn
+  - id: R04
+    asset: stg.claims
+    element: service_date
+    dimension: validity
+    description: a service happens on or before the day its claim is submitted
+    owner: claims data lead
+    scope: batch
+    invalid_when: "service_date > submitted_date"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R05
+    asset: stg.claims
+    element: dx_code
+    dimension: completeness
+    description: every claim carries a diagnosis code
+    owner: claims data lead
+    scope: batch
+    invalid_when: "dx_code IS NULL"
+    mustBeLessOrEqualTo: 0.03
+    severity: warn
+  - id: R06
+    asset: stg.claims
+    element: currency
+    dimension: validity
+    description: amounts are in SAR, written exactly so
+    owner: claims data lead
+    scope: batch
+    invalid_when: "currency IS DISTINCT FROM 'SAR'"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R07
+    asset: stg.claim_lines
+    element: line_amount
+    dimension: consistency
+    description: a line's amount is its quantity times its unit price
+    owner: claims data lead
+    scope: batch
+    invalid_when: "line_amount <> qty * unit_price"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R08
+    asset: stg.claims
+    element: submitted_date
+    dimension: timeliness
+    description: claims reach the platform within 30 days of submission
+    owner: claims data lead
+    scope: batch
+    invalid_when: "received_date - submitted_date > 30"
+    mustBeLessOrEqualTo: 0.05
+    severity: warn
+  - id: R09
+    asset: stg.members
+    element: birth_year
+    dimension: validity
+    description: a plausible birth year
+    owner: member data steward
+    invalid_when: "birth_year < 1900 OR birth_year > 2026"
+    mustBeLessOrEqualTo: 0.001
+    severity: warn
+  - id: R10
+    asset: stg.members
+    element: member_id
+    dimension: uniqueness
+    description: one current row per member, so each claim gets one plan
+    owner: member data steward
+    invalid_when: "member_id IN (SELECT member_id FROM {object} GROUP BY member_id HAVING COUNT(*) > 1)"
+    metric: count
+    mustBe: 0
+    severity: warn
+  - id: R11
+    asset: stg.claim_lines
+    element: claim_id
+    dimension: consistency
+    description: every line belongs to a claim
+    owner: claims data lead
+    scope: batch
+    invalid_when: "claim_id NOT IN (SELECT claim_id FROM stg.claims)"
+    mustBeLessOrEqualTo: 0.005
+    severity: warn
+  - id: R12
+    asset: core.fct_claims
+    element: amount_billed
+    dimension: consistency
+    description: a claim's billed amount equals the sum of its lines
+    owner: claims data lead
+    scope: batch
+    invalid_when: "lines_total IS NULL OR amount_billed <> lines_total"
+    mustBeLessOrEqualTo: 0.01
+    severity: warn

@@ -1,0 +1,64 @@
+<article class="lab" data-lab="1.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Turn rule results into a quality scorecard with weights, a breakdown and a 28-day trend, and write down what the headline number hides.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from the reference rules of lab 1.3, so it needs nothing from your own</li>
+    <li>AI policy: <b>tutor</b>. Ask about weighting and averages; paste no results into an assistant</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and compute the default scorecard <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 1.4
+uv run kit/dq.py score 1.4</code></pre>
+    <p>Every rule has weight 1 and its score is the average over the 28 batch days. The full scorecard is in <code>work/1.4/scorecard.md</code>.</p>
+  </div>
+
+  <div class="step">
+    <h3>Find what moves the headline <span class="min">6 min</span></h3>
+    <p>Which single rule pulls the overall score down most, and did anything in the claims change because of it? Look at how a pass-or-fail rule is scored.</p>
+  </div>
+
+  <div class="step">
+    <h3>Weights <span class="min">6 min</span></h3>
+    <p>In <code>scorecard.yml</code>, weight the rules by what their consumers lose when they fail, and decide what to do with a count rule. Run the score again.</p>
+  </div>
+
+  <div class="step">
+    <h3>A breakdown <span class="min">8 min</span></h3>
+    <p>Add a breakdown of one rule by a column and a start day, for example a completeness rule by provider from the middle of the month. Look for a group the table-wide score hides.</p>
+  </div>
+
+  <div class="step">
+    <h3>A trend <span class="min">5 min</span></h3>
+    <p>List the daily score of that rule under <code>trend</code>. Find the day it changed.</p>
+  </div>
+
+  <div class="step">
+    <h3>What the headline hides <span class="min">6 min</span></h3>
+    <p>Write <code>work/1.4/note.md</code>, 40 words or more, then check the lab.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 1.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Score by dimension instead of by rule (weights per dimension) and say which view a claims data lead and an actuary would each want.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>What happened to the headline when the count rule got weight 0, and was the data any better?</li>
+    <li>Which provider did the breakdown find, and what was its score against the table's?</li>
+    <li>Why is a quality score not a pass mark?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/1.4/</code>. With weights of 1 the headline is 91.18 because R10 (members held twice, a count rule) scores 0. With the reference weights it is 99.59, which misleads the other way: the breakdown of R05 by provider from 15 March shows PV-024 at 50.54 against about 98 for the table, and the R05 trend falls by about a point from 15 March.</p>
+    <p>Push the pairs who stop at a better-looking headline: the goal is a scorecard that names the worst group, not a higher number.</p>
+  </details>
+</article>

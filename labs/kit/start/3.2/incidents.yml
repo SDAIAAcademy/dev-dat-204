@@ -1,0 +1,16 @@
+# The three real incidents in the replay, as the post-incident reviews recorded them, and the
+# team that should have been paged for each. The alerts command reports whether your rules
+# page each one to that team.
+incidents:
+  - day: "2026-03-19"
+    signal: freshness
+    what: the provider payments table landed eight hours late after a retried upstream step
+    owner: claims data platform
+  - day: "2026-03-21"
+    signal: schema
+    what: a change in staging retyped the allowed amount, which the actuarial pack reads as a number
+    owner: claims data platform
+  - day: "2026-03-24"
+    signal: volume
+    what: the claims of one region did not arrive from the claims intake system
+    owner: claims intake

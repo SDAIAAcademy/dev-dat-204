@@ -1,0 +1,56 @@
+<article class="lab" data-lab="3.4">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Lead a timed data incident from the first alert to a written decision, a consumer notice that exposes no record, and a blameless review with owned actions.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit and the cohort's variant code in place of <span class="ph">K7Q2</span>. Today's run has finished with warnings; the payment run is due. Messages arrive as minutes pass</li>
+    <li>AI policy: <b>tutor</b>, including during the drill: an assistant may help you structure a notice or a review from your own words; paste no rows, codes, amounts or events into it</li>
+    <li>Graded lab (one of five). Marked on your variant: <code>drill/timeline.md</code>, <code>drill/notice.md</code> and <code>drill/review.md</code></li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and the drill <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 3.4 --variant K7Q2
+uv run kit/dq.py drill 3.4 start</code></pre>
+    <p>The clock starts now. Keep <code>work/3.4/drill/timeline.md</code> open and write each action with its T+ minute as you go.</p>
+  </div>
+
+  <div class="step">
+    <h3>Run the incident <span class="min">22 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py drill 3.4 next
+uv run kit/dq.py results 3.4
+uv run kit/dq.py lineage 3.4 --downstream stg.claim_lines</code></pre>
+    <p>Run <code>drill 3.4 next</code> whenever the last message says a new one is due. Answer each team in the timeline, find the cause with queries and events, give the payments team a recommendation in writing, and send <code>drill/notice.md</code> to the consumers before the drill ends. Decide only what is yours to decide.</p>
+  </div>
+
+  <div class="step">
+    <h3>Write the review <span class="min">9 min</span></h3>
+    <p>Fill <code>drill/review.md</code>: summary, impact, timeline, root cause, what went well, what you will change, and at least three actions, each owned by a role with a due duration. Blame the system, not a person.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the form <span class="min">2 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 3.4</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Write the correction you would run after the producer resends the file, and how you would show the consumers that the corrected tables are right.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which decision did you recommend to the payments team, and who made it?</li>
+    <li>What did you tell the data protection officer, and on what evidence?</li>
+    <li>Which sentence of your notice would let a reader find a member or a claim, if any?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference for variant A0: <code>labs/solutions/3.4/drill/</code>. Today's claim lines of three hospitals were loaded twice after a resend; R12 warns on 17 of 530 claims; holding the three hospitals' payments for today's batch avoids about 154,000 overpaid on 13 approved claims. The variant changes the three hospitals. Release the messages at their minutes; if the room runs slow, read the T+16 message aloud to keep the pressure on the decision.</p>
+    <p>Mark on the decisions and their owners as much as on the cause: the engineer recommends, provider payments decide to hold, the producer corrects its file, a second engineer reviews the rule change, and the data protection officer decides whether a notification is due under Article 20 of the Personal Data Protection Law, which covers any breach, damage or illegal access to personal data. A strong answer gives the officer the evidence (nothing left the platform; only entitled teams read the tables; the lines were duplicated) and leaves the decision to the officer.</p>
+  </details>
+</article>

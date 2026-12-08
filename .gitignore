@@ -34,3 +34,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 /*.log
+
+# Lab folders made by "uv run kit/lab.py start" (each participant's own work)
+labs/work/

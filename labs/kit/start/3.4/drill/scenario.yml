@@ -1,0 +1,38 @@
+# The timed incident drill of lab 3.4. Injects are released as minutes pass after
+# "uv run kit/dq.py drill 3.4 start"; run "uv run kit/dq.py drill 3.4 next" to read the new ones.
+briefing: |
+  INCIDENT DRILL. You are the claims data engineer on duty. Today's run (as of 2026-03-28)
+  finished with warnings: two on the member table, which the member data steward already
+  tracks, and one new one. The provider payment run reads mart.provider_payments and is due
+  to send payments today. Keep a timeline in drill/timeline.md as you go (T+ minutes from now).
+  Tools: uv run kit/dq.py results 3.4, lineage 3.4 ..., sql 3.4 "...", run 3.4 --as-of ...
+injects:
+  - at: 0
+    from: alerting
+    text: |
+      WARN core.fct_claims rule R12 (billed equals the sum of lines) failed on today's batch.
+      Routed to: claims data platform.
+  - at: 4
+    from: provider payments team
+    text: |
+      We see the warning on the platform channel. The payment run goes out in two hours.
+      Is mart.provider_payments safe to pay from? We need a yes or no.
+  - at: 8
+    from: fraud analytics team
+    text: |
+      Our scoring job flagged three hospitals this morning ({providers}): their average lines
+      per claim doubled overnight. Fraud, or your data?
+  - at: 12
+    from: claims intake team
+    text: |
+      For information: yesterday's claim-lines file for some hospitals was sent twice after a
+      timeout on our side. The claims file was sent once.
+  - at: 16
+    from: provider payments team
+    text: |
+      We need your decision now, in writing, and what we tell the hospitals if we hold.
+  - at: 20
+    from: data protection officer
+    text: |
+      Did any member's data leave the platform, or reach someone who should not see it?
+      I need to know whether this is a personal data breach.

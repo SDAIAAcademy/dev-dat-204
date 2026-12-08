@@ -1,0 +1,13 @@
+message: Add {new_property} and promise the feed within {latency_h} hours
+changes:
+  - op: add_property
+    object: claims
+    property:
+      name: referral_id
+      logicalType: string
+      required: false
+      classification: restricted
+      description: The referral the claim follows, when there is one.
+  - op: set_sla
+    property: latency
+    values: {value: 12, unit: h}

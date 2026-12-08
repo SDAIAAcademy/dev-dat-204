@@ -1,0 +1,69 @@
+<article class="lab" data-lab="3.1">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Make every step of the pipeline and every consumer job emit OpenLineage run events, so that the events alone draw the whole graph with no gap.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from the pipeline with lineage switched off and three consumer jobs configured the way their teams left them</li>
+    <li>AI policy: <b>tutor</b>. Ask about the OpenLineage event model; paste no events into an assistant, since they name restricted tables and carry row counts</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and look for events <span class="min">3 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 3.1
+uv run kit/dq.py lineage 3.1 --check</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Switch lineage on and run <span class="min">5 min</span></h3>
+    <p>In <code>work/3.1/pipeline.yml</code> set <code>lineage.enabled</code> to <code>true</code>, then run. Each step sends a START and a COMPLETE (or FAIL) event to <code>runs/events.jsonl</code>.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py run 3.1
+uv run kit/dq.py lineage 3.1 --events</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Run the consumer jobs <span class="min">8 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py consume 3.1 actuarial_monthly_pack
+uv run kit/dq.py consume 3.1 provider_payment_run
+uv run kit/dq.py consume 3.1 fraud_scoring_job
+uv run kit/dq.py lineage 3.1 --check</code></pre>
+    <p>The check lists every dataset that is read but never produced, and every job that sends nothing. Find out why for each.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the consumers <span class="min">8 min</span></h3>
+    <p>Correct the <code>consumers</code> section so every job emits and names the tables exactly as the pipeline does: the same dataset namespace and name. Run the three jobs again and check until there is no gap.</p>
+  </div>
+
+  <div class="step">
+    <h3>Read one event <span class="min">6 min</span></h3>
+    <p>Open <code>runs/events.jsonl</code> and find the COMPLETE event of <code>core.fct_claims</code>. Name its required fields, then its facets: the schema, the row count, the rule results and the batch day.</p>
+  </div>
+
+  <div class="step">
+    <h3>Check the lab <span class="min">5 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py lineage 3.1 --downstream raw.claims
+uv run kit/lab.py check 3.1</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Make one step fail on purpose (a typo in its SQL), run, and find the FAIL event and its error message facet.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Which consumer was invisible, and which was visible but disconnected from the graph?</li>
+    <li>What makes two events refer to the same dataset?</li>
+    <li>Which facet would tell you that a table lost a column?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/3.1/pipeline.yml</code>. The provider payment run sends no events (<code>emits: false</code>); the fraud scoring job names its table in another namespace, so its read hangs off the graph. Fixed, one run and the three jobs give 32 events and 16 jobs with no gap.</p>
+    <p>Point out that the events follow the OpenLineage 2-0-2 run event (eventType, eventTime, run.runId, job namespace and name, inputs, outputs, producer, schemaURL) and are written to a file here; a lineage server such as Marquez would receive the same events over HTTP.</p>
+  </details>
+</article>

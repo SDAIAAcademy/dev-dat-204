@@ -1,0 +1,66 @@
+<article class="lab" data-lab="2.2">
+  <div class="box goal">
+    <h3>Goal</h3>
+    <p>Write a volume rule and a distribution rule that fire on the two real problems in 28 batch days and stay quiet on the ordinary rhythm of the week.</p>
+  </div>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The course kit. The lab starts from 28 loaded batch days and two first rules in <code>rules.yml</code></li>
+    <li>AI policy: <b>tutor</b>. Ask about medians, seasonality or thresholds; paste no counts or rows into an assistant</li>
+    <li>This lab is an addition to the entry's lab lines: formative, not graded</li>
+  </ul>
+
+  <div class="step">
+    <h3>Start the lab and backtest the first rules <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 2.2
+uv run kit/dq.py anomalies 2.2</code></pre>
+    <p>The backtest applies each rule to every batch day that has enough history and lists the days it would have alarmed.</p>
+  </div>
+
+  <div class="step">
+    <h3>Look at the rhythm of the week <span class="min">6 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py anomalies 2.2 --explore claim_type
+uv run kit/dq.py anomalies 2.2 --explore status</code></pre>
+    <p>Note which days are always quiet, and which day looks unlike every other in count or in shares.</p>
+  </div>
+
+  <div class="step">
+    <h3>Fix the volume rule <span class="min">8 min</span></h3>
+    <p>Change V01 so that each batch is compared with a fair baseline (<code>compare</code> and <code>periods</code>), and set a floor that catches a real drop. Backtest again.</p>
+  </div>
+
+  <div class="step">
+    <h3>Watch the share that moved <span class="min">8 min</span></h3>
+    <p>Point a distribution rule at the column and value whose share jumped, with a threshold on the change against recent days. Keep or tighten the claim-type rule if you can defend it.</p>
+  </div>
+
+  <div class="step">
+    <h3>Backtest until only real days alarm <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/dq.py anomalies 2.2</code></pre>
+  </div>
+
+  <div class="step">
+    <h3>Which alarms are real <span class="min">5 min</span></h3>
+    <p>Write <code>work/2.2/note.md</code>: the alarms of the first rules, which were real and why the others were not, and what each new rule costs in alarms. Then check the lab.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py check 2.2</code></pre>
+  </div>
+
+  <div class="step stretch">
+    <h3>✱ Stretch</h3>
+    <p>Lower V01's floor step by step and find the threshold at which the first false alarm returns.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+  <ol class="checks">
+    <li>Why did comparing with the day before alarm every Friday?</li>
+    <li>What two things changed on the day the shares moved, and which rule sees each?</li>
+    <li>How many alarms in 28 days would you accept from one rule, and who decides?</li>
+  </ol>
+
+  <details class="instructor">
+    <summary>For the trainer</summary>
+    <p>Reference: <code>labs/solutions/2.2/</code>. The first V01 alarms on 13, 20 and 27 March (Fridays) and on Tuesday 24 March, the only real one (the busiest region's claims missing; 0.66 of the day before). Same weekday over three weeks at a floor of 0.85 alarms only on 24 March (0.672). On Thursday 26 March the pending share rose from about 0.12 to 0.43 and four clinics' visits arrived coded as pharmacy; the reference V02 (pending) and V03 (pharmacy, 0.08) alarm on that day only.</p>
+    <p>Debrief: a threshold is chosen against a backtest, and an alarm that fires every Friday trains people to ignore the page.</p>
+  </details>
+</article>

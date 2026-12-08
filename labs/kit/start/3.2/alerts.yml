@@ -1,0 +1,27 @@
+# Alert rules as the platform team left them: every signal on every table pages the claims
+# data lead. Apply them to the 28-day replay with:  uv run kit/dq.py alerts 3.2
+#
+# alerts: a list of rules, each with
+#   signal: freshness | volume | schema
+#   datasets: a pattern or a list of patterns (raw.*, mart.provider_payments)
+#   freshness: late_after_hours (hours after the expected completion, the fifth hour of the day)
+#   volume: compare previous_day | same_weekday, periods, drop_more_than (0.2 = a 20% drop)
+#   schema: changes: any_change | breaking (removed or retyped columns only)
+# grouping: {by: upstream} sends one page per signal and day, for the most upstream table
+# routes: team -> {datasets: [patterns]}; the first route that matches takes the page
+# default_route: who gets everything no route matches
+alerts:
+  - signal: freshness
+    datasets: "*"
+    late_after_hours: 0.5
+  - signal: volume
+    datasets: "*"
+    compare: previous_day
+    periods: 1
+    drop_more_than: 0.2
+  - signal: schema
+    datasets: "*"
+    changes: any_change
+grouping: {}
+routes: {}
+default_route: claims data lead
