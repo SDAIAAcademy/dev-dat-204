@@ -51,7 +51,7 @@
  "outputs": [{"namespace": "duckdb://billing-warehouse",
               "name": "stg.invoices"}],
  "producer": "…", "schemaURL": "…/2-0-2/OpenLineage.json#/$defs/RunEvent"}</code></pre>
-  <aside class="notes"><p>The required fields of a run event in the OpenLineage 2-0-2 specification: eventType, eventTime, run with runId, job with namespace and name, producer and schemaURL; inputs and outputs carry the datasets. The run id ties the START to its COMPLETE and to the logs of that run. The timestamp here is an example value in the data.</p><p>Sources: OpenLineage: the run cycle; OpenLineage releases.</p></aside>
+  <aside class="notes"><p>The required fields of a run event in the OpenLineage 2-0-2 specification: eventTime, run with runId, job with namespace and name, producer and schemaURL. eventType (START, COMPLETE, FAIL and others) is optional in the specification, but every event the kit sends carries one, and the run cycle depends on it; inputs and outputs carry the datasets. The run id ties the START to its COMPLETE and to the logs of that run. The timestamp here is an example value in the data.</p><p>Sources: OpenLineage: the run cycle; OpenLineage releases.</p></aside>
 </section>
 
 <section class="slide" id="same-name-same-node" data-lo="LO5" data-minutes="3">

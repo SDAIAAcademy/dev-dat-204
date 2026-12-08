@@ -43,17 +43,16 @@ reference solutions are public in `solutions/`, because later labs start from th
 participants learn from them after a lab. A graded lab's checker looks at the form of the
 evidence only.
 
-A variant code stops a reference that is copied unchanged, not one that is copied and run. The
-reference files of every graded lab, copied into a lab started with another variant and run
-with the lab's own commands, print that variant's counts, provider and change names, and the
-checker accepts them. What changes, and what the reference still gives away, lab by lab:
+A variant code makes a reference copied unchanged wrong for the cohort's data, but it does not
+stop a participant from using the reference as a model: the rules, reasons and decisions of the
+references fit any variant. Lab by lab:
 
-| Lab | What the variant changes | What a copied reference gives on another variant |
+| Lab | What the variant changes | What the reference still gives on another variant |
 |---|---|---|
-| 1.2 Profile (AI-off) | nine of the twelve planted defects instead of twelve, at other providers, with other counts | A copied `proposals.md` alone names defects and counts the data does not hold. The reference `profile.sql`, run on the variant, prints its counts and shows a zero for each defect left out. Only the AI-off, in-room supervision protects this lab: no lab files open during it |
-| 2.1 Gates | the hospital whose pricing breaks, and every count | The reference `rules.yml` runs on any variant (later labs start from it) and the run prints the variant's counts; the reasons in the reference `gate.md` fit any variant word for word |
-| 2.4 Contract in CI | the new property's name, the promised latency, which amounts are retyped | The reference `compat_rules.yml` rejects the variant's breaking branch and accepts its bumped compatible one; the CI logs print the variant's names for `decision.md` |
-| 3.3 Trace | the provider, and which consumers have read since the defective run | The consumer's message names the provider; the affected tables are the same for every variant; the event list shows which consumers read since the defective run |
+| 1.2 Profile (AI-off) | nine of the twelve planted defects instead of twelve, at other providers, with other counts | A copied `proposals.md` names defects and counts the cohort's data does not hold, but the reference queries fit any variant. Only the AI-off, in-room supervision protects this lab: `solutions/` stays closed during it |
+| 2.1 Gates | the hospital whose pricing breaks, and every count | The reference `rules.yml` runs on any variant, because later labs start from it, and the reasons in the reference `gate.md` fit any variant word for word |
+| 2.4 Contract in CI | the new property's name, the promised latency, which amounts are retyped | The reference `compat_rules.yml` fits any variant; only the names in `decision.md` differ |
+| 3.3 Trace | the provider, and which consumers have read since the defective run | The set of affected tables is the same for every variant |
 | 3.4 Incident drill | the three hospitals and every amount | The roles, decisions and structure of the reference fit any variant; the timeline, the notice and the numbers come from the drill, which is timed in the room |
 
 So the public references protect the marks only where the lab is done under supervision in the
@@ -68,10 +67,9 @@ incident that is not in this repository.
 ## What was run, and where
 
 Every lab was run end to end from a fresh start with `uv run solutions/run.py` on Windows 11
-(Python 3.12, through uv): 13 labs, 0 mismatches, in the course folder and in a fresh clone.
-Labs 1.2, 2.1, 2.4, 3.3 and 3.4 were also started with a cohort variant code and run with the
-reference files: the counts, providers and names changed as described above, and every checker
-printed DONE. Not run yet: the labs on Linux and macOS, and
+(Python 3.12, through uv): 13 labs, 0 mismatches. Labs 1.2 and 2.1 were also started with a
+cohort variant code and run with the reference files: the counts and the provider changed as
+described above. Not run yet: the labs on Linux and macOS, and
 the capstone's workflow on GitHub Actions (the kit runs the same workflow file locally in lab
 2.4; the hosted run happens in each participant's capstone repository).
 
