@@ -17,7 +17,9 @@
     <pre class="code" data-file="terminal"><code class="language-bash">uv run kit/lab.py start 2.4 --variant K7Q2
 git -C work/2.4 log --oneline --all
 git -C work/2.4 diff main change-b</code></pre>
-    <p>If git has no name for you on this computer, give it one for this repository only: <code>git -C work/2.4 config user.name "Participant A"</code> and <code>git -C work/2.4 config user.email participant-a@example.invalid</code>.</p>
+    <p>If git has no name for you on this computer, give it one for this repository only:</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 config user.name "Participant A"
+git -C work/2.4 config user.email participant-a@example.invalid</code></pre>
   </div>
 
   <div class="step">
@@ -37,7 +39,7 @@ uv run kit/dq.py ci 2.4 --ref change-b</code></pre>
     <h3>Bump the compatible change <span class="min">6 min</span></h3>
     <p>On <code>change-a</code>, move the version by the step its changes need, commit, return to <code>main</code> and run the workflow on <code>change-a</code> again.</p>
     <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 switch change-a</code></pre>
-    <p>Edit the version in <code>work/2.4/contracts/claims_feed.odcs.yaml</code>, then:</p>
+    <p>Edit the version in <code>claims_feed.odcs.yaml</code>, in <code>work/2.4/contracts/</code>, then:</p>
     <pre class="code" data-file="terminal"><code class="language-bash">git -C work/2.4 commit -am "Bump the claims feed contract for two compatible changes"
 git -C work/2.4 switch main
 uv run kit/dq.py ci 2.4 --ref change-a</code></pre>

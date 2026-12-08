@@ -18,6 +18,10 @@ uv installs Python 3.12 and the packages pinned in `uv.lock` (Dagster 1.13, Duck
 Pandera 0.36, pandas, PyYAML). Every command on the lab pages runs from this `labs` folder, as
 typed, in Windows PowerShell or in a Unix shell. Labs 2.4 and the capstone also need git.
 
+On Windows, keep the course folder on a short path (for example `C:\courses\dev-dat-204`):
+git cannot write a file whose full path passes 260 characters unless long paths are switched
+on, and the lab folders of 2.4 and the capstone are git repositories.
+
 ## Where your work goes
 
 `uv run kit/lab.py start <lab>` makes the lab's folder under `labs/work/` (git ignores it) from
