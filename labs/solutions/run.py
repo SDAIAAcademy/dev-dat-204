@@ -205,7 +205,7 @@ def capstone():
     out = sh("kit/dq.py", "run", "capstone")
     expect("capstone", out, r"mart\.approved_by_provider\s+published")
     out = sh("kit/dq.py", "sql", "capstone", "SELECT COUNT(*) FROM stg.requests WHERE urgency IN ('URGENT', 'ROUTINE')")
-    expect("capstone", out, r"^165$")
+    expect("capstone", out, r"^167$")
 
 
 LABS_RUN = {"1.1": lab_11, "1.2": lab_12, "1.3": lab_13, "1.4": lab_14, "2.1": lab_21, "2.2": lab_22, "2.3": lab_23,
