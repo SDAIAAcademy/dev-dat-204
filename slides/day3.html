@@ -1,158 +1,422 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Days 1 and 2 put checks and agreements in place. Day 3 is about the day they are not enough: something wrong got through, and someone is asking about it. The pipeline's run events become the map, alerts reach the people who can act, and the last lab is a timed incident. Ask who reviewed a peer's contract last night and which clause they would tighten.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
-
-<!-- Session 1 -->
-
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
-
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="review-day2" data-label="Review" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Review of Day 2</div>
+  <h2>Which rule sees this first?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">Today's billing batch has its usual number of invoices. The share of invoices in a currency other than SAR rose from 0 on every earlier day to 0.15.</p>
+    <div class="opts">
+      <div class="opt" data-why="The count of invoices is normal, so a volume rule stays quiet">A volume rule against the same weekday</div>
+      <div class="opt" data-why="Latency measures how late the batch is; this one arrived on time">The contract's latency clause</div>
+      <div class="opt" data-why="No invoice is repeated; the rows are new and distinct">A uniqueness rule on the invoice number</div>
+      <div class="opt" data-ok>A distribution rule on the share of each currency</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The mix inside a normal batch changed; only a rule on the change of a share sees it.</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Answer: D. A validity rule on the currency would also see it if it allows SAR only; ask the room which they would rather have, and why the distribution rule still matters for codes that are valid but rare.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
+
+<section class="slide" id="lineage-from-runs" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Where lineage comes from</div>
+  <h2>Lineage drawn from what actually ran is a map you can trust during an incident</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>START</b>a step begins: its job, its run id</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>COMPLETE</b>what it read and what it wrote, with facts about each</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>or FAIL</b>with the error, and nothing written</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout tip mt"><b>The graph is the union of the events.</b> A diagram on a wiki shows what someone meant; events show what ran, last night.</div>
+  <aside class="notes"><p>OpenLineage defines the run event: every step of every job sends a START and a COMPLETE or FAIL event naming the job, the run, its inputs and its outputs. A lineage server such as Marquez stores them and draws the graph; the course kit writes them to a file with the same content. Orchestrators can emit them for you; consumers outside the orchestrator must emit their own.</p><p>Sources: OpenLineage: the run cycle.</p></aside>
+</section>
+
+<section class="slide" id="run-event" data-lo="LO5" data-minutes="4">
+  <div class="kicker">One run event</div>
+  <h2>An event names the run, the job, what it read and what it wrote</h2>
+  <pre class="code s" data-example data-file="a COMPLETE event of the billing pipeline (trimmed)"><code class="language-json">{"eventType": "COMPLETE",
+ "eventTime": "2026-02-25T03:12:40Z",
+ "run": {"runId": "0c6e…"},
+ "job": {"namespace": "billing-platform", "name": "stg.invoices"},
+ "inputs":  [{"namespace": "duckdb://billing-warehouse",
+              "name": "raw.invoices"}],
+ "outputs": [{"namespace": "duckdb://billing-warehouse",
+              "name": "stg.invoices"}],
+ "producer": "…", "schemaURL": "…/2-0-2/OpenLineage.json#/$defs/RunEvent"}</code></pre>
+  <aside class="notes"><p>The required fields of a run event in the OpenLineage 2-0-2 specification: eventType, eventTime, run with runId, job with namespace and name, producer and schemaURL; inputs and outputs carry the datasets. The run id ties the START to its COMPLETE and to the logs of that run. The timestamp here is an example value in the data.</p><p>Sources: OpenLineage: the run cycle; OpenLineage releases.</p></aside>
+</section>
+
+<section class="slide" id="same-name-same-node" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Naming</div>
+  <h2>Two events refer to one dataset only if both the namespace and the name match</h2>
+  <table class="t small">
+    <tr><th>Who</th><th>Namespace</th><th>Name</th></tr>
+    <tr><td>Pipeline writes</td><td><code>duckdb://billing-warehouse</code></td><td><code>stg.invoices</code></td></tr>
+    <tr class="hl"><td>Treasury job reads</td><td><code>duckdb://billing</code></td><td><code>stg.invoices</code></td></tr>
+  </table>
+  <div class="callout warn mt"><b>What goes wrong.</b> One table, two names, two nodes: the treasury job hangs off the graph, and an impact list built from it never reaches treasury.</div>
+  <aside class="notes"><p>OpenLineage gives naming conventions per platform: the namespace says where the data lives, the name says which dataset. Every producer and consumer of the same table must agree on both. The fix belongs to whoever configured the consumer's events, and the test is a graph with no dataset that is read but never written.</p><p>Sources: OpenLineage: naming conventions.</p></aside>
+</section>
+
+<section class="slide" id="facets" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Facets</div>
+  <h2>Facets carry the facts an investigation needs, attached to the event</h2>
+  <table class="t small">
+    <tr><th>Facet</th><th>Tells you</th></tr>
+    <tr><td><code>schema</code></td><td>the columns and types written: a lost or retyped column</td></tr>
+    <tr><td><code>outputStatistics</code></td><td>the row count written: a short or doubled batch</td></tr>
+    <tr><td><code>dataQualityAssertions</code></td><td>which rules passed or failed on the output</td></tr>
+    <tr><td><code>nominalTime</code></td><td>which batch day the run was for</td></tr>
+    <tr><td><code>errorMessage</code></td><td>why a FAIL event failed</td></tr>
+  </table>
+  <aside class="notes"><p>Facets are optional, typed extensions, each with its own schema address. The five here are standard OpenLineage facets; the kit emits all five. The schema facet answers "which run lost the column?"; the row count, "which run doubled the table?"; nominal time, "which batch day is this run for?", which is not the same as when it ran.</p><p>Sources: OpenLineage: facets.</p></aside>
+</section>
+
+<section class="slide" id="consumers-emit" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Consumers too</div>
+  <h2>A consumer job that sends no events is invisible to every impact list</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-coral"><h4>Silent</h4><p class="small mb0">The treasury collection job reads the mart and sends nothing. No graph will ever list it as affected.</p></div>
+    <div class="card c-teal"><h4>Instrumented</h4><p class="small mb0">The same job sends START and COMPLETE with the mart as its input. It shows on every walk downstream.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Ask each consuming team</b> to emit from its jobs, with the platform's namespace and names. The graph is only as complete as its least instrumented reader.</div>
+  <aside class="notes"><p>In the incident, the consumers are the people who need the notice first. If their jobs are not in the graph, the impact list is built from memory, and memory misses the job written last year by someone who has left.</p></aside>
+</section>
+
+<section class="slide" id="gap-check" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Checking the graph</div>
+  <h2>Two queries over the events find every gap</h2>
+  <ol class="bullets">
+    <li>Datasets that are <b>read but never written</b> by any event: a naming mismatch, or a producer outside the graph</li>
+    <li>Jobs known to exist that <b>sent no event</b> in the period: a silent consumer</li>
+    <li>Run both after every change to the pipeline or a consumer</li>
+  </ol>
+  <aside class="notes"><p>Raw files are the expected exception to the first query: they are read from the intake area and written by no job, so they get their own namespace. Anything else read but never written is a gap. The kit's <code>lineage --check</code> runs both queries.</p></aside>
+</section>
+
+<section class="slide" id="check-namespace" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the lineage graph show for this job?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">The pipeline writes <code>stg.invoices</code> in namespace <code>duckdb://billing-warehouse</code>. The treasury job reads it and sends events naming <code>stg.invoices</code> in namespace <code>postgres://treasury</code>.</p>
+    <div class="opts">
+      <div class="opt" data-why="Matches on the name alone; datasets match only when the namespace matches too">The treasury job connected to stg.invoices</div>
+      <div class="opt" data-ok>A read of a dataset nobody writes, hanging off the graph</div>
+      <div class="opt" data-why="The job sends events, so it is visible; it is disconnected, not invisible">Nothing: the treasury job is invisible</div>
+      <div class="opt" data-why="Both events are valid; the store simply records two different datasets">An error from the lineage store</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Namespace and name together identify a dataset, so the job's input is a second node that no event writes.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. The difference between invisible (no events) and disconnected (events with other names) is the point of the lab's check.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-1" data-auto="lab" data-lab="3.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Formative. Watch for pairs who switch lineage on and stop at the pipeline: the consumer jobs are the point. Ask each pair to say, for each gap the check lists, whether the job is silent or named differently before they fix it. The events name restricted tables and carry row counts: they are not pasted into an assistant.</p></aside>
 </section>
 
-<!-- Session 2 -->
+<!-- ======================= SESSION 2 ======================= -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="signals-from-events" data-lo="LO5 LO6" data-minutes="4">
+  <div class="kicker">Signals</div>
+  <h2>Freshness, volume and schema signals come from the run events themselves</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Freshness</h4><p class="small mb0">Time since the last COMPLETE event that wrote the table, against its allowance.</p></div>
+    <div class="card c-cyan"><h4>Volume</h4><p class="small mb0">The row count facet against the same weekday's baseline.</p></div>
+    <div class="card c-purple"><h4>Schema</h4><p class="small mb0">The schema facet against the previous run's: columns lost, retyped or added.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <div class="callout note mt"><b>No second instrument.</b> The events that draw the graph also feed the alerts, so an alert always names a dataset that exists in the graph.</div>
+  <aside class="notes"><p>An orchestrator's own alerting, or a metrics system such as Prometheus with alert rules and Grafana, computes the same signals; the catalog lists both as examples of the metrics and alerting slot. The kit computes them from the event file so that every participant sees the same signals.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="schema-signals" data-lo="LO5 LO6" data-minutes="3">
+  <div class="kicker">Schema</div>
+  <h2>Page on schema changes that break a reader, not on every change</h2>
+  <table class="t small">
+    <tr><th>Change in the schema facet</th><th>Page?</th></tr>
+    <tr><td>a column added</td><td>no: readers carry on</td></tr>
+    <tr class="hl"><td>a column removed or renamed</td><td>yes: queries naming it fail</td></tr>
+    <tr class="hl"><td>a column retyped</td><td>yes: loads and sums can fail</td></tr>
+  </table>
+  <aside class="notes"><p>The same classification as the contract check of Day 2, applied after the fact to what actually ran: the contract check stops a planned change, the schema signal catches an unplanned one.</p></aside>
+</section>
+
+<section class="slide" id="route-to-owner" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Routing</div>
+  <h2>Each alert goes to the team that can fix the cause</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>Raw tables</b>late or short: the producer's intake team</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Staging to marts</b>late, failed, retyped: the data platform</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Consumer jobs</b>failed reads: the consuming team</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout warn mt"><b>What goes wrong.</b> Every alert to one person. They forward most of them, slowly, and the owner hears last.</div>
+  <aside class="notes"><p>For billing: a short raw invoices table pages billing operations, which runs the billing system; a failed build of the premium mart pages the platform. Routing follows the rule owners of Day 1: the role that can fix the data is the role that is paged.</p></aside>
+</section>
+
+<section class="slide" id="group-upstream" data-lo="LO5 LO6" data-minutes="3">
+  <div class="kicker">One problem, one page</div>
+  <h2>Group the signals of one problem and page for the most upstream table</h2>
+  <ul class="bullets">
+    <li>A late raw table makes every table built from it late too</li>
+    <li>Without grouping: one page per table, all for the same cause</li>
+    <li>With grouping: one page, for the table where the problem starts, to its owner</li>
+    <li>The lineage graph says which table is upstream of which</li>
+  </ul>
+  <aside class="notes"><p>Grouping needs the graph: this is where session 1 pays off. Ask the room how many pages a late raw invoices file would send in the billing pipeline without grouping: one for each of the tables built from it, all within minutes.</p></aside>
+</section>
+
+<section class="slide" id="alert-fatigue" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Fatigue</div>
+  <h2>Every page someone cannot act on teaches them to ignore the next one</h2>
+  <ul class="bullets">
+    <li>Count the pages a rule set would have sent over past weeks, and how many were real</li>
+    <li>A table that is late by design gets <b>its own allowance</b>, not a mute</li>
+    <li>A page that needs no action today is a report, not a page</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Muting a noisy table. The day it is really late, nobody hears.</div>
+  <aside class="notes"><p>The billing premium mart is rebuilt once a month, on the first; a daily freshness rule would page on every other day of the month. Its allowance follows its schedule. The test of an alert set is the backtest of Day 2, applied to pages: alarms per month and real incidents that reached their owner.</p></aside>
+</section>
+
+<section class="slide" id="alert-rules-as-code" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Alert rules as code</div>
+  <h2>The alert rules are a reviewed file, like the quality rules and the contract</h2>
+  <pre class="code s" data-file="billing alerts.yml"><code class="language-yaml">freshness:
+  default_hours: 2
+  tables: {mart.premium_by_group: 744}
+volume: {tables: [raw.invoices], compare: same_weekday}
+schema: {changes: breaking}
+grouping: upstream
+routes:
+  - {tables: [raw.invoices, raw.payments], team: billing operations}
+  - {schemas: [stg, core, mart], team: data platform}</code></pre>
+  <aside class="notes"><p>744 hours is 31 days: the monthly mart's own allowance. The values are the billing team's; the claims platform in the lab has its own tables, owners and rhythms. The shape of the file is the kit's: freshness, volume, schema, grouping and routes.</p></aside>
+</section>
+
+<section class="slide" id="check-grouped-page" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Who is paged, and how many times?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">The invoices file arrives five hours late. Freshness signals fire on raw.invoices, stg.invoices, core.group_premium and mart.premium_by_group. Grouping is upstream; raw tables route to billing operations, the rest to the data platform.</p>
+    <div class="opts">
+      <div class="opt" data-ok>One page, to billing operations, for raw.invoices</div>
+      <div class="opt" data-why="Ignores both the grouping and the route: one cause, four pages, to a team that cannot fix it">Four pages, all to the data platform</div>
+      <div class="opt" data-why="Groups to the most downstream table, whose owner can only wait">One page, to the data platform, for the mart</div>
+      <div class="opt" data-why="Routes each table but does not group: four pages for one cause">Four pages, each to the owner of its table</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Grouping keeps the most upstream signal, and the route sends it to the team that sends the file.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Then ask: what should the data platform hear? A notice, not a page: it can tell its consumers that today's tables will be late.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-2" data-auto="lab" data-lab="3.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Formative. The replay covers 28 days. Watch for pairs that cut pages by raising every threshold: ask whether the three incidents still page their owners. Ask each pair to count pages before and after each change, and to say which change removed the most noise.</p></aside>
 </section>
 
-<!-- Session 3 -->
+<!-- ======================= SESSION 3 ======================= -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="symptom-to-origin" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Upstream</div>
+  <h2>Start from the table the consumer reads and walk upstream until the values first go wrong</h2>
+  <ol class="bullets">
+    <li>Take the consumer's table and the group they mention</li>
+    <li>List its upstream tables from the events</li>
+    <li>Query each, by batch day, for that group</li>
+    <li>The origin is the first table, and the first batch, where the values are wrong</li>
+  </ol>
+  <aside class="notes"><p>Billing example: treasury says one employer group's expected collections jumped. Upstream of the collections mart sit the premium table, staging invoices and raw invoices; the invoices of that group are wrong from the batch of 24 February in raw already, so the origin is the producer's file of that day. The walk is a loop of one lineage query and one data query per table.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="why-rules-passed" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Why no rule fired</div>
+  <h2>A defect that keeps every row consistent passes every rule written for consistency</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>The rules said</h4><p class="small mb0">Due date on or after issue date: pass. Amount equals the sum of lines: pass. Group exists: pass.</p></div>
+    <div class="card c-coral"><h4>The defect</h4><p class="small mb0">The billing run used next year's calendar for one group: every due date a year late, every row consistent.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout tip mt"><b>Note what passed, and why.</b> It is the start of the new rule the review will propose.</div>
+  <aside class="notes"><p>Rules check what they were written to check. Consistency within the feed is not accuracy: a due date a year late is a valid date after the issue date. The rule that would have caught it compares with something outside the row: the group's usual terms, or the distribution of due dates by group.</p></aside>
+</section>
+
+<section class="slide" id="walk-downstream" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Downstream</div>
+  <h2>From the origin, list every table and job the defect can reach, then check each one</h2>
+  <ul class="bullets">
+    <li>The events give the candidates: everything downstream of the origin</li>
+    <li>A candidate is affected only if it reads the defective rows or columns</li>
+    <li>A table in the same schema, built from other tables, is not downstream at all</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Listing every table near the origin. An impact list that cries wolf sends consumers chasing a defect they do not have.</div>
+  <aside class="notes"><p>For each candidate, show the evidence: the event that links it, and a query that shows the defect in it, or shows its absence. "Not affected" needs evidence as much as "affected".</p></aside>
+</section>
+
+<section class="slide" id="now-or-next-run" data-lo="LO5" data-minutes="4">
+  <div class="kicker">Now, or at the next run</div>
+  <h2>The order of the events says who already has the defect and who will get it</h2>
+  <table class="t small">
+    <tr><th>Event</th><th>Job</th><th>Batch</th></tr>
+    <tr><td>COMPLETE</td><td>stg.invoices</td><td>24 Feb, defective</td></tr>
+    <tr class="hl"><td>COMPLETE</td><td>treasury_collections</td><td>reads after it: has it now</td></tr>
+    <tr><td>COMPLETE</td><td>actuarial_premium</td><td>last read 23 Feb: gets it at its next run</td></tr>
+  </table>
+  <div class="callout tip mt"><b>"Next run" is the one to act on first:</b> that consumer can still be stopped.</div>
+  <aside class="notes"><p>The batch column of the event list, the nominal time facet, says which batch each run was for. A consumer that read after the defective run has it now and may already have acted on it; one that has not read since will read it at its next run, unless someone tells it first. Example values for the billing feed.</p></aside>
+</section>
+
+<section class="slide" id="impact-list" data-lo="LO5" data-minutes="4">
+  <div class="kicker">The impact list</div>
+  <h2>An impact list gives the origin with its evidence, then every table and job with how it is affected</h2>
+  <table class="t small">
+    <tr><th>Table or job</th><th>Affected</th><th>Evidence</th></tr>
+    <tr><td>raw.invoices</td><td>now</td><td>the origin: query by batch day</td></tr>
+    <tr><td>treasury_collections</td><td>now</td><td>read after the 24 Feb run</td></tr>
+    <tr><td>actuarial_premium</td><td>next run</td><td>last read before it</td></tr>
+    <tr><td>mart.group_contacts</td><td>not affected</td><td>reads the group register only</td></tr>
+  </table>
+  <aside class="notes"><p>Counts and codes of tables, jobs and groups only: no invoice numbers or amounts per row, and in a health feed no member or claim codes. End the list with who does what next, by role: the producer corrects the file, the platform reruns, each consuming team decides about its own outputs.</p></aside>
+</section>
+
+<section class="slide" id="run-ids" data-lo="LO5" data-minutes="2">
+  <div class="kicker">Run ids</div>
+  <h2>The run id ties an event to its logs, its rule results and its quarantine rows</h2>
+  <ul class="bullets">
+    <li>The same run id is in the events, the run log and the <code>_run</code> column of quarantine</li>
+    <li>One id answers: which run, which rules, which rows set aside</li>
+  </ul>
+  <aside class="notes"><p>This is why the kit writes the run id into quarantine rows: the investigation moves from the event to the rows without searching by time.</p></aside>
+</section>
+
+<section class="slide" id="check-now-or-next" data-lo="LO5" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Who has the defect now?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">The run of 27 February published a defective <code>stg.payments</code>. Afterwards the treasury job read it. The actuarial job last read it on 26 February and runs again on the first of the month.</p>
+    <div class="opts">
+      <div class="opt" data-why="The actuarial job read before the defective run, so it holds the older, correct batch">Both jobs have it now</div>
+      <div class="opt" data-why="Staging is published and read by consumers; a defect there reaches them">Neither: the defect is only in staging</div>
+      <div class="opt" data-ok>Treasury now; actuarial at its next run</div>
+      <div class="opt" data-why="Reverses the order of the events">Actuarial now; treasury at its next run</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Only a read after the defective run carries the defect; the actuarial job will read it at its next run unless told first.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Then ask who tells the actuarial team, and before when.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Graded lab, on the cohort's variant code. Watch for: impact lists built from the schema names rather than the events; every consumer marked "now"; member or claim codes in the list. Ask pairs who stop at the origin to say why no rule fired. Do not debrief the origin in the room before the marking.</p></aside>
 </section>
 
-<!-- Session 4 -->
+<!-- ======================= SESSION 4 ======================= -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="triage" data-lo="LO6" data-minutes="4">
+  <div class="kicker">The first minutes</div>
+  <h2>Triage sets the severity from the harm and the spread, then names who leads</h2>
+  <ol class="bullets">
+    <li><b>Acknowledge</b> the alert or the message, and say who leads</li>
+    <li><b>Scope:</b> which tables, which batch days, which consumers, now or next run</li>
+    <li><b>Severity</b> from what consumers would do with the bad data today</li>
+    <li><b>Tell</b> the consumers what is known, and when the next update comes</li>
+  </ol>
+  <aside class="notes"><p>Keep a timeline from the first minute: each action with its minute after the alert. It is the spine of the review and the evidence of what was decided when. In the drill, the timeline is a deliverable.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="who-decides" data-lo="LO6" data-minutes="4">
+  <div class="kicker">Segregation of duties</div>
+  <h2>The incident lead recommends; each owner decides what is theirs</h2>
+  <table class="t small">
+    <tr><th>Decision in a billing incident</th><th>Who decides</th></tr>
+    <tr><td>Hold today's collection run</td><td>treasury, on the lead's written recommendation</td></tr>
+    <tr><td>Correct and resend the file</td><td>billing operations, the producer</td></tr>
+    <tr><td>Change a rule or its threshold</td><td>the rule owner, reviewed by a second engineer</td></tr>
+    <tr class="hl"><td>Whether a notification is due</td><td>the data protection officer, on the evidence</td></tr>
+  </table>
+  <aside class="notes"><p>The lead coordinates, investigates and writes recommendations; they do not hold another team's run, edit the producer's file or decide on legal notification. Under Article 20 of the Personal Data Protection Law the controller notifies the competent authority of any breach, damage or illegal access to personal data; whether an incident is one of those is for the data protection officer, who needs the facts: what was affected, who could read it, whether anything left the platform.</p><p>Sources: Personal Data Protection Law, Article 20.</p></aside>
+</section>
+
+<section class="slide" id="consumer-notice" data-lo="LO6" data-minutes="4">
+  <div class="kicker">The notice</div>
+  <h2>A consumer notice says what is affected and what to do, and exposes no record</h2>
+  <div class="card c-teal"><p class="small mb0"><b>Billing data incident, update 1.</b> Invoices issued on 24 February for one employer group carry due dates a year late in <code>raw.invoices</code> and every table built from it. Treasury: today's collection run reads them; a hold is recommended. Actuarial: do not run the premium job until the correction. Next update within two hours.</p></div>
+  <div class="callout warn mt"><b>Never in a notice:</b> invoice numbers, amounts per row, member or claim codes, names. The notice travels further than the data.</div>
+  <aside class="notes"><p>The notice names tables, batch days, the kind of defect, what each consumer should do, and when they will hear next. The group itself is not named: the consumers who need it get it from the quarantine table, under its classification. Durations, not clock times: "within two hours".</p></aside>
+</section>
+
+<section class="slide" id="corrections" data-lo="LO6" data-minutes="4">
+  <div class="kicker">Corrections and backfills</div>
+  <h2>Correct at the source, rerun the affected batch days, and show the consumers the result</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>1 · Producer</b>resends the corrected file</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>2 · Platform</b>reruns the affected batch days through the gates</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · Evidence</b>counts that reconcile, rules that pass</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout note mt"><b>PDPL Article 17:</b> when personal data is corrected, the controller notifies the entities it was transferred to and makes the correction available to them.</div>
+  <aside class="notes"><p>A backfill reruns past batch days with the corrected input; it goes through the same gates as any run, never around them. For data about people, a correction also has a duty attached: those who received the wrong data hear of the correction. Who sends that is again a role, not whoever ran the fix.</p><p>Sources: Personal Data Protection Law, Article 17.</p></aside>
+</section>
+
+<section class="slide" id="blameless-review" data-lo="LO6" data-minutes="3">
+  <div class="kicker">After the incident</div>
+  <h2>A blameless review asks how the system let it happen, and ends in owned actions</h2>
+  <ul class="bullets">
+    <li>Summary, impact, timeline, root cause, what went well, what to change</li>
+    <li>Actions with an owner (a role) and a due duration: "rule owner, within one week"</li>
+    <li>Names of people are left out; decisions are described by role</li>
+  </ul>
+  <div class="callout tip mt"><b>"The engineer forgot"</b> is not a root cause. "Nothing checked due dates against the group's terms" is.</div>
+  <aside class="notes"><p>Blameless does not mean without accountability: every action has an owner. It means the review looks for the gap in the system that a tired person fell into, so the next tired person does not. The postmortem culture chapter of the Google SRE workbook is a good reading after the course.</p><p>Sources: Google SRE workbook: postmortem culture.</p></aside>
+</section>
+
+<section class="slide" id="check-notice-sentence" data-lo="LO6" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which sentence belongs in the notice?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">You lead a billing data incident and write the first notice to the consumers of the feed.</p>
+    <div class="opts">
+      <div class="opt" data-why="Exposes records: an invoice and a group code travel with every copy of the notice">Invoice IV-004211 of group EG-017 was issued twice</div>
+      <div class="opt" data-ok>Invoices of 25 February are incomplete in stg.invoices and every table built from it; next update within two hours</div>
+      <div class="opt" data-why="Blames a person, and tells the consumers nothing they can act on">The engineer on duty forgot to rerun the job</div>
+      <div class="opt" data-why="Too vague to act on: consumers cannot tell what to stop">All billing data from this week is unreliable until the platform team sends further notice</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> It names the tables and the batch day, so each consumer can decide, and says when they will hear next.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. A good notice sentence is specific: tables, batch days, the next update. Ask the room to rewrite D so it could be sent.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Graded lab, on the cohort's variant code. Release the drill messages as their minutes come; if the room is slow, read the next message aloud to keep the pressure on the decision. Watch for: a lead who decides for another team; a notice with codes in it; a review that names a person. AI-tutor applies during the drill: structure from the participant's own words only, no rows, codes, amounts or events pasted.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<!-- ======================= CLOSE ======================= -->
+
+<section class="slide" id="wrap-up" data-minutes="2">
   <div class="kicker">Day 3 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Events are the map</h4><p class="small mb0">Every step and every consumer emits, under one naming, or the graph has holes.</p></div>
+    <div class="card c-coral"><h4>Pages reach owners</h4><p class="small mb0">Group to the upstream table, route to the team that can fix it, backtest the noise.</p></div>
+    <div class="card c-purple"><h4>Lead, do not decide</h4><p class="small mb0">Recommend in writing, notify without records, review without blame.</p></div>
   </div>
+  <aside class="notes"><p>Debrief the drill on the decisions and their owners rather than on the cause: who decided to hold, who decided on notification, and what the notice said.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="1">
   <div class="kicker">Next</div>
-  <h2>Capstone: Capstone project presentations</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>The capstone day: a supervised check, then your own pipeline's controls</h2>
+  <p class="lead">The day opens with the supervised AI-off check. Bring the kit set up and a GitHub account for the follow-up repository.</p>
+  <aside class="notes"><p>The supervised check takes 40 minutes at the start of the capstone day: rules and thresholds for described defects, AI-off. The capstone starts from the prior-approval pipeline in the kit (<code>uv run kit/lab.py start capstone</code>) or from an own pipeline on synthetic or anonymised data.</p></aside>
 </section>

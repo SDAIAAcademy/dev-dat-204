@@ -899,6 +899,470 @@
       "level": "understand",
       "pool": "practice",
       "weight": 1
+    },
+    {
+      "id": "q-lin-01",
+      "type": "single",
+      "prompt": "In the billing pipeline's lineage events, which field ties a START event to the COMPLETE event of the same run?",
+      "options": [
+        "job.name, the name of the step",
+        "run.runId, the identifier of the run",
+        "eventTime, the moment the event was sent",
+        "producer, the tool that sent the event"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Every event of one run carries the same run id; the job name is shared by all runs of the step.",
+      "misconceptions": [
+        "Forgets that every run of the step shares its job name",
+        "",
+        "Links events by time; two runs can start in the same second",
+        "Uses a field that is the same for every event the tool sends"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "run-event",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lin-02",
+      "type": "single",
+      "prompt": "The lineage check lists stg.payments in namespace postgres://collections as read but never written, and the job premium_forecast as known but silent. What are the two problems?",
+      "options": [
+        "A consumer names the table in another namespace; another consumer sends no events",
+        "The pipeline failed to write stg.payments; premium_forecast failed too",
+        "Both consumer jobs send no events at all",
+        "Both are naming mismatches between producer and consumers"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A read under another namespace is a second node nobody writes; a silent job is missing from the graph altogether.",
+      "misconceptions": [
+        "",
+        "Reads a naming gap as a failed run: the warehouse table is written under its own namespace",
+        "Misses that the first job sends events: its read appears in the check",
+        "Misses that a silent job has no names to mismatch"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "gap-check",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lin-03",
+      "type": "single",
+      "prompt": "Yesterday's run of stg.invoices wrote about twice its usual number of rows. Which facet of its COMPLETE event shows that?",
+      "options": [
+        "schema, with the columns and the type of each column",
+        "nominalTime, with the batch day of the run",
+        "outputStatistics, with the row count written",
+        "errorMessage, with the reason for a failure"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The output statistics facet carries the row count of what the run wrote.",
+      "misconceptions": [
+        "Looks at the columns, which did not change",
+        "Looks at which day the run was for, not how much it wrote",
+        "",
+        "Looks for an error on a run that completed"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "facets",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lin-04",
+      "type": "tf",
+      "prompt": "Two lineage events refer to the same dataset when their dataset names match, whatever their namespaces.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A dataset is identified by its namespace and its name together; the same name in another namespace is another node.",
+      "misconceptions": [
+        "Matches datasets on the name alone",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "same-name-same-node",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-sig-01",
+      "type": "single",
+      "prompt": "The schema facet of today's run of stg.invoices shows one new optional column, payment_terms, and no other change. What should the alerting do?",
+      "options": [
+        "Page the data platform about a schema change",
+        "Page billing operations, which sends the file",
+        "Block the pipeline until the contract is updated",
+        "Send no page: an added column breaks no reader"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Readers carry on when a column is added; pages are for changes that make a reader fail.",
+      "misconceptions": [
+        "Pages on every schema change, which teaches people to ignore schema pages",
+        "Pages the producer for a change that harms nobody",
+        "Confuses an after-the-fact signal with the contract gate, and stops every consumer",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "schema-signals",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-sig-02",
+      "type": "single",
+      "prompt": "Today's raw.payments table is 40% short of the same weekday's baseline. Who should be paged?",
+      "options": [
+        "The data platform team, which runs the pipeline",
+        "The team that sends the payments file",
+        "Treasury, which reads the payments mart",
+        "The data protection officer"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A short raw table is the producer's to fix: only the team that sends the file can send the missing rows.",
+      "misconceptions": [
+        "Pages the team that runs the pipeline but cannot produce the missing rows",
+        "",
+        "Pages a consumer, who needs a notice, not a page",
+        "Treats a missing batch as a personal-data matter"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "route-to-owner",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-sig-03",
+      "type": "single",
+      "prompt": "The premium mart is rebuilt once a month, on the first. A freshness rule of two hours pages about it every day. What do you change?",
+      "options": [
+        "Mute the freshness rule for the premium mart",
+        "Raise every table's freshness allowance to 31 days to match the mart",
+        "Give the mart its own allowance that follows its monthly schedule",
+        "Delete the freshness rule for all tables"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The mart's rhythm enters its own rule, so it pages only when the monthly build is really late.",
+      "misconceptions": [
+        "Mutes the mart, so a real late build on the first goes unheard",
+        "Fixes one table by hiding every daily table's lateness",
+        "",
+        "Removes the signal that catches late raw files"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "alert-fatigue",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-sig-04",
+      "type": "tf",
+      "prompt": "With grouping upstream, a late raw table sends one page, for that raw table, instead of one page for each table built from it.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The signals downstream share one cause; grouping keeps the most upstream one and pages its owner.",
+      "misconceptions": [
+        "",
+        "Expects grouping to drop the upstream signal or to keep one page per table"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "group-upstream",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-rc-01",
+      "type": "single",
+      "prompt": "Treasury says one employer group's expected collections look wrong in the collections mart. What is your first step?",
+      "options": [
+        "Walk upstream from the mart, querying each table for that group",
+        "Rerun the whole pipeline for the month and see whether the figure changes",
+        "Ask billing operations to resend every file of the month",
+        "Raise the thresholds of every rule so that tomorrow's run is not blocked"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Walking upstream with a query per table finds the first table and batch where the values go wrong.",
+      "misconceptions": [
+        "",
+        "Reruns before knowing the cause, which repeats the defect and changes the evidence",
+        "Asks for a correction before the origin is known",
+        "Changes the gates instead of looking for the defect"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "symptom-to-origin",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-rc-02",
+      "type": "single",
+      "prompt": "A defective batch reached stg.payments on 27 February. mart.group_contacts sits in the same schema as the collections mart and is built from the group register only. Is it affected?",
+      "options": [
+        "Yes: it is in the same pipeline",
+        "Yes: it is in the mart schema with the collections mart",
+        "No: no event links it downstream of stg.payments",
+        "Unknown until the pipeline is rerun"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Only tables downstream of the origin in the events can carry the defect; this one reads the register only.",
+      "misconceptions": [
+        "Treats the whole pipeline as affected",
+        "Lists tables by schema rather than by lineage",
+        "",
+        "Forgets that the events already answer the question"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "walk-downstream",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-rc-03",
+      "type": "single",
+      "prompt": "Every invoice of one group carries amounts ten times too high, and its lines were scaled the same way. The rules are: amount equals the sum of lines; amount above zero; group exists. Why did no rule fire?",
+      "options": [
+        "The rules did not run on that batch",
+        "Each row stayed consistent; only a comparison with the group's own history would have caught it",
+        "The thresholds were set too high",
+        "Lineage was switched off for that run"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The defect kept every row valid and every total consistent, so only a rule against an outside reference or history sees it.",
+      "misconceptions": [
+        "Assumes a defect that passed was never checked",
+        "",
+        "Blames thresholds, though no row failed any of the rules",
+        "Expects lineage to check values; it records what ran"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "why-rules-passed",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-rc-04",
+      "type": "tf",
+      "prompt": "A consumer job that last read stg.invoices before the defective run already holds the defect.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "It holds the older, correct batch; it will read the defect at its next run unless it is told first.",
+      "misconceptions": [
+        "Ignores the order of the events",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "now-or-next-run",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-inc-01",
+      "type": "single",
+      "prompt": "During a billing incident the lead finds that today's collection run would charge some groups twice. Who decides to hold the collection run?",
+      "options": [
+        "The incident lead, who found the defect",
+        "The data protection officer",
+        "Billing operations, which sent the file with the defect",
+        "Treasury, on the lead's written recommendation"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The collection run is treasury's; the lead recommends in writing and the owner decides.",
+      "misconceptions": [
+        "Lets the lead decide for another team",
+        "Gives the officer a business decision; the officer decides on notification",
+        "Gives the producer a decision about a consumer's run; the producer corrects its file",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "who-decides",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-inc-02",
+      "type": "single",
+      "prompt": "The data protection officer must decide whether a billing incident needs a notification. What does the lead give the officer?",
+      "options": [
+        "What was affected, who could read it, whether it left the platform",
+        "The codes of the groups and the invoices in every affected row, as a list",
+        "The lead's decision that no notification is due",
+        "The full run log with every failing row attached"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The officer decides on the facts of exposure; records stay in quarantine and the decision stays with the officer.",
+      "misconceptions": [
+        "",
+        "Sends records around to describe an incident about records",
+        "Takes the officer's decision for the lead",
+        "Puts rows into a log, which the course never does"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "who-decides",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-inc-03",
+      "type": "single",
+      "prompt": "Which action belongs in the blameless review of a billing incident?",
+      "options": [
+        "Remind the engineer on duty to be more careful",
+        "Everyone checks the billing data by hand each morning",
+        "Improve data quality across the billing feed",
+        "Rule owner adds a check of due dates against each group's terms, within one week"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "It changes the system, names an owning role and has a due duration.",
+      "misconceptions": [
+        "Blames a person and changes nothing in the system",
+        "Has no owner and adds manual work that will lapse",
+        "Has no owner, no measure and no date",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "blameless-review",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-inc-04",
+      "type": "tf",
+      "prompt": "Under Article 17 of the Personal Data Protection Law, when personal data is corrected the controller notifies the entities it was transferred to.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Article 17 asks the controller to notify every entity the data was transferred to and make the correction available to them.",
+      "misconceptions": [
+        "",
+        "Thinks a correction ends at the controller's own tables"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "corrections",
+      "level": "remember",
+      "pool": "practice",
+      "weight": 1
     }
   ]
 }

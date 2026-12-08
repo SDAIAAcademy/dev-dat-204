@@ -61,6 +61,6 @@ uv run kit/dq.py results 3.3</code></pre>
   <details class="instructor">
     <summary>For the trainer</summary>
     <p>Reference for variant A0: <code>labs/solutions/3.3/impact.md</code>. The variant changes the provider and which two of the three consumers have read since the defective run. To get a variant's reference, start the lab with the cohort's code and run the queries in the reference; the set of affected tables is the same, the consumers' column changes.</p>
-    <p>Common errors: listing <code>mart.member_months</code> as affected because it sits in the same schema; marking every consumer "now" without reading the event order; naming the hospital or the claims in the list.</p>
+    <p>Common errors: listing <code>mart.member_months</code> as affected because it sits in the same schema; marking every consumer "now" without reading the event order; member or claim codes in the list (a provider code is fine: the providers table is public).</p>
   </details>
 </article>
