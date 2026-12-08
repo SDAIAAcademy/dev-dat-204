@@ -126,7 +126,7 @@ The capstone deck's marks add to 340: the 40-minute check and the 300 capstone m
 
 ## What is not public, not written yet or not run
 
-- **Kept out of this repository** (the trainer pack, held by the Academy): the supervised check paper and its key, the marking guide for the rubric, the marking notes for the graded labs on variant codes, and the incidents the assessor seeds at the live review with their expected diagnoses. Nothing in this repository answers them.
+- **Kept out of this repository** (the trainer pack, held by the Academy): the supervised check paper and its key, the marking guide for the rubric, the marking notes for the graded labs on variant codes, and the incidents the assessor seeds at the live review with their expected diagnoses. None of them is in this repository.
 - **Not written yet:** the Arabic edition (the course is English only for now); a second form of the supervised check for a resit; an exam paper beyond the check (the entry asks for none).
 - **Not run yet:** the labs on Linux and macOS (every lab was run end to end on Windows 11 only); the capstone workflow on hosted GitHub Actions (the kit runs the same workflow file locally in lab 2.4).
 

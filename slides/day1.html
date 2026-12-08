@@ -375,7 +375,7 @@ schema = pa.DataFrameSchema({
     <div class="step c-navy"><b>Data platform</b>owns the rules about loads: late, missing, schema</div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> Every rule owned by the data platform: it receives every failure and can correct none at the source.</div>
-  <aside class="notes"><p>The platform team runs every rule; it owns only those it can fix. A rule whose owner cannot fix the data turns into a ticket that bounces. Ask: who owns a rule on the provider directory's specialty codes? The directory team that maintains the records, not the platform. Day 3 routes alerts by the same logic.</p></aside>
+  <aside class="notes"><p>The platform team runs every rule; it owns only those it can fix. A rule whose owner cannot fix the data turns into a ticket that bounces. Ask: who owns a rule on the provider directory's specialty codes? The directory team that maintains the records, not the platform. Day 3 routes alerts by the same logic. Do not confuse this with the NDMO wording: DQ.2.1 calls the rule owner the Data Quality Analyst responsible for the rule's definition. Both roles exist; in the rules file of this course, owner names the role that answers for a failure and can fix the data, and the analyst who defines the rule reviews its threshold.</p><p>Sources: NDMO Data Management and Personal Data Protection Standards v1.5, DQ.2.1.</p></aside>
 </section>
 
 <section class="slide" id="check-runnable-rule" data-lo="LO3" data-minutes="3">

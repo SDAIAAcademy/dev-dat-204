@@ -61,6 +61,6 @@ uv run kit/dq.py sql 2.1 "SELECT _rule, _classification, COUNT(*) AS n FROM quar
   <details class="instructor">
     <summary>For the trainer</summary>
     <p>Reference for variant A0: <code>labs/solutions/2.1/</code>. R01, R02 and R11 quarantine; R03 blocks. The run of 28 March warns on R09, R10, R01 and R02, blocks on R03 (12 of 524 claims allow more than they bill, at one hospital), quarantines 15 rows and publishes none of the claims, core or mart tables. For a cohort variant, start the lab with its code and copy the reference rules to get that variant's counts; mark <code>gate.md</code> on its reasons and on numbers that match the participant's own run.</p>
-    <p>The reference rules are public because later labs start from them, so a participant could copy them: the marks go to the reasons in <code>gate.md</code> and to counts from their own run of the cohort's variant, which the reference does not hold.</p>
+    <p>The reference rules are public because later labs start from them, so a participant could copy them. The reasons in the reference <code>gate.md</code> fit any variant word for word, and a copied <code>rules.yml</code> run on the variant prints that variant's counts: ask each participant to explain one severity choice in their own words before you mark the reasons.</p>
   </details>
 </article>
