@@ -1,90 +1,195 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">Today is theirs: keep your own talking to the opening and the closing. Confirm the running order and the demo setup (screen sharing, accounts, a recorded backup) first.</aside>
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>The capstone day opens with the supervised check, then the participants build. Keep your own talking to the opening, the stand-ups and the follow-up brief. Before the room arrives: the check papers ready, assistants and notes put away for the check, the kit set up on every laptop.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-label="Agenda">
-  <div class="kicker">Capstone</div>
-  <h2>How the presentations run</h2>
+<section class="slide" id="agenda" data-label="Agenda" data-minutes="1">
+  <div class="kicker">Capstone day</div>
+  <h2>A supervised check, then three builds on the prior-approval pipeline</h2>
   <div class="agenda">
-    <div class="item now"><div><b>Expectations and final prep</b><small>the rubric, a last rehearsal, then the first presentations</small></div></div>
-    <div class="item"><div><b>Presentations</b><small>each one timed, with questions after it</small></div></div>
-    <div class="item"><div><b>Review and closing</b><small>peer feedback, the trainer's review, what next</small></div></div>
+    <div class="item now"><div><b>Supervised check</b><small>rules and thresholds for described defects, AI-off</small></div></div>
+    <div class="item"><div><b>Opening and plan</b><small>the pipeline, the submission, the rubric</small></div></div>
+    <div class="item"><div><b>Builds 1 and 2 · Rules and gates, contract and CI</b><small>each followed by a stand-up</small></div></div>
+    <div class="item"><div><b>Build 3 · Lineage and runbook</b><small>then a practice drill in pairs</small></div></div>
+    <div class="item"><div><b>The follow-up task</b><small>what to finish, and the live review</small></div></div>
   </div>
 </section>
 
-<section class="slide" id="rubric" data-label="The rubric">
-  <div class="kicker">How presentations are scored</div>
-  <h2>The rubric</h2>
+<section class="slide dark" id="supervised-check" data-label="Supervised check" data-minutes="40">
+  <div class="kicker">Supervised check · 20% · AI-off</div>
+  <h1>Rules and thresholds for described defects</h1>
+  <div class="timer" data-minutes="40"></div>
+  <p class="lead">Paper from the trainer. No assistant, no notes, no lab files. Write each rule with its element, dimension, condition, threshold, severity and owner.</p>
+  <aside class="notes"><p>The paper and its key are in the trainer pack, never in this repository. Collect every paper before the opening. Press T to start the timer. The check counts for 20% of the course mark, and the pass rule asks for at least 60% on it.</p></aside>
+</section>
+
+<section class="slide" id="the-pipeline" data-label="The pipeline" data-lo="LO3 LO4 LO5 LO6" data-minutes="3">
+  <div class="kicker">The capstone pipeline</div>
+  <h2>The insurer's prior-approval pipeline arrives with no rules, no contract, no lineage and no runbook</h2>
+  <div class="cols cols-21">
+    <ul class="bullets">
+      <li>Feeds: <b>members, providers, requests, decisions</b></li>
+      <li>Consumers: the utilisation review report and the provider statement extract</li>
+      <li>The feeds hold defects of their own: finding them is part of the work</li>
+      <li>Or an own pipeline on synthetic or anonymised data</li>
+    </ul>
+    <pre class="code s" data-file="terminal"><code class="language-bash">uv run kit/lab.py start capstone
+uv run kit/dq.py run capstone</code></pre>
+  </div>
+  <aside class="notes"><p>Providers ask the insurer for approval before an expensive service; clinical reviewers decide. The data is synthetic, from the same kind of seeded generator as the labs, and shaped like health data, so the responsible-use rules of the course apply in full. An own pipeline must hold no real personal data: synthetic or anonymised only. The capstone repository is created by the start command in <code>labs/work/capstone</code>, with <code>ci/contract_check.py</code> ready for the workflow.</p></aside>
+</section>
+
+<section class="slide" id="what-you-submit" data-label="Submission" data-lo="LO3 LO4 LO5 LO6" data-minutes="3">
+  <div class="kicker">The submission</div>
+  <h2>One public repository, with its history, holds four pieces of work</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Rules and gates</h4><p class="small mb0">Owners, thresholds, severities, quarantine with classification, logs without values.</p></div>
+    <div class="card c-cyan"><h4>A versioned contract in CI</h4><p class="small mb0">ODCS with service levels, breaking-change rules, a workflow that has run on a pull request.</p></div>
+    <div class="card c-purple"><h4>Lineage</h4><p class="small mb0">Run events from every step and consumer, no gap in the graph.</p></div>
+    <div class="card c-coral"><h4>RUNBOOK.md</h4><p class="small mb0">Triage, owners by role, a notice template without records, corrections, review, who decides on notification.</p></div>
+  </div>
+  <aside class="notes"><p>The full submission text is on the course page. Individual work. The repository link is submitted after the follow-up task; the history must show the work being done, not one commit at the end.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-minutes="4">
+  <div class="kicker">How the capstone is scored</div>
+  <h2>Five criteria, and a quarter of the marks for the live diagnosis</h2>
   <div class="bars">
-    <div class="row"><span>REPLACE: rubric criterion 1 and its weight (the weights add up to 100)</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
-    <div class="row"><span>REPLACE: rubric criterion 2 and its weight (the weights add up to 100)</span><div class="bar c-cyan" style="--w:100%"></div><span class="val">25%</span></div>
-    <div class="row"><span>REPLACE: rubric criterion 3 and its weight (the weights add up to 100)</span><div class="bar c-coral" style="--w:80%"></div><span class="val">20%</span></div>
-    <div class="row"><span>REPLACE: rubric criterion 4 and its weight (the weights add up to 100)</span><div class="bar c-purple" style="--w:80%"></div><span class="val">20%</span></div>
-    <div class="row"><span>REPLACE: rubric criterion 5 and its weight (the weights add up to 100)</span><div class="bar c-amber" style="--w:40%"></div><span class="val">10%</span></div>
+    <div class="row"><span>Rules and gates</span><div class="bar c-teal" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Versioned contract in CI</span><div class="bar c-cyan" style="--w:80%"></div><span class="val">20%</span></div>
+    <div class="row"><span>Lineage and impact</span><div class="bar c-purple" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Runbook and responsible handling</span><div class="bar c-amber" style="--w:60%"></div><span class="val">15%</span></div>
+    <div class="row"><span>Live diagnosis</span><div class="bar c-coral" style="--w:100%"></div><span class="val">25%</span></div>
   </div>
-  <div class="callout tip mt"><b>Show results from at least two measured runs.</b> A claim without a number is a plan, not a result.</div>
-  <aside class="notes">Walk through each criterion with one example of what full marks look like.</aside>
+  <div class="callout tip mt"><b>The capstone and its live review are 50% of the course mark.</b> Passing asks for at least 60% on the follow-up review.</div>
+  <aside class="notes"><p>Walk through each criterion with what full marks look like: a blocking rule that stopped publication in a run log; a workflow run that rejected a breaking change and one that accepted a bumped compatible change; an impact list worked for one defect; a runbook whose notice template a stranger could send. The detailed criteria are on the course page.</p></aside>
 </section>
 
-<section class="slide" id="format" data-label="Format">
-  <div class="kicker">Format</div>
-  <h2>REPLACE: how many minutes each presentation and its questions take</h2>
-  <div class="cols cols-3">
-    <div class="card c-teal"><h4>1 · The problem</h4><p class="small mb0">Who, what, why now. One slide.</p></div>
-    <div class="card c-cyan"><h4>2 · What you built</h4><p class="small mb0">Design, decisions, trade-offs. Then the live demo.</p></div>
-    <div class="card c-coral"><h4>3 · What you measured</h4><p class="small mb0">Baseline, improvement, failures found, what comes next.</p></div>
+<section class="slide" id="ai-and-evidence" data-label="AI and evidence" data-minutes="3">
+  <div class="kicker">AI policy and authenticity</div>
+  <h2>An assistant may help in the follow-up task, and you defend every line live</h2>
+  <ul class="bullets">
+    <li><b>AI policy:</b> AI-off for the supervised check and the profiling lab. AI-tutor in the other labs, including the incident drill. AI-full in the follow-up task, defended live.</li>
+    <li><b>Authenticity:</b> run logs and commit history; a live review in which the participant diagnoses an incident the assessor seeds</li>
+    <li>Only the synthetic pipeline's code goes into an assistant: no data, no events, no logs</li>
+  </ul>
+  <aside class="notes"><p>Both statements are the catalog entry's. At the live review the assessor may ask about any code, including code an assistant generated: a participant who cannot explain a rule cannot defend it. The insurer's rule from Day 1 still applies: only Public data goes into a generative AI tool.</p></aside>
+</section>
+
+<section class="slide dark" id="plan" data-label="Plan" data-minutes="20">
+  <div class="kicker">Plan</div>
+  <h1>Profile the feeds and list the critical elements</h1>
+  <div class="timer" data-minutes="20"></div>
+  <p class="lead">Run the pipeline, profile the four feeds, and write the five elements each consumer depends on most.</p>
+  <aside class="notes"><p>Walk the room. A participant without a list of critical elements after 20 minutes is about to write rules for every column: ask which consumer loses what.</p></aside>
+</section>
+
+<section class="slide dark" id="build-rules" data-label="Build 1" data-lo="LO3" data-minutes="70">
+  <div class="kicker">Build 1 · Rules and gates</div>
+  <h1>Rules with owners, a blocking rule, quarantine</h1>
+  <div class="timer" data-minutes="70"></div>
+  <p class="lead">Done when one run shows a warning, a block that stopped publication, and rows in quarantine with their classification.</p>
+  <aside class="notes"><p>Common problems: rules copied from the claims labs that do not fit the prior-approval feeds; a log line with a request or member code in it; quarantine without the classification column.</p></aside>
+</section>
+
+<section class="slide dark" id="standup-1" data-label="Stand-up" data-minutes="10">
+  <div class="kicker">Stand-up</div>
+  <h1>One rule you are proud of, one you are unsure of</h1>
+  <div class="timer" data-minutes="10"></div>
+  <aside class="notes"><p>Thirty seconds each. Ask the room for one question on the rule someone is unsure of.</p></aside>
+</section>
+
+<section class="slide dark" id="build-contract" data-label="Build 2" data-lo="LO4" data-minutes="60">
+  <div class="kicker">Build 2 · Contract and CI</div>
+  <h1>A contract with service levels, versioned, checked on every pull request</h1>
+  <div class="timer" data-minutes="60"></div>
+  <p class="lead">Push to your public repository, open a pull request with a breaking change, and keep the failed run.</p>
+  <aside class="notes"><p>The workflow runs on GitHub Actions in the capstone. Participants without a GitHub account can run the same workflow locally with the kit and push later, but the submission needs a hosted run.</p></aside>
+</section>
+
+<section class="slide dark" id="standup-2" data-label="Stand-up" data-minutes="10">
+  <div class="kicker">Stand-up</div>
+  <h1>Which change did your workflow reject, and why?</h1>
+  <div class="timer" data-minutes="10"></div>
+  <aside class="notes"><p>Listen for participants whose workflow rejects nothing: their rules file may not be read from main.</p></aside>
+</section>
+
+<section class="slide dark" id="build-lineage" data-label="Build 3" data-lo="LO5 LO6" data-minutes="60">
+  <div class="kicker">Build 3 · Lineage and runbook</div>
+  <h1>Events from every step and consumer, and a runbook a stranger could follow</h1>
+  <div class="timer" data-minutes="60"></div>
+  <p class="lead">Done when the lineage check finds no gap and the runbook names who decides each decision.</p>
+  <aside class="notes"><p>The runbook is assessed for responsible handling: the notice template must expose no record, and the data protection officer decides on notification.</p></aside>
+</section>
+
+<section class="slide" id="practice-drill" data-label="Practice drill" data-lo="LO6" data-minutes="35">
+  <div class="kicker">Practice drill in pairs</div>
+  <h2>Your partner changes your newest batch; you find what happened from your own controls</h2>
+  <pre class="code s" data-file="terminal"><code class="language-bash">uv run kit/dq.py inject capstone kit/scenarios/practice.yml
+uv run kit/dq.py run capstone
+git -C work/capstone restore data/raw
+uv run kit/dq.py run capstone</code></pre>
+  <div class="timers mt">
+    <div><h3>Diagnose</h3><div class="timer" data-minutes="8"></div></div>
+    <div><h3>Questions</h3><div class="timer" data-minutes="2"></div></div>
   </div>
-  <div class="callout note mt"><b>Peer feedback.</b> After each talk, everyone writes one strength, one question and one suggestion.</div>
+  <aside class="notes"><p>The same shape as the live review: 8 minutes to diagnose, 2 minutes of questions. Pairs swap and run it twice, then improve what failed them. The practice scenario is public; the assessors' incidents at the live review are not, and they differ from it. Restore the raw files with the third command before the next round.</p></aside>
+</section>
+
+<section class="slide" id="follow-up-brief" data-label="Follow-up task" data-minutes="20">
+  <div class="kicker">The follow-up task</div>
+  <h2>About three more hours of work, then a ten-minute live review</h2>
+  <ul class="bullets">
+    <li>Finish the four pieces in your repository; keep committing as you work</li>
+    <li>Submit the public repository link by the date your trainer gives</li>
+    <li>At the review the assessor seeds an incident into <b>your</b> pipeline: 8 minutes to diagnose it from your rules, events and runbook, then 2 minutes of questions</li>
+  </ul>
+  <aside class="notes"><p>The follow-up task is planned at 180 minutes of guided self-study. Two assessors review in parallel, ten minutes per participant. Tell the room what the live review is not: not a presentation, not a code walk-through. It is an incident, as in lab 3.4, on their own controls.</p></aside>
 </section>
 
 <section class="slide order" id="running-order" data-label="Running order">
-  <div class="kicker">Running order</div>
-  <h2>Who presents when</h2>
+  <div class="kicker">Live review</div>
+  <h2>Who is reviewed when</h2>
   <table class="t small">
-    <tr><th>#</th><th>Presenter</th><th>Project</th></tr>
-    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
-    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="Project"></td></tr>
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>1</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>2</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>3</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>4</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>5</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>6</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>7</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
+    <tr><td>8</td><td><input placeholder="name"></td><td><input placeholder="repository"></td></tr>
   </table>
-  <aside class="notes">Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too.</aside>
+  <aside class="notes"><p>Used at the live review session after the follow-up task. Type the names in at the start; the fields are not saved, so keep the list in your notes too.</p></aside>
 </section>
 
-<section class="slide dark" id="final-prep" data-label="Before the first presentation">
-  <div class="kicker">Before the first presentation</div>
-  <h1>Final prep · 20 minutes</h1>
-  <div class="timer" data-minutes="20"></div>
-  <p class="lead">Rehearse once, record a backup, try the demo on this screen.</p>
-  <aside class="notes">Press T to start the timer. Breaks are not slides: press B when the room needs one.</aside>
-</section>
-
-<section class="slide dark presenting" id="now-presenting" data-label="Now presenting">
-  <div class="kicker center">Now presenting</div>
-  <div class="center"><input placeholder="Presenter · project"></div>
-  <aside class="notes">Type the presenter's name and press T to start the timer. Reuse this slide for every presenter.</aside>
+<section class="slide dark presenting" id="now-reviewing" data-label="Live review">
+  <div class="kicker center">Live review</div>
+  <div class="center"><input placeholder="Participant · repository"></div>
+  <div class="timers mt">
+    <div><h3>Diagnose</h3><div class="timer" data-minutes="8"></div></div>
+    <div><h3>Questions</h3><div class="timer" data-minutes="2"></div></div>
+  </div>
+  <aside class="notes"><p>Seed the incident before the participant sits down, with the scenario from the trainer pack. Start the first timer when the participant runs the pipeline. The questions include one on code an assistant generated, if the history shows any. Reuse this slide for every participant.</p></aside>
 </section>
 
 <section class="slide" id="review" data-label="Trainer review">
   <div class="kicker">Trainer review</div>
-  <h2>What the presentations showed</h2>
+  <h2>What the capstone day showed</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several projects got right.</p></div>
-    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most projects would fix next.</p></div>
+    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several pipelines got right.</p></div>
+    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most will fix in the follow-up task.</p></div>
     <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
   </div>
-  <aside class="notes">Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</aside>
+  <aside class="notes"><p>Fill these in from your notes during the last build. Name pipelines for strengths; keep gaps anonymous.</p></aside>
 </section>
 
 <section class="slide" id="what-next" data-label="After the course">
   <div class="kicker">After the course</div>
   <h2>Keep going</h2>
   <ul class="bullets">
-    <li><b>Your project stays yours:</b> keep it reproducible and add the next improvement you named today</li>
-    <li><b>Next Academy course:</b> REPLACE: the course that follows this one</li>
+    <li><b>Your repository stays yours:</b> keep the rules, the contract and the runbook working as the pipeline changes</li>
+    <li><b>Next Academy course:</b> DEV-DAT-303 Data Platform Operations: Reliability, Security and Cost</li>
   </ul>
 </section>
 

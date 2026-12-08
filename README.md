@@ -65,7 +65,70 @@ Every lab is a page in `labs/`, opened from the course page and from the lab sli
 
 Started on the capstone day and finished as the tracked follow-up task: rules, a versioned contract, lineage and an incident runbook for a provided pipeline or an own pipeline on synthetic or anonymised data, reviewed live with an incident the assessor seeds
 
-**Submission:** individual; a public GitHub repository link, with its history kept. The full submission text and the five-criterion rubric are on the course page.
+**Submission:** Individual. A public GitHub repository link holding the provided prior-approval pipeline, or an own pipeline on synthetic or anonymised data, with its history kept: rules with owners, thresholds, severities and quarantine actions; an ODCS contract with service-level clauses, versioned, with breaking-change rules and a GitHub Actions workflow that has run on a pull request; lineage events from every step and consumer; and RUNBOOK.md for data incidents. At the live review the assessor seeds an incident into the participant's pipeline: 8 minutes to diagnose it from the participant's own rules, events and runbook, then 2 minutes of questions, including on code an assistant generated.
+
+The provided pipeline is the insurer's prior-approval feed (requests, decisions, members, providers), started with `uv run kit/lab.py start capstone`; it comes with no rules, no contract and lineage off. The rubric, out of 100:
+
+| Criterion | Weight |
+|---|---|
+| Rules and gates: rules for the critical elements with owners, thresholds and severities; a blocking rule stops publication; bad rows land in quarantine with their classification; logs hold no personal values | 25 |
+| Versioned contract in CI: a valid ODCS contract with freshness, completeness and support clauses; breaking-change rules; a workflow run that rejected a breaking change and one that accepted a bumped compatible change | 20 |
+| Lineage and impact: every step and consumer emits run events with no gap in the graph; a worked impact list for one defect | 15 |
+| Runbook and responsible handling: RUNBOOK.md with triage, owners by role, a notice template that exposes no record, correction and review steps, and who decides on notification | 15 |
+| Live diagnosis: in 8 minutes, the origin, the affected tables and jobs, and the decision and notice for the incident the assessor seeded, answered from the participant's own tools | 25 |
+
+## Assessment
+
+As the catalog entry writes it:
+
+- Supervised AI-off check: write rules and thresholds for described defects (20%)
+- Graded labs (30%)
+- Follow-up repository and live incident diagnosis on a five-criterion rubric (50%)
+
+**Passing:** 70% overall and at least 60% on both the check and the follow-up review
+
+**Authenticity:** Run logs and commit history; a live review in which the participant diagnoses an incident the assessor seeds
+
+**Certificate:** completion with assessed work
+
+How the course applies it (the course's own choices, not the entry's):
+
+- The graded labs are the five lab lines of the entry: 1.2, 2.1, 2.4, 3.3 and 3.4. The course weighs them equally, 6% each; the entry gives only the 30% total, so the equal split is an assumption. No pass mark per lab is added: only the entry's passing rule applies.
+- The "follow-up review" of the passing rule is read as the 50% component: the repository and the live diagnosis together, marked on the rubric above.
+- Graded labs are marked on the cohort's variant code (see [`labs/README.md`](labs/README.md)); the lab solutions are public, and that file says lab by lab why a copied reference does not earn the marks.
+- The supervised check takes 40 minutes at the start of the capstone day, on a paper from the trainer, with no assistant, notes or lab files.
+
+## AI use
+
+As the catalog entry writes it: AI-off for the supervised check and the profiling lab. AI-tutor in the other labs, including the incident drill. AI-full in the follow-up task, defended live.
+
+The insurer's own rule for GenAI tools, taken from SDAIA's Generative AI Guidelines for Government (section 3.5, Privacy and Security) and applied by the course as its case rule: nothing classified Restricted or higher goes into a GenAI tool; only Public data does. In this course that means the participant may give an assistant the code, the rule files, the contract, the public providers table and error messages, but not rows of the members, claims, requests or decisions tables, even though they are synthetic.
+
+## Responsible use
+
+As the catalog entry writes it: The claims data is synthetic but shaped like health data, so participants treat it as sensitive: rules never write personal values into logs or alerts, quarantine tables inherit the source classification, and notices expose no records.
+
+Every reference answer names who decides: the engineer recommends, the owning team decides, a second engineer reviews a rule change, and the data protection officer decides whether a notification is due.
+
+## Time plan
+
+The entry's hours: instruction 5, lab 7, guided self-study 5, assessment 2, capstone 5.
+
+| Part | Minutes | How |
+|---|---|---|
+| Instruction | 300 | 12 sessions, 25 teaching minutes each; the slide marks add to 100 per teaching day, title, review, agenda and wrap-up included |
+| Lab | 420 | 12 labs of 35 minutes |
+| Guided self-study | 300 | pre-work 60 (set-up check, the case brief, the DEV-DAT-201 contract recap), after Day 1 30 (read a peer's rules), after Day 2 30 (review a peer's contract), follow-up task 180 (finish the capstone repository) |
+| Assessment | 120 | supervised check 40 on the capstone day; live reviews 80 (10 minutes each, two assessors in parallel, a cohort of 16) |
+| Capstone | 300 | opening 15, plan 20, rules and gates 70, stand-up 10, contract and CI 60, stand-up 10, lineage and runbook 60, practice drill in pairs 35, follow-up brief 20 |
+
+The capstone deck's marks add to 340: the 40-minute check and the 300 capstone minutes.
+
+## What is not public, not written yet or not run
+
+- **Kept out of this repository** (the trainer pack, held by the Academy): the supervised check paper and its key, the marking guide for the rubric, the marking notes for the graded labs on variant codes, and the incidents the assessor seeds at the live review with their expected diagnoses. Nothing in this repository answers them.
+- **Not written yet:** the Arabic edition (the course is English only for now); a second form of the supervised check for a resit; an exam paper beyond the check (the entry asks for none).
+- **Not run yet:** the labs on Linux and macOS (every lab was run end to end on Windows 11 only); the capstone workflow on hosted GitHub Actions (the kit runs the same workflow file locally in lab 2.4).
 
 ## Prerequisites
 
@@ -125,6 +188,7 @@ Each line is a capability; the examples are interchangeable.
 
 ### National references
 
-- NDMO Data Management and Personal Data Protection Standards (Data Quality domain), version 1.5: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf
-- NDMO Data Sharing Policy: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataSharingPolicyEN.pdf
-- Personal Data Protection Law (PDPL), English translation published by SDAIA: https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf
+- NDMO Data Management and Personal Data Protection Standards (Data Quality domain), version 1.5: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataManagementPersonalDataProtectionStandards.pdf. The course uses DQ.1.1 (data quality prioritization), DQ.2.1 (data quality rules development) and DQ.2.2 (data quality monitoring). The Standards apply to public entities and to business partners handling government data; the insurer in the case is neither, so it adopts them as its own rule, as the speaker notes say.
+- NDMO Data Sharing Policy: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataSharingPolicyEN.pdf. It governs the sharing of government entities' data; the course uses it only as a model for the duties of a producer and a consumer.
+- Personal Data Protection Law (PDPL), English translation published by SDAIA: https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf. The course cites Article 17 (a correction is notified to the entities that received the data) and Article 20 (the controller notifies the competent authority of a breach, and the data subject where it would cause harm). The Arabic text is the authoritative one; the English is SDAIA's translation, and which amendment of the law it reflects was not verified.
+- Generative AI Guidelines for Government (SDAIA), section 3.5 Privacy and Security: https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf. The source of the insurer's GenAI rule above.
