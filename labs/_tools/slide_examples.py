@@ -96,7 +96,7 @@ def main():
     show(con, "Column profile of invoices",
          "SELECT COUNT(*) AS rows_, COUNT(DISTINCT invoice_id) AS distinct_ids, COUNT(*) - COUNT(policy_ref) AS no_policy_ref FROM invoices")
     show(con, "Relationship: payments with no invoice",
-         "SELECT COUNT(*) AS orphan_payments FROM payments p WHERE NOT EXISTS (SELECT 1 FROM invoices i WHERE i.invoice_id = p.invoice_id)")
+         "SELECT (SELECT COUNT(*) FROM payments) AS payments, COUNT(*) AS orphan_payments, ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM payments), 2) AS pct FROM payments p WHERE NOT EXISTS (SELECT 1 FROM invoices i WHERE i.invoice_id = p.invoice_id)")
     show(con, "Dependency: empty policy_ref by weekday of issue",
          "SELECT dayname(issued) AS day, COUNT(*) AS rows_, ROUND(AVG(CASE WHEN policy_ref IS NULL THEN 1.0 ELSE 0 END), 3) AS empty_share "
          "FROM invoices GROUP BY 1, isodow(issued) ORDER BY isodow(issued)")

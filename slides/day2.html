@@ -1,158 +1,430 @@
-<section class="slide title" id="title" data-auto="title">
-  <aside class="notes">REPLACE: welcome; introduce yourself; one question to the room that calibrates the pace; the rhythm of the day</aside>
+<!-- ======================= OPENING ======================= -->
+<section class="slide title" id="title" data-auto="title" data-minutes="1">
+  <aside class="notes"><p>Day 1 measured quality; Day 2 acts on it. The pipeline stops, sets rows aside or warns; the producer and the consumers write down what each owes the other, and a workflow checks every change to that agreement. Ask who read a peer's rules last night and what question they would ask about one threshold.</p></aside>
 </section>
 
-<section class="slide" id="agenda" data-auto="agenda"></section>
-
-<!-- Session 1 -->
-
-<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
-
-<section class="slide" id="s1-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
+<section class="slide" id="review-day1" data-label="Review" data-lo="LO1" data-minutes="3">
+  <div class="kicker">Review of Day 1</div>
+  <h2>Which defect can only a monitor across runs catch?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1">
+    <p class="lead">Four problems in this week's provider directory load.</p>
+    <div class="opts">
+      <div class="opt" data-why="One row shows it: a check of the code against the specialty list runs on the batch">A specialty code that is not in the specialty list</div>
+      <div class="opt" data-why="The batch shows it: two rows with the same provider code in one load">Two rows for the same provider in one load</div>
+      <div class="opt" data-ok>Forty fewer providers than in each of the last four loads</div>
+      <div class="opt" data-why="One row shows it: a format check on the extension catches the letters">A phone extension that holds letters</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The missing providers leave no row behind; only a count compared with earlier loads shows them.</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>Answer: C. A and D are row checks, B a batch check. If the room hesitates, return to the three kinds of check from Day 1 session 1. Today's session 2 builds exactly this kind of monitor.</p></aside>
 </section>
 
-<section class="slide" id="s1-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
+<section class="slide" id="agenda" data-auto="agenda" data-minutes="1"></section>
+
+<!-- ======================= SESSION 1 ======================= -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-minutes="1"></section>
+
+<section class="slide" id="three-severities" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Three answers to a failed rule</div>
+  <h2>A failing rule warns, blocks publication, or sets the bad rows aside</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal"><h4>Warn</h4><p class="small mb0">Publish, and tell the owner. The consumer can live with it today.</p></div>
+    <div class="card c-coral"><h4>Block</h4><p class="small mb0">Publish nothing from this table or anything that reads it. Publishing would do harm.</p></div>
+    <div class="card c-purple"><h4>Quarantine</h4><p class="small mb0">Move the bad rows to a quarantine table; publish the rest.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Ask two questions of each rule:</b> who is harmed if this is published, and can the rest of the batch go on without these rows?</div>
+  <aside class="notes"><p>Severity and action are two settings: severity says whether publication stops; action says what happens to the rows the rule finds. A warning rule can still quarantine its rows. Ask for a billing rule that should block: most rooms name a whole-batch defect, such as the amounts of a whole file in the wrong currency.</p></aside>
+</section>
+
+<section class="slide" id="write-audit-publish" data-lo="LO3" data-minutes="4">
+  <div class="kicker">Write, audit, publish</div>
+  <h2>Build into a staging copy, audit it, and publish only what passed</h2>
   <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+    <div class="step c-teal"><b>1 · Write</b>today's table into <code>wap.stg__invoices</code></div>
+    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · Audit</b>every rule runs as a check on the copy</div>
+    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · Publish</b>copy to <code>stg.invoices</code>, unless a blocking check failed</div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <pre class="code s mt-s frag" data-frag="d" data-file="a blocking check in Dagster (simplified)"><code class="language-python">@dg.asset_check(asset="wap_invoices", blocking=True)
+def b6_currency_present():
+    bad = count_bad("currency IS NULL")
+    return dg.AssetCheckResult(passed=bad == 0,
+                               metadata={"bad_rows": bad})</code></pre>
+  <aside class="notes"><p>Press once per step. Consumers read only published tables, so nothing they read was unaudited. In Dagster a blocking asset check that fails stops the assets downstream of it in the same run; the course kit builds one check per rule this way. <code>count_bad</code> stands for the kit's helper that counts rows for which a condition is true. Airflow with PostgreSQL does the same with a check task between a staging table and a swap.</p><p>Sources: Dagster documentation: asset checks.</p></aside>
+</section>
+
+<section class="slide" id="what-a-block-stops" data-lo="LO3" data-minutes="3">
+  <div class="kicker">The cost of a block</div>
+  <h2>A blocked table stops everything that reads it, and consumers keep yesterday's data</h2>
+  <ul class="bullets">
+    <li>The published table keeps its <b>last good version</b>: consumers read yesterday, not nothing</li>
+    <li>Every table built from it waits too, all the way to the marts</li>
+    <li>A block is a message to people: say who decides to release, and how</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Blocking on a defect that quarantine could set aside: a few repeated rows hold back every consumer for a day.</div>
+  <aside class="notes"><p>Ask the room for the consumer of the billing feed who is hurt most by a day's block (actuarial reporting, which waits for complete months) and the one hurt most by a bad publish (treasury, which books payments). The choice of severity weighs those two harms.</p></aside>
+</section>
+
+<section class="slide" id="decide-by-harm" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Billing rules, decided</div>
+  <h2>The severity follows the harm, not the size of the count</h2>
+  <table class="t small">
+    <tr><th>Billing rule</th><th>Decision</th><th>Because</th></tr>
+    <tr><td>Policy reference present</td><td>warn</td><td>collections can wait a day</td></tr>
+    <tr><td>Payment has an invoice</td><td>quarantine</td><td>set aside, book the rest</td></tr>
+    <tr class="hl"><td>Currency present on the batch</td><td>block</td><td>every amount would be wrong</td></tr>
+  </table>
+  <aside class="notes"><p>Three decisions, three reasons, each naming a consumer. Note that the blocking rule is about the whole batch: when the producer changes its file layout and the currency is empty everywhere, nothing in the batch can be trusted. Do not turn this table into a recipe for the lab: the claims feed has other harms and other consumers.</p></aside>
+</section>
+
+<section class="slide" id="quarantine-table" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Quarantine</div>
+  <h2>A quarantine table keeps the rows, the rule that caught them and the source classification</h2>
+  <pre class="code s" data-file="quarantine.stg__payments"><code class="language-sql">SELECT _rule, _classification, COUNT(*) AS n
+FROM quarantine.stg__payments
+GROUP BY ALL;
+-- B3 | restricted | 9</code></pre>
+  <ul class="bullets mt-s">
+    <li>The rows are as sensitive as the table they came from: <b>same classification, same access</b></li>
+    <li>Each row says which rule and which run moved it, so it can be corrected and released</li>
+  </ul>
+  <aside class="notes"><p>The responsible-use statement of the course asks that quarantine tables inherit the source classification. A quarantine schema that anyone can read is a leak with a good excuse. The kit copies the classification of the source table into each quarantine table, both as a column and as the table's comment. The nine rows are the payments with no invoice from the Day 1 billing example.</p></aside>
+</section>
+
+<section class="slide" id="logs-without-values" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Run logs</div>
+  <h2>A log says how many rows failed which rule, never which person or which value</h2>
+  <pre class="code s" data-file="run log"><code class="language-text">B3 failed: payment PY-004211 for IV-900003, amount 1000.00     ✗
+B3 failed: 9 of 1,159 rows (0.78%); 9 to quarantine.stg__payments   ✓</code></pre>
+  <div class="callout warn mt"><b>What goes wrong.</b> A value written to a log is copied to every place the log goes: the alert, the ticket, the chat channel. Logs are read by more people than the table.</div>
+  <aside class="notes"><p>The first line is the habit to break: it names a payment and an invoice, and in a health feed it would name a member and a claim. Counts, shares, rule ids and table names are enough to act on; the rows themselves are in quarantine, where access is controlled. This is the second part of the responsible-use statement: rules never write personal values into logs or alerts.</p></aside>
+</section>
+
+<section class="slide" id="check-block-or-not" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>What should the gate do with today's billing batch?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">The producer changed its file layout overnight. In today's batch the currency column is empty on every invoice; every other rule passes.</p>
+    <div class="opts">
+      <div class="opt" data-why="Lets every consumer read amounts in an unknown currency today">Warn the billing owner and publish</div>
+      <div class="opt" data-ok>Block publication of invoices and of the tables built from them</div>
+      <div class="opt" data-why="Quarantining every row is a block under another name, and fills quarantine with a whole batch">Quarantine the rows with an empty currency and publish the rest</div>
+      <div class="opt" data-why="Hides the defect: consumers would read amounts with no currency and no warning">Drop the currency column for today and publish</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The defect touches the whole batch and every amount in it; consumers keep yesterday's tables while the producer resends.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Option C is a good discussion: quarantine is right when the bad rows can be set aside and the rest is still useful. Here the rest is empty.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Graded lab, on the cohort's variant code. The lab starts from the reference rules of lab 1.3, all warnings, so it needs nothing from Day 1. Watch for: every rule set to block; quarantine on a rule whose rows cannot be set aside; a log line with a code in it. The marks go to the reasons in <code>gate.md</code> and to the counts from the participant's own run. Do not read results aloud in the room before the marking.</p></aside>
 </section>
 
-<!-- Session 2 -->
+<!-- ======================= SESSION 2 ======================= -->
 
-<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-minutes="1"></section>
 
-<section class="slide" id="s2-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
+<section class="slide" id="fair-baseline" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Volume</div>
+  <h2>A batch is compared with a baseline that has the same rhythm</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-coral"><h4>The day before</h4><p class="small mb0">Simple, and wrong on every day whose rhythm differs from the day before it.</p></div>
+    <div class="card c-teal"><h4>The same weekday</h4><p class="small mb0">The median of the same weekday in earlier weeks: Friday against Fridays.</p></div>
+  </div>
+  <div class="callout note mt"><b>A median</b> of several weeks rather than last week alone: one bad week does not move the baseline.</div>
+  <aside class="notes"><p>The billing feed issues few invoices on Fridays and fewer on Saturdays, as most feeds of the insurer do. A baseline is fair when the batch and the baseline were made under the same conditions. Other baselines: the same day of the month for monthly cycles, the same hour for hourly feeds.</p></aside>
+</section>
+
+<section class="slide" id="billing-volume-ratios" data-lo="LO3" data-minutes="4">
+  <div class="kicker">The billing feed, last two weeks</div>
+  <h2>The day before alarms on every Friday; the same weekday alarms once</h2>
+  <table class="t small">
+    <tr><th>Issue day</th><th class="num">Invoices</th><th class="num">÷ day before</th><th class="num">÷ same weekday</th></tr>
+    <tr><td>Fri 20 Feb</td><td class="num">8</td><td class="num">0.13 ✗</td><td class="num">0.84</td></tr>
+    <tr class="hl"><td>Wed 25 Feb</td><td class="num">35</td><td class="num">0.55 ✗</td><td class="num">0.58 ✗</td></tr>
+    <tr><td>Fri 27 Feb</td><td class="num">10</td><td class="num">0.18 ✗</td><td class="num">1.25</td></tr>
+  </table>
+  <p class="caption">Alarms: under 0.70 of the day before; under 0.75 of the median of the same weekday in the two weeks before.</p>
+  <aside class="notes"><p>The billing run of Wednesday 25 February did not finish: 35 invoices against about 60. Both rules see it. The previous-day rule also alarms on both Fridays, which are always quiet; after a month of such pages nobody reads them, including the real one. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
+</section>
+
+<section class="slide" id="backtest" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Before trusting a threshold</div>
+  <h2>Backtest a rule on past batches and count the alarms it would have sent</h2>
+  <ol class="bullets">
+    <li>Apply the rule to every past day that has enough history</li>
+    <li>List the days it alarms; mark the ones that were real</li>
+    <li>Move the threshold until the real days alarm and the others do not</li>
+    <li>Write down what the rule costs: alarms a month, real ones missed</li>
+  </ol>
+  <aside class="notes"><p>A backtest is cheap: a month of daily counts is a few dozen rows. Without one, a threshold is a guess that the on-call person pays for. A backtest also shows when a rule has no history yet: the first weeks of a new feed need a different rule, or none.</p></aside>
+</section>
+
+<section class="slide" id="mix-shift" data-lo="LO3" data-minutes="4">
+  <div class="kicker">Distribution</div>
+  <h2>The count can be normal while the mix inside it changes</h2>
+  <div class="cols cols-2 mid">
+    <div class="bars">
+      <div class="row"><span>Sun 22</span><div class="bar c-teal" style="--w:12.1%"></div><span class="val">0.121</span></div>
+      <div class="row"><span>Mon 23</span><div class="bar c-coral" style="--w:24.6%"></div><span class="val">0.246</span></div>
+      <div class="row"><span>Tue 24</span><div class="bar c-teal" style="--w:7.8%"></div><span class="val">0.078</span></div>
+      <div class="row"><span>Wed 25</span><div class="bar c-teal" style="--w:2.9%"></div><span class="val">0.029</span></div>
+    </div>
+    <ul class="bullets small">
+      <li>Share of <b>adjustment</b> invoices by issue day</li>
+      <li>Monday's share is 0.199 above the median of the seven days before; no other day of the two weeks is above 0.08</li>
+      <li>A rule on the <b>change</b> in a share, not on the share itself</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+  <aside class="notes"><p>On Monday 23 February a re-rating run issued adjustment invoices: the count of invoices was normal (61), so the volume rule stayed quiet. A distribution rule watches the share of one value of one column against recent days. Threshold here: a rise of more than 0.12 fires on that Monday only. Numbers from <code>labs/_tools/slide_examples.py</code>.</p></aside>
 </section>
 
-<section class="slide" id="s2-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="two-signals" data-lo="LO3" data-minutes="2">
+  <div class="kicker">Two signals</div>
+  <h2>Volume sees rows that are missing; distribution sees rows that changed</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-cyan"><h4>Volume</h4><p class="small mb0">A run that did not finish, a source that sent nothing, a file loaded twice.</p></div>
+    <div class="card c-purple"><h4>Distribution</h4><p class="small mb0">A new code from one producer, a status stuck at pending, a re-rating run.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <aside class="notes"><p>Ask which of the two would catch a producer that starts sending every invoice as an adjustment. Then a producer that sends half its file. Both rules run on the batch with the history; both are monitors in Day 1's sense.</p></aside>
+</section>
+
+<section class="slide" id="seasonality" data-lo="LO3" data-minutes="3">
+  <div class="kicker">False alarms</div>
+  <h2>Every known rhythm left out of the baseline becomes a false alarm</h2>
+  <ul class="bullets">
+    <li><b>The week:</b> quiet Fridays and Saturdays</li>
+    <li><b>The month:</b> billing runs and payment days</li>
+    <li><b>The year:</b> public holidays, the end of the financial year</li>
+    <li>Model the rhythm in the baseline; do not mute the rule on those days</li>
+  </ul>
+  <div class="callout warn mt"><b>What goes wrong.</b> Muting a rule on its noisy days, which are often the days with the most at stake.</div>
+  <aside class="notes"><p>Who decides how many alarms a month a rule may send? The team that receives them, with the owner of the data. Write the number down next to the rule: it is part of the rule's design, like its threshold.</p></aside>
+</section>
+
+<section class="slide" id="check-calendar-baseline" data-lo="LO3" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>How do you stop these alarms without losing the real ones?</h2>
+  <div class="quiz" data-type="single" data-lo="LO3">
+    <p class="lead">Payments arrive in large runs on the 1st and the 15th of each month. A rule compares each day's count with the median of the seven days before and alarms above three times. It alarmed on every 1st and 15th, and on no other day.</p>
+    <div class="opts">
+      <div class="opt" data-why="A threshold high enough to pass the runs also passes a real duplicate load">Raise the threshold to ten times</div>
+      <div class="opt" data-why="Mutes the rule on the very days when a double run would cost the most">Switch the rule off on the 1st and the 15th</div>
+      <div class="opt" data-why="Row checks cannot see a batch loaded twice: each row is valid">Remove the volume rule and rely on row checks</div>
+      <div class="opt" data-ok>Compare each run day with earlier run days of the same kind</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The baseline then has the same rhythm as the batch: a 1st against earlier 1sts, so only an unusual run alarms.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. The same idea as comparing a Friday with Fridays, on a monthly cycle.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Formative. The backtest prints the alarm days of each rule over 28 days. Watch for pairs who raise a threshold until nothing alarms; ask them which day was real and whether it still alarms. The explore commands show the shares of a column by day: give pairs time to look before they write a rule.</p></aside>
 </section>
 
-<!-- Session 3 -->
+<!-- ======================= SESSION 3 ======================= -->
 
-<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-minutes="1"></section>
 
-<section class="slide" id="s3-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="contract-recap" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Recap from DEV-DAT-201</div>
+  <h2>A data contract is the producer's written promise about a feed, in a file a test can read</h2>
+  <pre class="code s" data-file="provider_directory.odcs.yaml"><code class="language-yaml">apiVersion: v3.2.0
+kind: DataContract
+id: provider-directory
+version: 2.3.0
+schema:
+  - name: providers
+    properties:
+      - name: provider_id
+        logicalType: string
+        required: true
+        unique: true</code></pre>
+  <aside class="notes"><p>Participants drafted a contract in DEV-DAT-201 and broke it on purpose in the build. Today adds what that draft lacked: who answers, how fast, and what happens when the contract itself changes. The format is the Open Data Contract Standard, version 3.2.0.</p><p>Sources: ODCS v3 documentation; ODCS releases.</p></aside>
 </section>
 
-<section class="slide" id="s3-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="duties" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Two sides</div>
+  <h2>The producer promises the shape and the timing; the consumer promises how it reads</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Producer</h4><p class="small mb0">Sends the promised columns and types, on time, complete; answers defects within the agreed time; announces changes through versions.</p></div>
+    <div class="card c-cyan"><h4>Consumer</h4><p class="small mb0">Reads only what is promised; reports defects through the support channel; tests its own use; moves when a version is retired.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout note mt"><b>A model, not a rule here.</b> The NDMO Data Sharing Policy asks that a data request state its format, accuracy and level of detail, and agree how shared data is updated.</div>
+  <aside class="notes"><p>The Data Sharing Policy is written for government entities sharing data; this course uses it as a model for what a contract records, not as a rule binding the insurer. The point of writing both sides down: when the directory arrives late, the contract says whose move it is.</p><p>Sources: NDMO Data Sharing Policy.</p></aside>
+</section>
+
+<section class="slide" id="sla-clauses" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Service-level clauses</div>
+  <h2>Each clause names a property, a value, the element it is measured on, and why</h2>
+  <pre class="code s" data-file="provider_directory.odcs.yaml"><code class="language-yaml">slaProperties:
+  - property: latency
+    value: 7
+    unit: d
+    element: providers.updated_date
+    driver: operational
+  - property: timeToNotify
+    value: 1
+    unit: d
+    driver: operational</code></pre>
+  <ul class="bullets small mt-s">
+    <li><b>latency</b> (ODCS prefers it to the older word freshness), <b>frequency</b>, <b>timeToNotify</b>, <b>timeToRepair</b>, <b>retention</b></li>
+  </ul>
+  <aside class="notes"><p>The directory is a weekly feed, so its latency is seven days. timeToNotify is how fast the producer tells consumers of a known defect; timeToRepair how fast it fixes one. The driver says why the clause exists: regulatory, analytics or operational. A retention clause states how long data is kept: in this course any retention value is the insurer's own rule, not a legal period, and should say so.</p><p>Sources: ODCS: service-level agreement.</p></aside>
+</section>
+
+<section class="slide" id="completeness-clause" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Completeness in the contract</div>
+  <h2>A quality rule in the contract is a promise the producer can be tested on</h2>
+  <pre class="code s" data-file="provider_directory.odcs.yaml"><code class="language-yaml">quality:
+  - id: weekly_load_rows
+    type: sql
+    dimension: completeness
+    query: SELECT COUNT(*) FROM {object}
+    mustBeGreaterOrEqualTo: 1800
+    severity: error</code></pre>
+  <aside class="notes"><p>The directory holds about 2,000 providers; a weekly load under 1,800 is a load that lost a region. The same rule can sit in the pipeline's rules file; in the contract it becomes the producer's promise, and the consumer can point to it. ODCS quality rules also come as library metrics (nullValues, duplicateValues, rowCount) on a property.</p><p>Sources: ODCS: data quality.</p></aside>
+</section>
+
+<section class="slide" id="test-the-contract" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Test it against the data</div>
+  <h2>A contract is worth what its test finds in the warehouse today</h2>
+  <table class="t small">
+    <tr><th>Clause</th><th>Promise</th><th>Found</th></tr>
+    <tr><td>provider_id unique</td><td>no repeats</td><td>pass</td></tr>
+    <tr><td>specialty required</td><td>never empty</td><td>pass</td></tr>
+    <tr class="hl"><td>latency</td><td>at most 7 days</td><td>newest load 10 days old</td></tr>
+  </table>
+  <div class="callout tip mt"><b>A failed clause is the producer's to fix</b> and the consumer's to report, through the support channel the contract names.</div>
+  <aside class="notes"><p>Worked example on the directory: the warehouse is as of 28 February, the newest load is of 18 February, so the newest batch is ten days old against a promise of seven. Latency is measured on the newest batch, not on the table. Ask: who writes to whom, and what does the message cite? The clause and its value.</p></aside>
+</section>
+
+<section class="slide" id="check-whose-move" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>The latency clause fails. Whose move is it?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">The directory contract promises a latency of 7 days. The newest load is 10 days old. The contract names the directory team as owner and a ticket queue for support.</p>
+    <div class="opts">
+      <div class="opt" data-ok>The consumers report it in the ticket queue; the directory team must deliver</div>
+      <div class="opt" data-why="The consumer cannot make data the producer did not send; a reload reads the same old load">The platform team reloads the directory until it is fresh</div>
+      <div class="opt" data-why="A clause in a contract is a promise; a target nobody is held to is not a clause">Nobody: latency is a target, not a promise</div>
+      <div class="opt" data-why="Changing a promise to hide a breach, alone, is not a contract change: it needs a new version both sides agree">The platform team edits the clause to 14 days</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The clause is the producer's promise; the support channel is how a consumer raises a breach.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Option D comes up in real teams: the clause is inconvenient, so it changes. Session 4 is about why every change to a contract goes through a version and a review.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Formative. The lab starts from the claims feed contract at version 1.0.0. Watch for: owners and support written as people rather than roles; retention written as if it were a legal period; the version left at 1.0.0 after the changes. Pairs who finish early can write the stretch message: it is good practice for the incident on Day 3.</p></aside>
 </section>
 
-<!-- Session 4 -->
+<!-- ======================= SESSION 4 ======================= -->
 
-<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-minutes="1"></section>
 
-<section class="slide" id="s4-idea">
-  <div class="kicker">REPLACE: the question this slide answers</div>
-  <h2>REPLACE: one idea, stated as a sentence</h2>
-  <div class="cols cols-2">
-    <ul class="bullets">
-      <li>REPLACE: at most six bullets, each a complete thought</li>
-      <li>REPLACE: bold the key phrase; numbers come from the lab run, not from memory</li>
-    </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">REPLACE: tie the idea to the case study and its data</p></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> REPLACE: the failure participants will hit, and how to recognise it</div>
-  <aside class="notes">REPLACE: what to say, the demo to run, the question to ask the room, the common failure and its fix</aside>
+<section class="slide" id="semver-for-data" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Semantic versions for data</div>
+  <h2>The version step tells every consumer whether it must change</h2>
+  <table class="t small">
+    <tr><th>Step</th><th>When</th><th>Directory example</th></tr>
+    <tr><td><b>Major</b> 3.0.0</td><td>a consumer can break</td><td>a column removed</td></tr>
+    <tr><td><b>Minor</b> 2.4.0</td><td>new and optional</td><td>a new optional column</td></tr>
+    <tr><td><b>Patch</b> 2.3.1</td><td>nothing a reader sees</td><td>a description reworded</td></tr>
+  </table>
+  <aside class="notes"><p>Semantic Versioning 2.0.0 defines the steps for software interfaces; data contracts borrow them. The consumer's question is always the same: must I change anything to keep working? Major means yes.</p><p>Sources: Semantic Versioning 2.0.0.</p></aside>
 </section>
 
-<section class="slide" id="s4-steps">
-  <div class="kicker">Step by step</div>
-  <h2>REPLACE: a process, shown one step per key press</h2>
-  <div class="flow">
-    <div class="step c-teal"><b>1 · REPLACE: name</b>REPLACE: what happens first</div>
-    <div class="arrow frag" data-frag="b">→</div><div class="step c-cyan frag" data-frag="b"><b>2 · REPLACE: name</b>REPLACE: the next piece</div>
-    <div class="arrow frag" data-frag="c">→</div><div class="step c-coral frag" data-frag="c"><b>3 · REPLACE: name</b>REPLACE: the result</div>
+<section class="slide" id="what-breaks" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Breaking or compatible</div>
+  <h2>A change is breaking if a consumer's query, load or plan fails without the consumer changing anything</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-coral"><h4>Breaking, for the directory</h4><p class="small mb0">A column removed. A latency loosened from 7 to 14 days: the consumer's weekly plan now fails.</p></div>
+    <div class="card c-teal"><h4>Compatible</h4><p class="small mb0">An optional column added. A latency tightened. A new quality rule the data already meets.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>Takeaway.</b> REPLACE: the one sentence to remember</div>
-  <aside class="notes">Press once per step and say what each step adds before the next one appears. REPLACE: the example to walk through</aside>
+  <div class="callout warn mt"><b>What goes wrong.</b> Counting only removals as breaking. Many changes keep every column and still break a reader.</div>
+  <aside class="notes"><p>Ask the room to think of the consumer's code: a query that names a column, a loader that expects a type, a plan that assumes a delivery day. Any change that makes one of those fail without the consumer touching it is breaking. A service level is part of the contract too.</p></aside>
+</section>
+
+<section class="slide" id="directory-diff" data-lo="LO4" data-minutes="4">
+  <div class="kicker">A change, classified</div>
+  <h2>The directory's version 2.4.0 needs a major step</h2>
+  <pre class="code s" data-file="contract check"><code class="language-text">breaking   property_removed         providers.phone_ext
+compatible property_added_optional  providers.accepts_new_members
+breaking   sla_loosened             latency
+needs major; got minor</code></pre>
+  <ul class="bullets mt-s">
+    <li>The check compares the contract on the branch with the one on main</li>
+    <li>Every change gets a kind; the rules file says which kinds are breaking</li>
+    <li>The highest class decides the step the version needs</li>
+  </ul>
+  <aside class="notes"><p>Output of the course kit's contract checker on two versions of the directory contract, computed by <code>labs/_tools/slide_examples.py</code>. The producer called it a minor change because it added a column; it also removed one and loosened the latency. One breaking change is enough for a major step.</p></aside>
+</section>
+
+<section class="slide" id="contract-ci" data-lo="LO4" data-minutes="4">
+  <div class="kicker">In continuous integration</div>
+  <h2>Every pull request on the contract runs the same check</h2>
+  <pre class="code s" data-file=".github/workflows/contract.yml"><code class="language-yaml">on:
+  pull_request:
+    paths: ["contracts/**"]
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv run ci/contract_check.py ci ...</code></pre>
+  <aside class="notes"><p>GitHub Actions here; GitLab CI does the same with a job on merge requests. The check runs on the merge of the branch into main, so the rules on main apply to every branch. In the lab the kit runs this workflow locally the way a pull request is checked, so no account is needed; the capstone runs it on GitHub.</p><p>Sources: GitHub Actions documentation: workflow syntax; actions/checkout; astral-sh/setup-uv.</p></aside>
+</section>
+
+<section class="slide" id="rules-belong-to-consumers" data-lo="LO4" data-minutes="4">
+  <div class="kicker">Who decides what breaks</div>
+  <h2>The rules of compatibility live on main and are reviewed by the consumers' side</h2>
+  <ul class="bullets">
+    <li>A producer that edits the rules in its own branch can approve its own break</li>
+    <li>A new version number does not make a breaking change acceptable</li>
+    <li>A safe break: add the new field, let consumers move, then retire the old one in a major version</li>
+  </ul>
+  <div class="callout tip mt"><b>Segregation of duties.</b> The producer proposes, the check classifies, a consumer representative approves.</div>
+  <aside class="notes"><p>For the directory: add <code>phone_extension</code> as an optional column in 2.4.0, announce the retirement of <code>phone_ext</code>, and remove it in 3.0.0 once the consumers read the new column. The rule that a producer cannot change the rules in the same pull request is the same separation of duties as in code review.</p></aside>
+</section>
+
+<section class="slide" id="check-version-step" data-lo="LO4" data-minutes="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>The directory team renames a column. What should it do?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">The producer renames <code>phone_ext</code> to <code>phone_extension</code> and moves the contract from 2.4.0 to 2.5.0. The check fails.</p>
+    <div class="opts">
+      <div class="opt" data-why="A rename removes the old name: every query that names it fails">Override the check: a rename is cosmetic</div>
+      <div class="opt" data-why="A patch is for changes no reader can notice; this one breaks queries">Call it a patch, 2.4.1: the data is the same</div>
+      <div class="opt" data-ok>Add the new column beside the old one, then retire the old one later in a major version</div>
+      <div class="opt" data-why="Edits the rules from the producer's branch to approve its own break">Remove property_removed from the rules file in the same pull request</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Consumers move to the new name while the old one still works; the removal then comes as a major version they were told about.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Option D is the one to dwell on: the rules file is on main for that reason.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
-  <aside class="notes">REPLACE: what to watch for while participants work, the typical problems, and the fallback for anyone who did not finish an earlier lab</aside>
+  <aside class="notes"><p>Graded lab, on the cohort's variant code. Participants need git; the lab page shows how to give git a name for this repository only. Watch for: rules edited on a branch instead of main; a version bumped on the breaking branch in the hope that it passes; decision.md that lists kinds without saying which consumer each change would break. Do not debrief the branches before the marking.</p></aside>
 </section>
 
-<section class="slide" id="wrap-up">
+<!-- ======================= CLOSE ======================= -->
+
+<section class="slide" id="wrap-up" data-minutes="2">
   <div class="kicker">Day 2 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-coral"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
-    <div class="card c-purple"><h4>Remember</h4><p class="small mb0">REPLACE: one idea participants keep</p></div>
+    <div class="card c-teal"><h4>Gates by harm</h4><p class="small mb0">Warn, block or quarantine by who is harmed; logs carry counts, quarantine keeps the classification.</p></div>
+    <div class="card c-coral"><h4>Fair baselines</h4><p class="small mb0">Compare like with like and backtest the threshold before anyone is paged.</p></div>
+    <div class="card c-purple"><h4>Contracts that move</h4><p class="small mb0">Service levels a test can measure, and every change classified and versioned in CI.</p></div>
   </div>
+  <aside class="notes"><p>Ask one pair what their contract workflow rejected and why, without naming counts. Then the three cards.</p></aside>
 </section>
 
-<section class="slide dark" id="next" data-label="Next">
+<section class="slide dark" id="next" data-label="Next" data-minutes="1">
   <div class="kicker">Next</div>
-  <h2>Day 3: REPLACE: the theme of this unit, in a few words</h2>
-  <p class="lead">REPLACE: what participants prepare before then; unfinished labs can be finished at home</p>
-  <aside class="notes">REPLACE: accounts, installs or reading participants need before the next unit</aside>
+  <h2>Day 3: trace a defect and lead an incident</h2>
+  <p class="lead">Before Day 3, review a peer's contract from lab 2.3: one clause you would tighten and one you would question (about 30 minutes).</p>
+  <aside class="notes"><p>The guided self-study after Day 2 is 30 minutes of contract review in pairs. Remind the room that labs 2.1 and 2.4 are graded and stay in <code>labs/work</code> as they leave them.</p></aside>
 </section>

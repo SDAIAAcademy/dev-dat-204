@@ -435,6 +435,470 @@
       "level": "understand",
       "pool": "practice",
       "weight": 1
+    },
+    {
+      "id": "q-gate-01",
+      "type": "single",
+      "prompt": "Today's directory load has 14 rows whose specialty code is not in the specialty list; every other rule passes. The rest of the load is needed by the claims team this morning. What should the gate do?",
+      "options": [
+        "Block the directory and every table built from it",
+        "Warn the directory owner and publish every row",
+        "Quarantine the 14 rows and publish the rest of the load",
+        "Delete the 14 rows and publish the rest of the load"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The bad rows can be set aside with their rule and run, and the rest of the load is still useful today.",
+      "misconceptions": [
+        "Holds back every consumer for a few rows that could be set aside",
+        "Lets consumers read providers with a specialty nobody can interpret",
+        "",
+        "Destroys the rows the producer must correct, and the evidence of the defect"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "three-severities",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-gate-02",
+      "type": "single",
+      "prompt": "A blocking rule failed this morning on the billing feed's staging table of invoices. What does the treasury dashboard, which reads a mart built from invoices, show today?",
+      "options": [
+        "Yesterday's figures, as last published",
+        "No figures, because the blocked tables were emptied",
+        "Today's figures without the bad rows",
+        "Today's figures, with a warning beside them"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A blocked table keeps its last good version and stops everything downstream, so the mart still holds yesterday's figures.",
+      "misconceptions": [
+        "",
+        "Thinks a block empties tables; published tables keep their last good version",
+        "Describes quarantine, which publishes the rest of the batch",
+        "Describes a warning, which publishes everything"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "what-a-block-stops",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-gate-03",
+      "type": "single",
+      "prompt": "Which run-log line follows the course's responsible-use rule for a feed shaped like health data?",
+      "options": [
+        "R4 failed: member MB-00731 has a service date after submission",
+        "R4 failed on rows 118, 905 and 1,442 of today's claims; see the attached rows",
+        "R4 failed: 3 claims of PV-019, the largest of 4,210.50",
+        "R4 failed: 3 of 612 rows (0.49%); 3 rows moved to quarantine"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Counts, shares, the rule and the table are enough to act on; the rows stay in quarantine, under the source classification.",
+      "misconceptions": [
+        "Writes a member code into the log, which travels to every alert and ticket",
+        "Attaches the rows themselves, so the log carries the records",
+        "Writes an amount and a provider into the log: values, not counts",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "logs-without-values",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-gate-04",
+      "type": "tf",
+      "prompt": "Rows moved to quarantine can be given a lower classification than their source table, because they are not published.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Quarantined rows are the same records as the source: they keep its classification and its access controls.",
+      "misconceptions": [
+        "Treats unpublished as less sensitive: the records are the same wherever they sit",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "quarantine-table",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-anom-01",
+      "type": "single",
+      "prompt": "On public holidays the billing feed issues about a third of a normal day's invoices. A rule compares each day with the median of the same weekday over the three weeks before and alarms under 0.6. What happens on a holiday that falls on a Tuesday?",
+      "options": [
+        "It alarms, and the alarm reports a real incident in the billing run",
+        "It alarms falsely, because the baseline does not know the holiday",
+        "It stays quiet, because the same weekday absorbs holidays",
+        "It stays quiet, because a median ignores unusual days"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The three earlier Tuesdays were normal days, so the holiday looks like a drop; the calendar has to enter the baseline.",
+      "misconceptions": [
+        "Reads a known rhythm as a defect",
+        "",
+        "Assumes holidays follow the weekday cycle; they fall on any day",
+        "Confuses the baseline, where the median helps, with the batch being judged"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "seasonality",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-anom-02",
+      "type": "single",
+      "prompt": "Today's count of payments is normal, but the share paid by direct debit fell from about 0.70 on each of the last seven days to 0.20. Which rule catches this?",
+      "options": [
+        "A rule on the change in one value's share against recent days",
+        "A volume rule on the count of payments",
+        "A not-null check on the payment method",
+        "A uniqueness check on the payment code"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Only the mix inside the batch changed; a rule on the change of a share against recent days sees it.",
+      "misconceptions": [
+        "",
+        "Looks at the count, which did not move",
+        "Expects empty values; every payment still has a method",
+        "Looks for repeats; none were added"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "mix-shift",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-anom-03",
+      "type": "single",
+      "prompt": "Three floors for a same-weekday volume rule were backtested over 60 days that held one known incident. 0.95 alarmed on 9 days including the incident; 0.80 alarmed once, on the incident; 0.60 never alarmed. Which floor do you keep?",
+      "options": [
+        "0.95: it catches the incident and more",
+        "0.60: it never sends a false alarm, so nobody is paged for nothing",
+        "0.80: it alarms on the incident and on nothing else",
+        "None: volume alarms are noise whatever the floor"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The backtest shows 0.80 alarming on the real day only; it costs no false page in 60 days.",
+      "misconceptions": [
+        "Counts false alarms as a benefit; eight pages for nothing train people to ignore the rule",
+        "Values quiet over detection: it misses the one real incident",
+        "",
+        "Gives up on a rule the backtest shows can work"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "backtest",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-anom-04",
+      "type": "tf",
+      "prompt": "Comparing each Friday with the median of earlier Fridays avoids the weekly false alarms that a comparison with the day before sends.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Fridays are compared with days of the same rhythm, so a quiet Friday is normal and only an unusual one alarms.",
+      "misconceptions": [
+        "",
+        "Thinks any baseline is as fair as another"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "fair-baseline",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-con-01",
+      "type": "single",
+      "prompt": "The billing team promises that each day's invoices reach the platform by the next day. Which ODCS clause states that promise?",
+      "options": [
+        "property: retention, value: 1, unit: d",
+        "property: latency, value: 1, unit: d, element: invoices.issued",
+        "property: timeToRepair, value: 1, unit: d",
+        "property: frequency, value: 1, unit: d, element: invoices.issued"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Latency is how old the newest data may be when it arrives; ODCS prefers it to the older word freshness.",
+      "misconceptions": [
+        "Mistakes how long data is kept for how late it may be",
+        "",
+        "Mistakes how fast a defect is fixed for how late data may be",
+        "Mistakes how often data is delivered for how late it may be"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "sla-clauses",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-con-02",
+      "type": "single",
+      "prompt": "Which duty in the billing contract belongs to the consumer, the platform team?",
+      "options": [
+        "Sending the promised columns and types every day",
+        "Answering a reported defect within the time the timeToNotify clause sets",
+        "Reading only promised columns and reporting breaches through support",
+        "Announcing changes to the feed through contract versions"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "The consumer reads within the promise and raises breaches; the other three are the producer's duties.",
+      "misconceptions": [
+        "Gives the consumer the producer's duty to deliver",
+        "Gives the consumer the producer's duty to answer defects",
+        "",
+        "Gives the consumer the producer's duty to version changes"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "duties",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-con-03",
+      "type": "tf",
+      "prompt": "A latency clause is measured on the newest batch, not on the average age of all the rows in the table.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The promise is about how late new data arrives, which only the newest batch shows.",
+      "misconceptions": [
+        "",
+        "Averages old rows into the measure, which hides a late batch"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "test-the-contract",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-con-04",
+      "type": "single",
+      "prompt": "Billing issues about 60 invoices on a weekday and about 10 on a Friday. Which completeness clause can the producer be tested on without failing every week?",
+      "options": [
+        "At least 50 invoices on every issue day",
+        "A minimum for each weekday, written in the clause's query",
+        "At least one invoice in the whole table",
+        "The same count as the day before, within 10%"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A minimum that follows the weekly rhythm fails only on a day that is short for its own weekday.",
+      "misconceptions": [
+        "Ignores the quiet Fridays, so the clause fails every week",
+        "",
+        "Promises nothing: a table with one invoice passes",
+        "Compares with the day before, which fails on every change of rhythm"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "completeness-clause",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-ver-01",
+      "type": "single",
+      "prompt": "The billing contract is at 1.4.2. The producer adds an optional column payment_terms and tightens latency from 2 days to 1 day. Which version does the change need?",
+      "options": [
+        "1.4.3",
+        "2.0.0",
+        "1.4.2, unchanged",
+        "1.5.0"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Both changes are compatible additions a reader can see, which is a minor step.",
+      "misconceptions": [
+        "Treats a new column as invisible to readers",
+        "Treats every change as breaking; nothing here makes a reader fail",
+        "Forgets that every change to a contract moves its version",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "semver-for-data",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-ver-02",
+      "type": "single",
+      "prompt": "Which change to the billing contract is breaking, although every column keeps its name and type?",
+      "options": [
+        "amount changes from SAR to halalas",
+        "A new optional column payment_terms",
+        "A new quality rule that today's data already meets",
+        "A reworded description of the invoices table"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Every consumer that sums or compares amounts now reads values a hundred times larger without changing anything.",
+      "misconceptions": [
+        "",
+        "Calls an optional addition breaking: no reader fails",
+        "Calls a met promise breaking: the data already passes it",
+        "Calls a wording change breaking: no reader sees a difference in the data"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "what-breaks",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-ver-03",
+      "type": "single",
+      "prompt": "In one pull request the producer changes the contract and also moves property_removed from breaking to compatible in compat_rules.yml. The check passes. What should the reviewer do?",
+      "options": [
+        "Merge: the check passed",
+        "Refuse the rules edit: rules change on main, reviewed by consumers",
+        "Merge, provided the producer raises the contract to a major version",
+        "Merge, and tell the consumers afterwards"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "A producer that edits the rules in its own pull request approves its own break; the rules are the consumers' side of the agreement.",
+      "misconceptions": [
+        "Trusts a check whose rules the same pull request rewrote",
+        "",
+        "Thinks a version number authorises a change to the rules",
+        "Tells consumers after the break instead of before"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "rules-belong-to-consumers",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-ver-04",
+      "type": "tf",
+      "prompt": "Raising the major version is enough to protect consumers from a breaking change.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The version announces the break; consumers still fail unless the old field stays until they have moved.",
+      "misconceptions": [
+        "Treats the version number as the protection rather than the announcement",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "rules-belong-to-consumers",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
     }
   ]
 }
